@@ -12,7 +12,7 @@ prerequisites: ["harness-engineering/15-project-05-role-separation-and-grounded-
 import QuizCard from '../../../components/islands/QuizCard';
 import ColabButton from '../../../components/static/ColabButton.astro';
 
-When an agent runs for twenty minutes, edits ten files, and says *"done, except two tests failed—might be a timing issue,"* the model is not necessarily weak. Your harness is **blind**. Without observability, evaluations turn into guesswork, retries wander blindly, and session handoffs hit an information cliff.
+When an agent runs for twenty minutes, edits ten files, and says *"done, except two tests failed,might be a timing issue,"* the model is not necessarily weak. Your harness is **blind**. Without observability, evaluations turn into guesswork, retries wander blindly, and session handoffs hit an information cliff.
 
 Observability is not *"add a few `print()` statements."* Agents do not know what signals they are missing, and ad-hoc logs vary from session to session. Instead, you need **Dual-Layer Observability** built directly into the harness:
 

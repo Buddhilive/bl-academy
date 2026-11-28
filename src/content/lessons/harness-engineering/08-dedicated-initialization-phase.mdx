@@ -33,7 +33,7 @@ flowchart TB
     end
 ```
 
-When you mix them, you get **unverified accumulation** (broken architecture written before tests even work) and **implicit assumption landmines** (Session 1 picks `unittest`, Session 2 introduces `pytest`). By contrast, a dedicated initialization phase—starting from a clean template rather than an empty folder—cuts total cross-session rebuild time by roughly **60%**.
+When you mix them, you get **unverified accumulation** (broken architecture written before tests even work) and **implicit assumption landmines** (Session 1 picks `unittest`, Session 2 introduces `pytest`). A dedicated initialization phase also gives later sessions a shared, reproducible starting point. The 60% rebuild-time figure appears in earlier course drafts, but treat it as an example to measure in your own project, not as a guaranteed result.
 
 ---
 

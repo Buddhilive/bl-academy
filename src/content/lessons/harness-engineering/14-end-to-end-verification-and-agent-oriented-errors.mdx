@@ -12,9 +12,9 @@ prerequisites: ["harness-engineering/13-preventing-premature-victory-and-confide
 import QuizCard from '../../../components/islands/QuizCard';
 import ColabButton from '../../../components/static/ColabButton.astro';
 
-Imagine an app where the UI layer, the service layer, and the database layer each pass 100% of their mocked unit tests—yet clicking **Export** fails because of a relative vs. absolute path mismatch, a missing progress event, and an unclosed file handle. Unit tests are systematically blind to **component boundary defects**.
+Imagine an app where the UI layer, the service layer, and the database layer each pass 100% of their mocked unit tests,yet clicking **Export** fails because of a relative vs. absolute path mismatch, a missing progress event, and an unclosed file handle. Unit tests are systematically blind to **component boundary defects**.
 
-The **Testing Adequacy Gradient** states that $\text{Defects}_{\text{Unit}} \subseteq \text{Defects}_{\text{Integration}} \subseteq \text{Defects}_{\text{E2E}}$. In plain English, unit tests only catch a subset of the bugs that integration tests catch, and integration tests only catch a subset of what real end-to-end tests catch—just like bench-testing a car's engine and wheels separately cannot prove the car drives safely down the road. Even better: when an agent knows end-to-end verification will run, its coding behavior shifts—it designs cleaner interfaces, respects layer boundaries, and handles error paths upfront.
+The **Testing Adequacy Gradient** states that $\text{Defects}_{\text{Unit}} \subseteq \text{Defects}_{\text{Integration}} \subseteq \text{Defects}_{\text{E2E}}$. In plain English, unit tests only catch a subset of the bugs that integration tests catch, and integration tests only catch a subset of what real end-to-end tests catch,just like bench-testing a car's engine and wheels separately cannot prove the car drives safely down the road. Even better: when an agent knows end-to-end verification will run, its coding behavior shifts,it designs cleaner interfaces, respects layer boundaries, and handles error paths upfront.
 
 ---
 
@@ -34,7 +34,7 @@ flowchart LR
     CI --> Auto["Agent Self-Corrects Automatically"]
 ```
 
-An **Agent-Oriented Error Message** never just says `"Violation"`. It includes three parts—**what failed (`ERROR`)**, **why the invariant exists (`WHY`)**, and **how to repair it (`FIX`)**—turning every lint failure into an autonomous self-correction loop.
+An **Agent-Oriented Error Message** never just says `"Violation"`. It includes three parts,**what failed (`ERROR`)**, **why the invariant exists (`WHY`)**, and **how to repair it (`FIX`)**,turning every lint failure into an autonomous self-correction loop.
 
 In a real Electron/desktop file-export case study, unit tests passed across the renderer, preload, and service layers because each mocked its neighbors. Yet end-to-end testing immediately caught five boundary defects: an interface path mismatch, dropped IPC progress state, leaked file handles on large exports, packaged permission errors, and swallowed service exceptions. Promoting those findings into permanent CI and `PostToolUse` checks ensures your harness never suffers the same failure twice.
 

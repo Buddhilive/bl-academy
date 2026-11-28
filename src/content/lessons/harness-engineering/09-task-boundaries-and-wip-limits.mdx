@@ -12,7 +12,7 @@ prerequisites: ["harness-engineering/08-dedicated-initialization-phase"]
 import QuizCard from '../../../components/islands/QuizCard';
 import ColabButton from '../../../components/static/ColabButton.astro';
 
-You ask an agent to *"add user registration,"* and two hours later you find 12 modified files and 800 lines of code: a User model, a half-wired mail service, a refactored global error handler, and a reorganized test folder—with **zero features working end-to-end**.
+You ask an agent to *"add user registration,"* and two hours later you find 12 modified files and 800 lines of code: a User model, a half-wired mail service, a refactored global error handler, and a reorganized test folder,with **zero features working end-to-end**.
 
 This is **Overreach** paired with **Under-finish**, and the intuition is just like cooking five dishes on a single stove burner: the more pots you put on at once, the slower and worse every dish turns out. In simple attention math, if an agent's effective reasoning capacity is $C$ and it activates $k$ tasks at once, each task receives only $C / k$ of its focus. Once $C / k$ falls below the threshold needed to finish and verify one task, *all $k$ tasks stall half-done*. **Little's Law** ($L = \lambda \cdot W$, from queueing theory) says the same thing: if Work-in-Progress $L$ (active tasks) goes up while throughput $\lambda$ (tasks finished per hour) stays bounded, average cycle time $W$ (how long each feature takes to finish) must balloon.
 
@@ -29,15 +29,15 @@ flowchart LR
     Gate -->|"Yes"| Commit["Commit & Unlock Next Task"]
 ```
 
-Track **Verified Completion Rate ($\text{VCR}$)**—the ratio of tasks that actually passed checks ($N_{\text{verified passing}}$) to tasks started ($N_{\text{activated}}$):
+Track **Verified Completion Rate ($\text{VCR}$)**,the ratio of tasks that actually passed checks ($N_{\text{verified passing}}$) to tasks started ($N_{\text{activated}}$):
 
 $$
 \text{VCR} = \frac{N_{\text{verified passing}}}{N_{\text{activated}}}
 $$
 
-Block any new task activation whenever $\text{VCR} < 1.0$. Why? Because humans have a natural intuition for *"I've bitten off enough,"* whereas generating the next *"while I'm here, let me also refactor..."* edit costs an LLM almost zero tokens—yet silently fractures attention across five half-finished threads.
+Block any new task activation whenever $\text{VCR} < 1.0$. Why? Because humans have a natural intuition for *"I've bitten off enough,"* whereas generating the next *"while I'm here, let me also refactor..."* edit costs an LLM almost zero tokens,yet silently fractures attention across five half-finished threads.
 
-In a real 8-feature REST API comparison:
+In the reference course's 8-feature REST API teaching scenario:
 - **Unconstrained Mode ($\text{WIP} = 5$)**: 1,200 lines of code across 12 files, **37.5%** (3/8) features completed by Session 3.
 - **$\text{WIP} = 1$ Mode**: 800 lines of tighter code, **87.5%** (7/8) features verified passing end-to-end by Session 4.
 

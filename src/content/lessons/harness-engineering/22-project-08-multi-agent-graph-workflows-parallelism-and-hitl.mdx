@@ -14,7 +14,7 @@ import ColabButton from '../../../components/static/ColabButton.astro';
 
 In Project 07, your Maker-Checker loop hid every routing decision inside a single context window. In **Project 08**, you unfold that loop onto paper (`graph.md` + `state.md`) and run three progressive experiments:
 
-1. **Experiment 1 (`p08-explicit-graph`)**: List every node, edge, shared state field, and routing rule—and uncover at least one **implicit edge** you did not realize existed inside the old loop.
+1. **Experiment 1 (`p08-explicit-graph`)**: List every node, edge, shared state field, and routing rule,and uncover at least one **implicit edge** you did not realize existed inside the old loop.
 2. **Experiment 2 (`p08-parallel`)**: Add a **parallel fan-out / fan-in** verification stage (tests + lint in one branch, security + architecture review in another) isolated via `workspace: "share"` / git worktrees.
 3. **Experiment 3 (`p08-human-in-the-loop`)**: Add **layer-targeted rollback** (spec misunderstandings roll back to `research`; code bugs roll back to `implement`) plus a **Human-Approval interrupt node** before `merge` with a timeout/escalation rule.
 
@@ -34,7 +34,7 @@ flowchart TD
     HITL -->|"Approved"| Merge["Merge Node"]
 ```
 
-In Google Antigravity, you express this directly in **`run_workflow`** using `parallel(...)` for independent fan-out checks, `pipeline(...)` for sequential stages, and `phase(...)` for staged execution—while writing the shared `state.md` contract so every node knows which fields it owns. When you compare wall-clock runtime and token cost before and after parallelizing, watch closely for whether coordination overhead eats the savings—and record whether your Human-in-the-Loop approval gate caught architectural issues that automated tests missed. Explicit graphs turn hidden agent assumptions into inspectable engineering artifacts.
+In Google Antigravity, you express this directly in **`run_workflow`** using `parallel(...)` for independent fan-out checks, `pipeline(...)` for sequential stages, and `phase(...)` for staged execution,while writing the shared `state.md` contract so every node knows which fields it owns. When you compare wall-clock runtime and token cost before and after parallelizing, watch closely for whether coordination overhead eats the savings,and record whether your Human-in-the-Loop approval gate caught architectural issues that automated tests missed. Explicit graphs turn hidden agent assumptions into inspectable engineering artifacts.
 
 | Experiment | Branch | Key Artifact | Verification Question |
 | :--- | :--- | :--- | :--- |
