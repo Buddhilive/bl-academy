@@ -5,44 +5,45 @@ category: "Module 3: Local & Containerized SLM Deployment, Quantization & Runtim
 order: 9
 difficulty: "intermediate"
 xp: 65
-description: "Classify Micro, Small, and Medium SLMs, configure Ollama Modelfiles, and expose OpenAI-compatible local REST endpoints for privacy-first edge applications."
+description: "Compare local model size ranges, configure an Ollama Modelfile, and connect an application to an OpenAI-compatible local API."
 topic: "Local SLM Deployment"
 prerequisites: ["edge-ai-for-beginners/08-bitnet-1-58-bit-ternary-llms-and-ultra-low-power-npus"]
 ---
 import QuizCard from '../../../components/islands/QuizCard';
 import ColabButton from '../../../components/static/ColabButton.astro';
+import PythonRunner from '../../../components/islands/PythonRunner';
 
-You may know that picking the wrong model tier for a target device is the fastest way to blow past your latency budget. A 14B model that feels snappy on a 16 GB desktop GPU will swap endlessly to disk on an 8 GB edge gateway. Conversely, a 0.5B model might miss complex JSON formatting instructions that a 3.8B model handles effortlessly.
+Choosing a local model means balancing its capabilities with the memory and speed of the target device. A smaller model may suit a narrow task, while a larger one may need more memory or run more slowly. Model size alone cannot tell you whether it will follow your instructions reliably, so test candidate models on representative examples.
 
-Here is an overview of the **SLM parameter classification framework** and how to deploy local models cleanly using **Ollama** and OpenAI-compatible REST endpoints.
+The size labels below are a teaching convention, not a universal definition of an SLM. Actual model storage also depends on quantization, metadata, runtime buffers, and context length. Use the chart to shortlist a model, then check its published requirements and measure it on the device.
 
 ---
 
 ## SLM Parameter Classification Tiers
 
-| Tier | Parameter Range | Typical INT4 RAM | Representative Models | Ideal Edge Target |
+| Tier | Parameter Range | Approximate INT4 Weight Storage | Representative Models | Example target |
 | :--- | :--- | :--- | :--- | :--- |
 | **Micro SLMs** | 100M – 1.4B | 0.25 – 1.2 GB | `Qwen2.5-0.5B`, `Qwen3-0.6B`, `Gemma-3-1B`, `SmolLM2-360M` | Smartphones, IoT gateways, Raspberry Pi |
-| **Small SLMs** | 1.5B – 13.9B | 1.3 – 8.5 GB | `Gemma-3n-E2B/E4B`, `Phi-4-mini-3.8B`, `Qwen3-4B/8B`, `Mistral-7B` | Laptops, Jetson Orin Nano, Colab Free T4 |
+| **Small SLMs** | 1.5B – 13.9B | 1.3 – 8.5 GB | `Gemma-3n-E2B/E4B`, `Phi-4-mini-3.8B`, `Qwen3-4B/8B`, `Mistral-7B` | Laptops, embedded computers, Colab GPU when available |
 | **Medium SLMs** | 14B – 30B | 9.0 – 18.0 GB | `Phi-4-14B`, `Qwen3-14B`, `Qwen3-30B-A3B` | Workstations, on-prem edge servers |
 
 ---
 
-## Ollama: Zero-Config Local Serving & `Modelfile` Customization
+## Ollama: Local Serving & `Modelfile` Customization
 
-Built on top of `llama.cpp` and the GGUF format, **Ollama** packages weights, chat templates, system prompts, and sampling hyperparameters into a single local daemon exposing an OpenAI-compatible API on `http://localhost:11434/v1`.
+**Ollama** manages local models and exposes an API on `http://localhost:11434`. Its OpenAI-compatible routes under `/v1` let compatible clients send chat requests to a local model. Ollama supports several model formats and runners, so do not assume that every model uses GGUF or the same backend.
 
-A custom `Modelfile` locks down deterministic behavior for production edge apps:
+A custom `Modelfile` sets a base model, sampling parameters, and a system message for a local application:
 
 ```dockerfile
-FROM phi4:mini
+FROM qwen2.5:3b
 PARAMETER temperature 0.2
 PARAMETER top_p 0.9
 PARAMETER num_ctx 4096
 SYSTEM """You are an offline industrial diagnostics assistant. Return concise JSON."""
 ```
 
-With `ollama create diagnostics-slm -f ./Modelfile`, any standard `OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")` client can switch between local and cloud models without rewriting application code. Under local batching of size $B$, throughput scales as:
+With `ollama create diagnostics-slm -f ./Modelfile`, a compatible OpenAI client can send requests to this local server by setting its base URL and model name. The API shape can reduce client changes, but local and hosted models may support different features and responses. Under local batching of size $B$, throughput can be described as:
 
 $$
 T(B) = \frac{B}{t_{\text{compute}}(B) + t_{\text{mem}}}
@@ -50,28 +51,34 @@ $$
 
 until compute saturation is reached.
 
+The local API usually listens on the same computer that runs Ollama. A client on that computer can use `localhost`; a client on another device needs a reachable address and an intentional network configuration. Do not expose a local model server to a network unless you have checked its authentication and access controls. Local inference avoids a remote model API call, but it does not automatically secure the computer, downloaded model, or application data.
+
+When testing a model, include the prompts your application will actually receive. Check whether it follows the required output format, how it responds to ambiguous inputs, and whether its latency stays acceptable at the context length you need. A small model can be a good fit for a narrow task, but the parameter count alone cannot guarantee answer quality.
+
 ---
 
 ## Open the Companion Colab Notebook
 
-Launch the companion notebook to generate custom `Modelfile` specs and run OpenAI-compatible local serving with an automatic Hugging Face fallback.
+Launch the companion notebook to examine a model configuration and compare a local-serving workflow. Colab networking and hardware differ from a computer running Ollama locally, so the notebook uses a fallback where required.
 
 <ColabButton
   course="edge-ai-for-beginners"
   notebook="09-slm-deployment-foundations-ollama-and-local-serving.ipynb"
-  runtime="Colab Free T4 GPU"
+  runtime="Colab free tier (GPU if available)"
 />
 
 ---
 
 ## Try It Yourself: SLM Tier Classifier & Modelfile Validator
 
-Run this Python validator to classify candidate SLMs by parameter tier, verify `Modelfile` directives, and check whether a local device meets the memory threshold.
+Run this Python example to apply the lesson's illustrative size tiers and check whether sample memory estimates fit a chosen budget. The values are for practice; verify memory use with the model and runtime you plan to deploy.
 
 **SLM Tier Classifier & Modelfile Validator**
 
-```python
-def classify_slm(params_b):
+<PythonRunner
+  client:visible
+  title="Classify Sample Model Sizes and Check a Memory Budget"
+  initialCode={`def classify_slm(params_b):
     if params_b <= 1.4:
         return "Micro SLM"
     if params_b <= 13.9:
@@ -104,8 +111,8 @@ for line in modelfile_lines:
         parsed[parts[1]] = parts[2]
 
 is_valid = "FROM" in parsed and float(parsed.get("temperature", 1.0)) <= 1.0
-print(f"Modelfile Valid: {is_valid} (FROM={parsed['FROM']}, temp={parsed['temperature']}, num_ctx={parsed['num_ctx']})")
-```
+print(f"Modelfile Valid: {is_valid} (FROM={parsed['FROM']}, temp={parsed['temperature']}, num_ctx={parsed['num_ctx']})")`}
+/>
 
 **Expected Output:**
 
@@ -130,5 +137,5 @@ Modelfile Valid: True (FROM=qwen2.5:3b, temp=0.2, num_ctx=4096)
     "It automatically converts PyTorch weights to 1-bit BitNet format."
   ]}
   correctAnswer={1}
-  explanation="Standardizing on the OpenAI-compatible REST schema decouples application logic from the underlying inference engine, making local-first and hybrid cloud fallback seamless."
+  explanation="A compatible API lets an application use a familiar request format while pointing at a local server. The model and runtime can still have different capabilities."
 />

@@ -9,7 +9,15 @@ description: "Analyze production Edge AI architectures including QuaRot 4-bit ou
 topic: "Edge AI Case Studies"
 prerequisites: ["edge-ai-for-beginners/01-introduction-to-edge-ai-and-paradigm-shift"]
 ---
+import PythonRunner from '../../../components/islands/PythonRunner';
 import QuizCard from '../../../components/islands/QuizCard';
+import ColabButton from '../../../components/static/ColabButton.astro';
+
+<ColabButton
+  course="edge-ai-for-beginners"
+  notebook="02-real-world-edge-ai-case-studies-and-architectures.ipynb"
+  runtime="Colab Free CPU"
+/>
 
 You may know that shrinking a 7B model down to 4 bits looks easy on paper, until a handful of massive activation outliers destroy the quantization scale and turn coherent sentences into gibberish. Real-world Edge AI engineering is defined by how teams solve these numerical and systems bottlenecks under strict memory and battery limits.
 
@@ -65,24 +73,24 @@ By running a quantized SLM directly on cabin tablets, JAL enabled attendants to 
 
 ## Try It Yourself: QuaRot Outlier Suppression & Quantization Error Simulator
 
-Run this pure-Python simulation to see how multiplying an activation vector containing a 24.0 outlier by an orthogonal 4x4 Walsh-Hadamard matrix slashes symmetric INT4 quantization Mean Squared Error (MSE).
+Run this pure-Python simulation to compare quantization error before and after a 4x4 Walsh-Hadamard rotation. The vector is a small teaching example, not a model benchmark. QuaRot applies rotations within a model's layers, with implementation details depending on the model.
 
 **QuaRot Hadamard Rotation vs. Naive INT4 Quantization**
 
-```python
-import math
-
-def int4_quant_dequant(vec):
+<PythonRunner
+  client:visible
+  title="Compare INT4 Quantization Error With and Without Rotation"
+  initialCode={`def int4_quant_dequant(vec):
     max_abs = max(abs(v) for v in vec)
     scale = max_abs / 7.0 if max_abs > 0 else 1.0
     recon = [round(v / scale) * scale for v in vec]
     mse = sum((a - b) ** 2 for a, b in zip(vec, recon)) / len(vec)
     return max_abs, mse
 
-# Activation vector with a severe channel outlier (24.0)
+# Activation vector with one larger value
 x = [0.5, -0.5, 24.0, 1.0]
 
-# Normalized 4x4 Walsh-Hadamard matrix (H * H^T = I)
+# Normalized 4x4 Walsh-Hadamard matrix, where H * H^T = I
 h_raw = [
     [1,  1,  1,  1],
     [1, -1,  1, -1],
@@ -99,15 +107,15 @@ orig_max, naive_mse = int4_quant_dequant(x)
 rot_max, quarot_mse = int4_quant_dequant(x_rot)
 
 print(f"Original max |x|: {orig_max:.4f} | Naive INT4 MSE: {naive_mse:.6f}")
-print(f"Rotated max |xH|: {rot_max:.4f} | QuaRot INT4 MSE: {quarot_mse:.6f}")
-print(f"MSE Reduction Factor: {naive_mse / quarot_mse:.2f}x")
-```
+print(f"Rotated max |xH|: {rot_max:.4f} | Rotated INT4 MSE: {quarot_mse:.6f}")
+print(f"MSE Reduction Factor: {naive_mse / quarot_mse:.2f}x")`}
+/>
 
 **Expected Output:**
 
 ```text
 Original max |x|: 24.0000 | Naive INT4 MSE: 0.375000
-Rotated max |xH|: 12.5000 | QuaRot INT4 MSE: 0.082908
+Rotated max |xH|: 12.5000 | Rotated INT4 MSE: 0.082908
 MSE Reduction Factor: 4.52x
 ```
 

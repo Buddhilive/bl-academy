@@ -10,11 +10,12 @@ topic: "Edge Agents & Function Calling"
 prerequisites: ["edge-ai-for-beginners/14-peft-lora-qlora-fine-tuning-and-edge-export"]
 ---
 import QuizCard from '../../../components/islands/QuizCard';
+import PythonRunner from '../../../components/islands/PythonRunner';
 import ColabButton from '../../../components/static/ColabButton.astro';
 
-You may know that a Small Language Model on its own is just a frozen text predictor: it cannot read a live temperature sensor, query a local SQLite log, or toggle a relay. **Function calling** bridges that gap by turning natural language intent into structured JSON tool invocations, letting sub-10B SLMs act as **autonomous edge agents** at 10 to 30x lower cost than cloud LLMs.
+On its own, a Small Language Model generates text. It cannot read a live temperature sensor, query a local SQLite log, or toggle a relay. **Function calling** lets the application ask the model for a structured tool request, validate that request, run an approved function, and return the result. The application, not the model, controls access to the tools.
 
-Here is an overview of the agent taxonomy, the 6-step SLM function calling loop, and the guardrails that keep edge agents safe.
+This lesson introduces common agent patterns, a six-step tool-calling loop, and checks that reduce the chance of an invalid request triggering an unsafe action.
 
 ---
 
@@ -26,7 +27,7 @@ Edge agents span four operational tiers:
 - **Goal-Based Agents**: Plan multi-step tool sequences to reach an objective.
 - **Learning Agents**: Adapt routing or tool selection from local feedback.
 
-Every function-calling SLM executes a deterministic 6-step cycle:
+An application can implement a six-step function-calling cycle:
 
 ```mermaid
 flowchart LR
@@ -38,13 +39,15 @@ flowchart LR
     M -->|"6. Final Natural Response"| U
 ```
 
-For a $K$-step agent workflow, end-to-end reliability compounds exponentially with per-step schema accuracy $p_{\text{schema}}$ and argument accuracy $p_{\text{args}}$:
+If each of $K$ steps has independent schema accuracy $p_{\text{schema}}$ and argument accuracy $p_{\text{args}}$, then this simplified model estimates the probability that every step succeeds:
 
 $$
 R_{\text{chain}} = \big(p_{\text{schema}} \cdot p_{\text{args}}\big)^K
 $$
 
-That is why **grammar-constrained decoding** (forcing the sampler to emit valid JSON matching your schema so $p_{\text{schema}} \to 1.0$) combined with strict server-side bounds checking and rate limiting is essential on edge SLMs.
+Grammar-constrained decoding can help a compatible model produce structured output, but it does not replace parsing, schema checks, bounds checks, or an explicit approval policy. Tool arguments are untrusted input even when they parse as valid JSON.
+
+The equation assumes the same success probability at each step and independent failures. Real workflows may have dependent errors, so measure their end-to-end results. Before a tool runs, check its name, exact argument fields, value ranges, and the user's permissions. Ask for human confirmation before actions that are difficult to reverse, and stop after a fixed number of tool calls.
 
 ## Production Guardrails for Local Tool Loops
 
@@ -54,7 +57,7 @@ Running function-calling SLMs close to physical hardware or local databases requ
 | :--- | :--- | :--- |
 | **Schema & Bounds Validation** | Hallucinated types or extreme numeric values | Pydantic `Field(ge=..., le=...)` before execution |
 | **Rate Limiting & Circuit Breakers** | Infinite retry loops draining battery | Per-minute tool call quota + max step cap |
-| **Immutable Audit Logging** | Silent state corruption on edge devices | Append-only JSONL trace with timestamps and arguments |
+| **Audit Records** | Missing history when reviewing a tool action | Record validated tool names, arguments, outcomes, and timestamps in storage protected by the application |
 | **Platform Tool Formats** | Prompt template mismatch across SLMs | OpenAI `tools` JSON (`Phi-4-mini`, `Ollama`) or `<tool_call>` tags (`Qwen3`) |
 
 ---
@@ -73,12 +76,15 @@ Launch the companion notebook to implement typed Pydantic tool guardrails and ru
 
 ## Try It Yourself: 6-Stage SLM Function Calling Dispatcher & Guardrail
 
-Run this pure-Python edge agent dispatcher to validate SLM JSON tool calls, block out-of-range hardware commands, and emit an immutable audit log.
+Run this pure-Python dispatcher to reject malformed or unknown tool requests, block out-of-range fan commands, and record accepted dispatch attempts in a small in-memory list. That list is only a teaching example, not durable or tamper-proof audit storage.
 
 **Edge SLM Function Calling Dispatcher**
 
-```python
-import json
+<PythonRunner
+  client:visible
+  lessonSlug="15-edge-ai-agents-and-slm-function-calling"
+  title="Function-Calling Dispatcher and Guardrails"
+  initialCode={`import json
 
 audit_log = []
 
@@ -89,16 +95,31 @@ def read_sensor(sensor_id):
     return {"status": "ok", "sensor": sensor_id, "temp_c": readings[sensor_id]}
 
 def set_fan_rpm(rpm):
-    if not isinstance(rpm, int) or not (500 <= rpm <= 4500):
+    if type(rpm) is not int or not (500 <= rpm <= 4500):
         return {"status": "blocked", "reason": f"rpm {rpm} exceeds safe limit [500, 4500]"}
     return {"status": "ok", "rpm": rpm}
 
 TOOLS = {"read_sensor": read_sensor, "set_fan_rpm": set_fan_rpm}
+REQUIRED_ARGS = {
+    "read_sensor": {"sensor_id"},
+    "set_fan_rpm": {"rpm"},
+}
 
 def execute_slm_tool_call(raw_json):
-    call = json.loads(raw_json)
+    try:
+        call = json.loads(raw_json)
+    except json.JSONDecodeError:
+        return {"status": "error", "reason": "invalid JSON"}
+    if not isinstance(call, dict) or set(call) != {"name", "arguments"}:
+        return {"status": "error", "reason": "expected name and arguments"}
+
     fn_name = call["name"]
     args = call["arguments"]
+    if not isinstance(fn_name, str) or fn_name not in TOOLS:
+        return {"status": "error", "reason": "unknown tool"}
+    if not isinstance(args, dict) or set(args) != REQUIRED_ARGS[fn_name]:
+        return {"status": "error", "reason": "invalid arguments"}
+
     result = TOOLS[fn_name](**args)
     audit_log.append({"tool": fn_name, "args": args, "status": result["status"]})
     return result
@@ -109,7 +130,8 @@ r2 = execute_slm_tool_call('{"name": "set_fan_rpm", "arguments": {"rpm": 9500}}'
 print("Dispatch 1:", r1)
 print("Dispatch 2:", r2)
 print("Audit Log Entries:", len(audit_log))
-```
+`}
+/>
 
 **Expected Output:**
 
@@ -133,5 +155,5 @@ Audit Log Entries: 2
     "Because bounds validation replaces the need for unit tests."
   ]}
   correctAnswer={0}
-  explanation="Even a small per-step schema or parameter error compounds across K steps, and deterministic bounds validation guarantees that hallucinated arguments cannot trigger unsafe local hardware actions."
+  explanation="A schema can help format a request, while bounds checks reject values outside approved limits. These checks reduce risk, but hardware interlocks and other safety controls still matter."
 />

@@ -11,6 +11,7 @@ prerequisites: ["edge-ai-for-beginners/05-phi-model-family-textbook-training-and
 ---
 import QuizCard from '../../../components/islands/QuizCard';
 import ColabButton from '../../../components/static/ColabButton.astro';
+import PythonRunner from '../../../components/islands/PythonRunner';
 
 You may know that many edge deployments serve global users who switch between English, Spanish, Japanese, Arabic, and Python code in the same session. While many compact models degrade sharply outside English, the **Qwen model family** (Qwen 1.0 through Qwen2.5 and Qwen3) was trained on up to **36 trillion tokens** spanning **119 languages** and offers continuous parameter scaling from **0.5B/0.6B** mobile models up to **30B+ Sparse Mixture-of-Experts (MoE)** architectures.
 
@@ -44,6 +45,12 @@ $$
 
 Because only $K$ experts execute per token, FLOPs per generated token scale with the **active parameter count** ($P_{\text{active}}$) rather than total stored parameters ($P_{\text{total}}$).
 
+Think of the router as choosing a small group of specialists for each token. The other expert blocks do not contribute their computations to that token, which can lower the amount of arithmetic. The model still has to store its full set of expert weights, and loading the selected weights can use substantial memory bandwidth. Routing also adds work, so active parameter count alone does not tell you how many tokens per second a device will generate.
+
+This distinction matters when comparing dense and sparse models. A dense model uses the same parameter set for each token. A sparse model stores many expert parameters but activates a subset for each token. The smaller active count can improve compute efficiency, while total storage still depends on the full model. Quantization, batching, context length, and the inference runtime also affect memory and speed.
+
+Use the supplied script as a logic exercise: it sorts a short list of scores and reports a toy latency based on fixed inputs. Real Qwen inference does not pick a mode by checking English keywords, and the sample latency does not represent a benchmark.
+
 ---
 
 ## Open the Companion Colab Notebook
@@ -53,19 +60,21 @@ Launch the companion notebook to run `Qwen/Qwen2.5-0.5B-Instruct` on Colab and b
 <ColabButton
   course="edge-ai-for-beginners"
   notebook="06-qwen-model-family-multilingual-and-thinking-modes.ipynb"
-  runtime="Colab Free T4 GPU"
+  runtime="Colab free tier (GPU if available)"
 />
 
 ---
 
 ## Try It Yourself: Dual-Mode Router & Sparse MoE Gating Simulator
 
-Run this Python simulator to route queries dynamically between `/no_think` and `/think` modes and compute active FLOPs for a Top-2 Sparse MoE layer.
+Run this Python simulator to route sample queries between `/no_think` and `/think` modes and choose the top two scores from a list of example experts. The keyword router and latency values are invented for this exercise; they do not represent a model's actual performance.
 
 **Qwen Dual-Mode & Sparse MoE Gating Simulator**
 
-```python
-def route_qwen_mode(query):
+<PythonRunner
+  client:visible
+  title="Try a Simple Reasoning-Mode Router"
+  initialCode={`def route_qwen_mode(query):
     reasoning_triggers = ("prove", "derive", "debug", "calculate", "why")
     is_complex = any(t in query.lower() for t in reasoning_triggers)
     mode = "/think" if is_complex else "/no_think"
@@ -87,8 +96,8 @@ for q in [
 router_logits = [0.12, 0.05, 0.88, 0.31, 0.19, 0.74, 0.08, 0.22]
 top_k = sorted(range(len(router_logits)), key=lambda i: router_logits[i], reverse=True)[:2]
 active_pct = (len(top_k) / len(router_logits)) * 100.0
-print(f"Sparse MoE Active Experts: {top_k} | Active Ratio: {active_pct:.1f}% (2 of {len(router_logits)} experts)")
-```
+print(f"Sparse MoE Active Experts: {top_k} | Active Ratio: {active_pct:.1f}% (2 of {len(router_logits)} experts)")`}
+/>
 
 **Expected Output:**
 
@@ -104,7 +113,7 @@ Sparse MoE Active Experts: [2, 5] | Active Ratio: 25.0% (2 of 8 experts)
 
 <QuizCard
   client:visible
-  question="Why can a Qwen3-30B-A3B Sparse Mixture-of-Experts model generate tokens at speeds closer to a 3B dense model than a 30B dense model?"
+  question="In a sparse Mixture-of-Experts layer, why does activating only some experts reduce the work for each token compared with activating every expert?"
   options={[
     "Because the router activates only a small subset of experts (3B active parameters) for each token instead of computing all 30B parameters.",
     "Because MoE models compress all weights into 1-bit integers.",
@@ -112,5 +121,5 @@ Sparse MoE Active Experts: [2, 5] | Active Ratio: 25.0% (2 of 8 experts)
     "Because MoE models only support English text."
   ]}
   correctAnswer={0}
-  explanation="In a Sparse MoE layer, the gating network routes each token to only the Top-K experts (3B active parameters), keeping per-token FLOPs and memory reads proportional to 3B rather than 30B."
+  explanation="The router selects a subset of experts for each token, so the model computes with fewer expert parameters for that token. Actual speed also depends on memory traffic, routing overhead, and the hardware."
 />

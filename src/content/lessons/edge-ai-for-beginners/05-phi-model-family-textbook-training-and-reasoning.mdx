@@ -9,10 +9,11 @@ description: "Explore Microsoft's Phi SLM family from Phi-1 to Phi-4-mini, textb
 topic: "Phi SLM Family"
 prerequisites: ["edge-ai-for-beginners/04-edge-deployment-hardware-npus-gpus-and-jetson"]
 ---
+import PythonRunner from '../../../components/islands/PythonRunner';
 import QuizCard from '../../../components/islands/QuizCard';
 import ColabButton from '../../../components/static/ColabButton.astro';
 
-You may know that for years, the dominant rule in language modeling was brute scale: scrape more terabytes of raw web pages and train larger parameter counts. The **Phi model family** proved a very different point. A compact 3.8B or 14B model trained on curated, textbook-quality synthetic data can match or outperform models ten times its size on coding, mathematics, and logical reasoning.
+Many language models use large and varied training collections. The **Phi model family** is known for emphasizing curated data, including synthetic examples designed to teach concepts and reasoning patterns. Smaller model size can make local deployment easier, but it does not guarantee that a model will match a larger one on every task.
 
 Here is an overview of how the Phi family evolved, why its training philosophy works, and how to pick the right variant for edge deployment.
 
@@ -20,7 +21,7 @@ Here is an overview of how the Phi family evolved, why its training philosophy w
 
 ## Evolution of the Phi Family
 
-Every generation of Phi pushed higher reasoning density per parameter:
+The table highlights changes in size and task focus across several Phi models:
 
 | Model Variant | Parameters | Context Window | Primary Edge Strength |
 | :--- | :--- | :--- | :--- |
@@ -29,7 +30,7 @@ Every generation of Phi pushed higher reasoning density per parameter:
 | **Phi-3.5-mini** | 3.8B | 128K tokens | Long-context edge RAG and multilingual tasks |
 | **Phi-4-mini-instruct** | 3.8B | 128K tokens | Math, code, function calling, and Grouped-Query Attention |
 | **Phi-4-mini-reasoning** | 3.8B | 128K tokens | Multi-step chain-of-thought and inference-time scaling |
-| **Phi-4-multimodal** | 5.6B | 128K tokens | Unified text, vision, and speech processing on-device |
+| **Phi-4-multimodal** | 5.6B | Variable | Unified text, vision, and speech processing |
 
 ---
 
@@ -39,36 +40,42 @@ Three engineering choices separate Phi from traditional web-trained models:
 
 1. **Textbook-Quality Synthetic Data**: Instead of ingesting noisy HTML dumps, Phi pretraining synthesizes structured exercises, step-by-step derivations, and annotated code explanations that mirror university textbooks.
 2. **Edge-of-Capability Curriculum**: Training samples are filtered to challenge the model right at the boundary of its current reasoning skill, maximizing gradient signal per token.
-3. **Grouped-Query Attention (GQA) & 200K Vocabulary**: `Phi-4-mini-instruct` pairs a 200K multilingual tokenizer with GQA (sharing 8 key-value heads across 24 query heads), slashing KV-cache memory by 3x compared to standard Multi-Head Attention (MHA):
+3. **Grouped-Query Attention (GQA)**: GQA lets multiple query heads share key-value heads. For a simplified example with 24 query heads and 8 key-value heads, the key-value cache uses one third as many head slots as a design with 24 key-value heads:
 
 $$
-\text{KV Cache Ratio} = \frac{n_{\text{kv}}}{n_{\text{query}}} = \frac{8}{24} = \frac{1}{3}
+\text{Relative KV head slots} = \frac{n_{\text{kv}}}{n_{\text{query}}} = \frac{8}{24} = \frac{1}{3}
 $$
 
-And because reasoning chains consume extra decode tokens, **inference-time scaling** lets a 3.8B model trade a few hundred extra local decode milliseconds for dramatic accuracy gains on math and logic benchmarks.
+The head counts above illustrate the ratio; model configurations differ. GQA reduces the cache for the same sequence and layer dimensions, but it does not guarantee a particular quality level or total memory requirement.
+
+In the cache estimate, the factor of two counts both keys and values. The other terms account for layers, key-value heads, head width, sequence length, and bytes per stored value. This makes it possible to reason about how a longer conversation or larger batch can increase memory use. It does not include model weights, temporary buffers, or other application memory.
+
+Reasoning modes can generate additional tokens before producing an answer. That can help with some multi-step tasks, but it can also increase response time. Test the model on the problems you expect it to solve.
 
 ---
 
 ## Open the Companion Colab Notebook
 
-Launch the companion notebook to compute exact GQA KV-cache savings and run 4-bit quantized `Phi-4-mini-instruct` reasoning on a free Google Colab T4 GPU.
+Launch the companion notebook to compare example GQA cache sizes and try quantized `Phi-4-mini-instruct` inference in Colab. The available hardware depends on the session assigned to your account.
 
 <ColabButton
   course="edge-ai-for-beginners"
   notebook="05-phi-model-family-textbook-training-and-reasoning.ipynb"
-  runtime="Colab Free T4 GPU"
+  runtime="Colab free tier (GPU if available)"
 />
 
 ---
 
 ## Try It Yourself: Textbook Curriculum Filter & GQA KV-Cache Profiler
 
-Run this pure-Python simulator to score candidate training samples for "textbook-quality" density and calculate the GQA memory savings at a 32K context length.
+Run this pure-Python example to apply a sample quality threshold and compare KV-cache estimates. The scores are made-up inputs for demonstrating the loop, and the head counts are hypothetical. Cache size grows with sequence length and depends on the model's actual configuration.
 
 **Phi Curriculum Scorer & GQA KV-Cache Profiler**
 
-```python
-samples = [
+<PythonRunner
+  client:visible
+  title="Score Example Data and Compare KV Cache Sizes"
+  initialCode={`samples = [
     ("Step-by-step matrix factorization proof with Python check", 0.92),
     ("Unfiltered forum thread with broken HTML tags", 0.28),
     ("Edge quantization derivation with edge-case unit tests", 0.85),
@@ -83,14 +90,14 @@ for text, score in samples:
         rejected += 1
 print(f"Rejected Samples: {rejected}")
 
-def kv_cache_mb(layers, kv_heads, head_dim, seq_len, bytes_per_elem=2):
+def kv_cache_mib(layers, kv_heads, head_dim, seq_len, bytes_per_elem=2):
     return (2 * layers * kv_heads * head_dim * seq_len * bytes_per_elem) / (1024 ** 2)
 
-mha = kv_cache_mb(32, 24, 128, 32768)
-gqa = kv_cache_mb(32, 8, 128, 32768)
+mha = kv_cache_mib(32, 24, 128, 32768)
+gqa = kv_cache_mib(32, 8, 128, 32768)
 savings = (1.0 - gqa / mha) * 100.0
-print(f"MHA KV Cache (32K ctx): {mha:.1f} MB | Phi-4-mini GQA (32K ctx): {gqa:.1f} MB | Savings: {savings:.1f}%")
-```
+print(f"MHA KV Cache (32K ctx): {mha:.1f} MiB | Example GQA (32K ctx): {gqa:.1f} MiB | Savings: {savings:.1f}%")`}
+/>
 
 **Expected Output:**
 
@@ -99,7 +106,7 @@ Selected Samples (score >= 0.75):
   - [0.92] Step-by-step matrix factorization proof with Python check
   - [0.85] Edge quantization derivation with edge-case unit tests
 Rejected Samples: 1
-MHA KV Cache (32K ctx): 12288.0 MB | Phi-4-mini GQA (32K ctx): 4096.0 MB | Savings: 66.7%
+MHA KV Cache (32K ctx): 12288.0 MiB | Example GQA (32K ctx): 4096.0 MiB | Savings: 66.7%
 ```
 
 ---
@@ -111,10 +118,10 @@ MHA KV Cache (32K ctx): 12288.0 MB | Phi-4-mini GQA (32K ctx): 4096.0 MB | Savin
   question="How does Grouped-Query Attention (GQA) in Phi-4-mini-instruct improve long-context edge deployment?"
   options={[
     "It removes positional embeddings so context length becomes infinite.",
-    "It shares fewer key-value heads across multiple query heads, reducing KV-cache memory by 3x without sacrificing reasoning quality.",
+    "It lets multiple query heads share key-value heads, which can reduce cache size for the same sequence and layer dimensions.",
     "It forces all weights into 32-bit floating-point precision.",
     "It offloads every attention layer to a remote cloud server."
   ]}
   correctAnswer={1}
-  explanation="Sharing 8 KV heads across 24 query heads shrinks the KV cache to one-third of standard Multi-Head Attention, enabling 32K-128K context windows on memory-constrained edge devices."
+  explanation="Grouped-Query Attention stores fewer key-value heads than query heads. The example uses one third as many key-value head slots, though the exact cache size and supported context depend on the model configuration."
 />

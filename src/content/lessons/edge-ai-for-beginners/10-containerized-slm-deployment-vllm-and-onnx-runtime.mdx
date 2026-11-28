@@ -11,10 +11,11 @@ prerequisites: ["edge-ai-for-beginners/09-slm-deployment-foundations-ollama-and-
 ---
 import QuizCard from '../../../components/islands/QuizCard';
 import ColabButton from '../../../components/static/ColabButton.astro';
+import PythonRunner from '../../../components/islands/PythonRunner';
 
-You may know that running a single chat session on your laptop is easy, yet serving twenty concurrent users on an edge server quickly stalls if every request pre-allocates a 32K contiguous KV cache. Containerized SLM serving solves this with **PagedAttention** in **vLLM**, declarative **Ollama** containers, and lightweight **ONNX Runtime GenAI** pipelines.
+Serving multiple local model requests requires managing GPU memory as prompts and replies grow. A simple server might reserve too much memory for each request or struggle to reuse unused space. This lesson compares vLLM's PagedAttention, Ollama in a container, and ONNX Runtime GenAI. They address different deployment needs and do not require the same hardware or model format.
 
-Here is an overview of how these three containerized architectures compare when deploying a 3.8B reasoning model such as `Phi-4-mini-instruct`.
+These tools are open-source options, but their host requirements differ. vLLM is aimed at GPU serving; ONNX Runtime GenAI supports optimized inference for exported models; Ollama manages locally available models. Confirm the runtime and model compatibility before choosing a deployment.
 
 ---
 
@@ -22,7 +23,7 @@ Here is an overview of how these three containerized architectures compare when 
 
 | Runtime | Core Mechanism | Memory Efficiency | Best Deployment Scenario |
 | :--- | :--- | :--- | :--- |
-| **vLLM** | PagedAttention + continuous batching | Near-zero internal KV fragmentation (< 4%) | High-throughput multi-user GPU edge servers |
+| **vLLM** | PagedAttention + continuous batching | Allocates KV cache in blocks; usage depends on workload | GPU servers handling multiple requests |
 | **Ollama (Docker)** | `llama.cpp` GGUF + REST wrapper | Low idle footprint, single-command pull | Rapid edge prototyping and single-tenant services |
 | **ONNX Runtime GenAI** | Compiled ONNX graph + EP abstraction | Minimal C++/Python runtime overhead | Cross-platform CPU, NPU, and embedded Linux/Windows |
 
@@ -30,47 +31,51 @@ Here is an overview of how these three containerized architectures compare when 
 
 ## How PagedAttention Eliminates KV-Cache Waste
 
-In naive serving, each request reserves a contiguous memory slab for its maximum possible `max_model_len` (for example, 4,096 tokens), even if the prompt and reply only use 350 tokens. Over 60 to 80 percent of GPU VRAM sits idle due to internal fragmentation.
+In a simple serving design, each request might reserve space for its maximum `max_model_len` (for example, 4,096 tokens), even when its prompt and reply are shorter. Reserving too much space can leave memory unavailable for other requests.
 
-**vLLM** borrows virtual memory paging from operating systems: it divides the KV cache into fixed-size **blocks** (for example, 16 tokens per block) allocated on demand. Memory utilization efficiency improves to:
+**vLLM** manages the KV cache in fixed-size **blocks** (for example, 16 token slots per block). The server assigns blocks as requests need them, which can use memory more flexibly than reserving the maximum context length for every request. The exact utilization depends on request lengths, block size, and runtime configuration. A simplified utilization estimate is:
 
 $$
-\eta_{\text{paged}} = \frac{M_{\text{active\_tokens}}}{M_{\text{allocated\_blocks}}}
+\eta_{\text{paged}} = \frac{N_{\text{active tokens}}}{N_{\text{allocated token slots}}}
 $$
 
-reducing fragmentation from ~60 percent down to **under 4 percent** and allowing higher batch concurrency on a single T4 or L4 GPU:
+This is a teaching metric for token slots, not a measured percentage for every vLLM deployment. The following Docker command is for a Linux host with Docker and NVIDIA Container Toolkit configured. Standard Colab sessions do not generally provide a Docker daemon, so use the companion notebook for its ONNX Runtime example instead:
 
 ```bash
-docker run --runtime nvidia --gpus all -p 8000:8000 \
+docker run --gpus all --ipc=host -p 8000:8000 \
   vllm/vllm-openai:latest \
   --model microsoft/Phi-4-mini-instruct \
   --max-model-len 4096 --gpu-memory-utilization 0.85
 ```
 
-For production hardening, always run containers with `--read-only`, drop Linux capabilities (`--cap-drop=ALL`), and scrape `/metrics` with Prometheus to alert on `vllm:num_requests_waiting` and `vllm:gpu_cache_usage_perc`.
+  The simulator below uses token slots because it does not know the model's number of layers, attention heads, or cache precision. Real KV-cache memory depends on those values as well as the prompt and generated response lengths. The calculation helps explain why block allocation can avoid reserving the full context budget for every short request, but it cannot predict actual VRAM use.
+
+Before production, review container permissions, model-cache storage, network exposure, authentication, and observability. A read-only filesystem can help in some deployments, but the model cache and other required paths must be configured appropriately. Metrics names and availability can vary between runtime versions.
 
 ---
 
 ## Open the Companion Colab Notebook
 
-Launch the companion notebook to export a compact transformer to ONNX and benchmark `onnxruntime.InferenceSession` directly inside Google Colab.
+Launch the companion notebook to export a compact transformer to ONNX and benchmark `onnxruntime.InferenceSession` in Google Colab. The available hardware depends on the session assigned to your account.
 
 <ColabButton
   course="edge-ai-for-beginners"
   notebook="10-containerized-slm-deployment-vllm-and-onnx-runtime.ipynb"
-  runtime="Colab Free T4 GPU"
+  runtime="Colab free tier (GPU if available)"
 />
 
 ---
 
 ## Try It Yourself: PagedAttention vs. Contiguous KV-Cache Simulator
 
-Run this Python simulator to compare VRAM utilization when serving 4 concurrent requests of varying lengths under contiguous pre-allocation versus 16-token PagedAttention blocks.
+Run this Python simulator to compare token-slot usage for four example requests under maximum-length reservation and block allocation. It illustrates the allocation arithmetic, not vLLM's measured GPU memory use.
 
 **PagedAttention vs. Contiguous KV-Cache Simulator**
 
-```python
-import math
+<PythonRunner
+  client:visible
+  title="Compare Reserved and Block-Based Token Slots"
+  initialCode={`import math
 
 request_lengths = [120, 480, 90, 460]
 max_model_len = 4096
@@ -87,8 +92,8 @@ saved_pct = (1.0 - paged_slots / contiguous_slots) * 100.0
 print(f"Active Tokens Across 4 Requests: {active_tokens}")
 print(f"Contiguous Allocation (max_len={max_model_len}): {contiguous_slots} slots | Utilization: {contig_util:.1f}%")
 print(f"PagedAttention (block_size={block_size}):       {paged_slots} slots | Utilization: {paged_util:.1f}%")
-print(f"Memory Saved by PagedAttention: {saved_pct:.1f}%")
-```
+print(f"Memory Saved in This Example: {saved_pct:.1f}%")`}
+/>
 
 **Expected Output:**
 
@@ -96,7 +101,7 @@ print(f"Memory Saved by PagedAttention: {saved_pct:.1f}%")
 Active Tokens Across 4 Requests: 1150
 Contiguous Allocation (max_len=4096): 16384 slots | Utilization: 7.0%
 PagedAttention (block_size=16):       1168 slots | Utilization: 98.5%
-Memory Saved by PagedAttention: 92.9%
+Memory Saved in This Example: 92.9%
 ```
 
 ---
@@ -113,5 +118,5 @@ Memory Saved by PagedAttention: 92.9%
     "It forces all concurrent requests to use the exact same prompt."
   ]}
   correctAnswer={1}
-  explanation="By allocating fixed-size KV-cache blocks only as tokens are generated rather than pre-allocating max_model_len per request, PagedAttention eliminates >90% of wasted KV memory."
+  explanation="PagedAttention manages the KV cache in blocks instead of reserving each request's maximum context length as one contiguous region. The actual memory savings depend on request sizes and server configuration."
 />

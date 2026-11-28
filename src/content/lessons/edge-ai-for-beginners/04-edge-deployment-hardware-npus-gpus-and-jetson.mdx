@@ -5,15 +5,23 @@ category: "Module 1: Edge AI Foundations, Case Studies & Hardware Platforms"
 order: 4
 difficulty: "intermediate"
 xp: 60
-description: "Compare edge AI silicon across Intel NUC/Movidius VPU, Qualcomm Hexagon NPU, NVIDIA Jetson Orin Nano, and Copilot+ AI PCs using roofline performance modeling."
+description: "Compare CPUs, GPUs, NPUs, and embedded computers, then use a simple Roofline model to understand compute and memory limits."
 topic: "Edge AI Hardware"
 prerequisites: ["edge-ai-for-beginners/03-edge-ai-development-stack-colab-and-gemini-setup"]
 ---
 import QuizCard from '../../../components/islands/QuizCard';
+import ColabButton from '../../../components/static/ColabButton.astro';
+import PythonRunner from '../../../components/islands/PythonRunner';
 
-You may know that an AI model optimized for a cloud H100 can crawl on a Raspberry Pi or drain a phone battery in twenty minutes. Edge AI performance is fundamentally hardware-bound: choosing between a CPU, GPU, VPU, or Neural Processing Unit (NPU) determines your latency, thermal envelope, and runtime execution provider.
+<ColabButton
+  course="edge-ai-for-beginners"
+  notebook="04-edge-deployment-hardware-npus-gpus-and-jetson.ipynb"
+  runtime="Colab Free CPU"
+/>
 
-Here is an overview of the major edge hardware platforms and how to use the **Roofline Model** to predict whether your workload is limited by compute (TOPS) or memory bandwidth (GB/s).
+Use the companion notebook to sort example devices against memory, power, and accelerator requirements. Its profiles are teaching inputs, not product specifications. An AI model can behave differently on a laptop, phone, and embedded board. The processor matters, but so do memory, cooling, software support, and the model itself. This lesson compares common edge hardware and introduces the Roofline Model, a way to reason about whether compute capacity or memory bandwidth is likely to limit a workload.
+
+Hardware marketing figures are easy to compare, but peak TOPS alone does not tell you how fast a model will run. Device generation, supported precision, memory bandwidth, software support, and cooling all matter. The Roofline Model offers a simple way to reason about whether a workload is limited by compute or by moving data from memory.
 
 ---
 
@@ -21,14 +29,14 @@ Here is an overview of the major edge hardware platforms and how to use the **Ro
 
 Different edge deployments demand completely different silicon trade-offs:
 
-| Platform | Compute & Architecture | Power Envelope | Best-Fit Runtime | Primary Edge Use Cases |
-| :--- | :--- | :--- | :--- | :--- |
-| **NVIDIA Jetson Orin Nano** | 1024 CUDA cores, 32 Tensor Cores, 6-core Arm CPU (**67 TOPS**) | 7 W to 15 W | TensorRT / CUDA / ONNX Runtime | Robotics, autonomous drones, local GenAI & vision-language |
-| **Qualcomm Hexagon NPU** | Heterogeneous Hexagon NPU + Adreno GPU + Kryo CPU | 2 W to 8 W | Qualcomm QNN / ONNX Runtime QNN EP | Smartphones, AR/VR, battery-powered mobile SLMs |
-| **Intel NUC & Movidius VPU** | Core i5/i7 + Iris Xe / Myriad X VPU | 1 W to 3 W (VPU), 15–45 W (NUC) | Intel OpenVINO Toolkit | Smart cameras, industrial vision, retail gateways |
-| **AI PC NPUs (x64 / ARM64)** | Dedicated 40+ TOPS NPU + integrated GPU | 1.5 W to 15 W | DirectML / ONNX Runtime / OpenVINO | Desktop copilots, offline RAG, local coding assistants |
+| Platform type | What it offers | What to check | Example use |
+| :--- | :--- | :--- | :--- |
+| **CPU** | General-purpose cores supported by many runtimes | Available memory, core count, and sustained power | Small models, preprocessing, and fallback inference |
+| **GPU** | Parallel compute that can accelerate supported models | Model compatibility, memory capacity, and driver support | Vision workloads and larger local models |
+| **NPU** | Specialized hardware for supported neural-network operations | Supported operators, precision, and runtime provider | Low-power inference on phones and AI PCs |
+| **Embedded computer** | A board that combines CPU, memory, and sometimes GPU/NPU | Power, cooling, storage, and device support lifecycle | Robotics, cameras, and industrial gateways |
 
-Notice the **NVIDIA Jetson Orin Nano**: priced around \$249, its 67 INT8 TOPS (a 1.7x leap over the previous generation) make it a workhorse for embedded generative AI, while **Intel Movidius VPUs** sip just 1 to 3 watts for dedicated computer vision pipelines. On mobile and Windows AI PCs, dedicated **NPUs** offload matrix multiplications from the CPU so laptops stay cool and silent.
+Specific board names and performance figures change across generations. Before selecting a device, check the vendor's current specifications and confirm that the model's operators are supported by the runtime. An NPU does not automatically accelerate every model, and a high peak TOPS rating is not a substitute for measuring the actual workload.
 
 ---
 
@@ -42,29 +50,33 @@ $$
 I = \frac{\text{Total FLOPs}}{\text{Bytes Transferred}}, \qquad \text{Attainable Perf} = \min\!\big(\text{Peak Compute},\; I \times \text{Memory Bandwidth}\big)
 $$
 
-During **prefill**, high batch/sequence parallelism yields high arithmetic intensity ($I \gg I_{\text{ridge}}$), making prefill **compute-bound** (governed by TOPS). During **autoregressive decode**, each generated token reads the entire model weight matrix once for a single vector-matrix multiply ($I \approx 1\text{–}2\text{ FLOP/byte}$), making decode strictly **memory-bandwidth-bound** (governed by GB/s). That is why INT4 quantization accelerates token generation almost linearly: cutting weight bytes by 4x reduces DRAM traffic by 4x!
+During **prefill**, the model processes many input tokens together, which can increase arithmetic intensity and make computation the main limit. During **autoregressive decode**, the model generates one token at a time; repeatedly reading weights can make memory bandwidth the main limit. The balance depends on the model, batch size, cache, precision, and hardware. Quantization can reduce bytes read, but its effect on speed also depends on runtime kernels and device support.
+
+The ridge point is the arithmetic intensity where the two limits meet: $I_{\text{ridge}} = \text{Peak Compute} / \text{Memory Bandwidth}$. Below this value, memory bandwidth limits the estimated performance; above it, peak compute does. This estimate narrows down what to measure next, but it does not predict application latency on its own.
 
 ---
 
 ## Try It Yourself: Edge Hardware Roofline Profiler
 
-Run this Python roofline analyzer to compare prefill (compute-bound) vs. decode (memory-bandwidth-bound) bottlenecks on a Jetson Orin Nano, a Mobile Hexagon NPU, and an Edge CPU.
+Run this Python example with illustrative compute and bandwidth values. The devices are examples in a model, not benchmark results for named hardware.
 
 **Edge Roofline & Prefill vs. Decode Profiler**
 
-```python
-from dataclasses import dataclass
+<PythonRunner
+  client:visible
+  title="Compare Compute and Memory Limits"
+  initialCode={`from dataclasses import dataclass
 
 @dataclass
 class EdgeDevice:
     name: str
-    peak_gflops: float   # INT8/FP16 effective GFLOP/s
-    mem_bw_gbs: float    # DRAM bandwidth in GB/s
+    peak_gflops: float
+    mem_bw_gbs: float
 
 devices = [
-    EdgeDevice("NVIDIA Jetson Orin Nano", 67000.0, 68.0),
-    EdgeDevice("Mobile Hexagon NPU", 45000.0, 59.0),
-    EdgeDevice("Embedded Arm CPU", 1600.0, 25.0),
+    EdgeDevice("Example GPU", 67000.0, 68.0),
+    EdgeDevice("Example mobile accelerator", 45000.0, 59.0),
+    EdgeDevice("Example Arm CPU", 1600.0, 25.0),
 ]
 
 prefill_intensity = 1024.0  # FLOP/byte (batched prompt tokens)
@@ -84,15 +96,15 @@ for d in devices:
         f"Device: {d.name:24s} | Ridge={ridge:.1f} FLOP/B | "
         f"Prefill={p_perf:.1f} GFLOP/s ({p_regime}) | "
         f"Decode={d_perf:.1f} GFLOP/s ({d_regime})"
-    )
-```
+    )`}
+/>
 
 **Expected Output:**
 
 ```text
-Device: NVIDIA Jetson Orin Nano  | Ridge=985.3 FLOP/B | Prefill=67000.0 GFLOP/s (Compute-Bound) | Decode=136.0 GFLOP/s (Memory-Bound)
-Device: Mobile Hexagon NPU       | Ridge=762.7 FLOP/B | Prefill=45000.0 GFLOP/s (Compute-Bound) | Decode=118.0 GFLOP/s (Memory-Bound)
-Device: Embedded Arm CPU         | Ridge=64.0 FLOP/B | Prefill=1600.0 GFLOP/s (Compute-Bound) | Decode=50.0 GFLOP/s (Memory-Bound)
+Device: Example GPU              | Ridge=985.3 FLOP/B | Prefill=67000.0 GFLOP/s (Compute-Bound) | Decode=136.0 GFLOP/s (Memory-Bound)
+Device: Example mobile accelerator | Ridge=762.7 FLOP/B | Prefill=45000.0 GFLOP/s (Compute-Bound) | Decode=118.0 GFLOP/s (Memory-Bound)
+Device: Example Arm CPU          | Ridge=64.0 FLOP/B | Prefill=1600.0 GFLOP/s (Compute-Bound) | Decode=50.0 GFLOP/s (Memory-Bound)
 ```
 
 ---
@@ -101,13 +113,13 @@ Device: Embedded Arm CPU         | Ridge=64.0 FLOP/B | Prefill=1600.0 GFLOP/s (C
 
 <QuizCard
   client:visible
-  question="During autoregressive token generation (batch size = 1), why does INT4 quantization speed up tokens-per-second far more than upgrading CPU clock speed alone?"
+  question="When token decoding is limited by memory bandwidth, why can INT4 weights help?"
   options={[
-    "Because single-token decoding has very low arithmetic intensity and is memory-bandwidth-bound, so shrinking weight size by 4x cuts DRAM reads by 4x.",
+    "With a runtime that supports INT4 kernels, smaller weight representations can reduce the bytes read from memory for each token.",
     "Because INT4 weights skip the attention mechanism completely.",
     "Because CPUs cannot execute floating-point addition.",
     "Because INT4 weights automatically double DRAM bandwidth."
   ]}
   correctAnswer={0}
-  explanation="Single-token decode reads all model weights from memory for just one token's matrix-vector product (low arithmetic intensity). Quantizing from FP16 to INT4 cuts the bytes transferred per token by 4x, directly relieving the memory bandwidth bottleneck."
+  explanation="Single-token decode can be limited by reading model weights from memory. Lower-bit weights may reduce those bytes, although measured speed depends on the runtime and hardware."
 />

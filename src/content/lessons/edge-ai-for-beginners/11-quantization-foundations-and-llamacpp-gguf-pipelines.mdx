@@ -10,6 +10,7 @@ topic: "Quantization & llama.cpp"
 prerequisites: ["edge-ai-for-beginners/10-containerized-slm-deployment-vllm-and-onnx-runtime"]
 ---
 import QuizCard from '../../../components/islands/QuizCard';
+import PythonRunner from '../../../components/islands/PythonRunner';
 import ColabButton from '../../../components/static/ColabButton.astro';
 
 You may know that downloading a model from Hugging Face gives you FP16 or BF16 weights where every parameter takes 16 bits. On a 7B model, that is 14 GB before you even type a single word. **Quantization** compresses those weights down to 8, 4, or even 2 bits, and **`llama.cpp`** with the **GGUF** format makes running those compressed weights on CPUs and edge GPUs fast and portable.
@@ -22,16 +23,18 @@ Here is an overview of precision tiers, affine block quantization math, and how 
 
 Practitioners group quantization into three precision bands:
 - **Ultra-Low Precision (1–2 bit)**: `Q2_K`, BitNet 1.58-bit; extreme compression for memory-starved hardware, higher perplexity trade-off.
-- **Low Precision (3–4 bit)**: `Q4_0`, `Q4_K_M`; ~75 percent size reduction with strong reasoning retention. `Q4_K_M` is the industry workhorse for edge SLMs.
-- **Medium Precision (5–8 bit)**: `Q5_K_S`, `Q6_K`, `Q8_0`; ~50 to 65 percent reduction with near-FP16 fidelity.
+- **Low Precision (3–4 bit)**: `Q4_0`, `Q4_K_M`; smaller files with a greater risk of quality loss than higher-precision formats.
+- **Medium Precision (5–8 bit)**: `Q5_K_S`, `Q6_K`, `Q8_0`; larger files than lower-bit formats, with smaller quantization steps. Test quality on your task.
 
-| GGUF Format | Effective Bits/Weight | 7B Model Size | Quality Retention | Recommended Use Case |
-| :--- | :--- | :--- | :--- | :--- |
-| **`Q8_0`** | 8.50 bpw | ~7.2 GB | Near-lossless | Accuracy baselines and teacher evaluation |
-| **`Q5_K_M`** | 5.69 bpw | ~4.8 GB | Very high | Production coding and JSON function calling |
-| **`Q4_K_M`** | 4.85 bpw | ~4.1 GB | High | Default balanced edge deployment |
-| **`Q4_0`** | 4.50 bpw | ~3.8 GB | Moderate-high | Legacy CPU SIMD and mobile baseline |
-| **`Q2_K`** | 3.35 bpw | ~2.8 GB | Degraded | Extreme RAM-constrained experiments |
+| GGUF Format | Approximate Effective Bits/Weight | Approximate 7B Model Weight Size | Typical Starting Point |
+| :--- | :--- | :--- | :--- |
+| **`Q8_0`** | 8.5 bpw | About 7.4 GB | Higher-precision comparison |
+| **`Q5_K_M`** | About 5.7 bpw | About 5.0 GB | A quality-oriented compressed option |
+| **`Q4_K_M`** | About 4.8 bpw | About 4.2 GB | A common size and quality trade-off to test |
+| **`Q4_0`** | 4.5 bpw | About 3.9 GB | A simpler 4-bit comparison |
+| **`Q2_K`** | About 2.6 bpw | About 2.3 GB | A very small file where quality needs careful checking |
+
+These are rough weight-only estimates using seven billion parameters. Actual downloads differ because model parameter counts, tensor choices, metadata, and file-size units vary. Quantization also does not guarantee a particular level of answer quality. Test candidate files on the tasks and hardware you plan to use.
 
 ---
 
@@ -79,12 +82,15 @@ Launch the companion notebook to download a real `Q4_K_M` GGUF model and run `ll
 
 ## Try It Yourself: Block Quantizer & SQNR Analyzer
 
-Run this Python block quantizer to quantize a 32-weight tensor at 8-bit (`Q8_0`), 4-bit (`Q4_0`), and 2-bit (`Q2`) precision and compare Signal-to-Quantization-Noise Ratio (SQNR) and effective bits per weight.
+Run this small symmetric block-quantization example to compare signal-to-quantization-noise ratio (SQNR) at three bit widths. It is an educational approximation, not an implementation of llama.cpp's GGUF quantizers.
 
 **Block Quantization & SQNR Comparison**
 
-```python
-import math
+<PythonRunner
+  client:visible
+  lessonSlug="11-quantization-foundations-and-llamacpp-gguf-pipelines"
+  title="Block Quantization and SQNR Comparison"
+  initialCode={`import math
 
 # Deterministic 32-element weight block
 weights = [math.sin(i * 0.45) * 0.8 + math.cos(i * 0.2) * 0.2 for i in range(32)]
@@ -104,7 +110,8 @@ def symmetric_block_quant(block, bits):
 for bits in (8, 4, 2):
     bpw, sqnr, red = symmetric_block_quant(weights, bits)
     print(f"Precision={bits}-bit | Effective bpw={bpw:.2f} | SQNR={sqnr:.2f} dB | Size Reduction={red:.1f}%")
-```
+    `}
+    />
 
 **Expected Output:**
 

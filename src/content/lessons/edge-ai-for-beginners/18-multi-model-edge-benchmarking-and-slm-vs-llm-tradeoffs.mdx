@@ -10,9 +10,10 @@ topic: "Edge Benchmarking & Trade-Offs"
 prerequisites: ["edge-ai-for-beginners/17-local-rag-pipelines-and-ragas-quality-evaluation"]
 ---
 import QuizCard from '../../../components/islands/QuizCard';
+import PythonRunner from '../../../components/islands/PythonRunner';
 import ColabButton from '../../../components/static/ColabButton.astro';
 
-You may know that choosing between a 0.5B micro model, a 3.8B SLM, and a cloud frontier model like `gemini-2.5-flash` without real telemetry is pure guesswork. A model that looks great on average latency can still ruin user experience if cold-start loading spikes p95 latency past three seconds.
+Choosing between a local SLM and a cloud model without measuring your workload is guesswork. Average latency can hide slow requests, and a local model's memory use can rule it out even when its responses are quick. Measure candidates with the same prompts, output limits, warm-up policy, and target environment.
 
 Here is an overview of how to benchmark edge models systematically across **Time-To-First-Token (TTFT)**, **Inter-Token Latency (ITL)**, **Tokens Per Second (TPS)**, and **Pareto efficiency**, while building resilient direct REST clients.
 
@@ -20,7 +21,7 @@ Here is an overview of how to benchmark edge models systematically across **Time
 
 ## Streaming Telemetry & Pareto Efficiency
 
-In streaming inference, total response time for $N$ generated tokens splits into two measurable phases—waiting for the *first* word to appear (**TTFT**) and the steady rhythm of the remaining $N-1$ words (**ITL**):
+In streaming inference, total response time for $N$ generated tokens splits into two measurable phases: waiting for the *first* word to appear (**TTFT**) and the steady rhythm of the remaining $N-1$ words (**ITL**):
 
 $$
 T_{\text{stream}}(N) = \text{TTFT} + (N - 1) \cdot \text{ITL}, \qquad \text{TPS} = \frac{N - 1}{T_{\text{total}} - \text{TTFT}}
@@ -28,24 +29,25 @@ $$
 
 - **TTFT (Time-To-First-Token)**: Dominated by network RTT (for cloud) or prompt prefill + cold model load (for local).
 - **ITL (Inter-Token Latency)**: Dominated by DRAM bandwidth during autoregressive decode.
-- **p95 Tail Latency**: Captures worst-case stalls (thermal throttling, garbage collection, or cold cache misses).
+- **p95 Tail Latency**: Describes the upper tail of the measured requests. Roughly 95 percent complete at or below this value, while the slowest requests take longer. It is not the absolute worst-case latency.
 
-To compare heterogeneous candidates fairly across quality, speed, and memory footprint, compute the **Pareto Efficiency Score**:
+The **Pareto frontier** describes candidates that are not clearly beaten by another candidate across the chosen metrics. A single weighted score can help rank candidates for one project, but it is not itself a Pareto metric. For example, you could define:
 
 $$
-E(m) = \frac{\text{Quality}(m)}{\text{Latency}(m) \cdot \text{Memory}(m)}
+S(m) = \frac{\text{Quality}(m)}{\text{Latency}(m) \cdot \text{Peak Memory}(m)}
 $$
 
-Think of $E(m)$ as "bang for your buck": higher accuracy/quality raises the score, while slower latency or heavier RAM usage shrinks it.
+This score is only useful after you define how quality is measured and collect latency and peak-memory values consistently. Compare the underlying measurements too, because a score can hide trade-offs that matter to users.
 
-| Metric | Micro SLM (`Qwen2.5-0.5B`) | Small SLM (`Phi-4-mini-3.8B`) | Cloud LLM (`gemini-2.5-flash`) |
-| :--- | :--- | :--- | :--- |
-| **TTFT** | ~25–60 ms (local) | ~90–230 ms (local) | ~250–600 ms (network) |
-| **Memory on Device** | ~0.45 GB (Q4_K_M) | ~2.2 GB (Q4_K_M) | 0 GB (remote) |
-| **Offline Capability** | 100% | 100% | None |
-| **Best Role** | Intent classification & extraction | Local RAG, coding & tool calling | Complex synthesis & fallback |
+| Metric | What to record |
+| :--- | :--- |
+| **TTFT** | Time from request submission until the first generated token arrives |
+| **Inter-token latency** | Delay between generated tokens after the first token |
+| **Peak memory** | Maximum memory used during the measured request on the target device |
+| **Task quality** | Score from a fixed evaluation set and a documented grading method |
+| **Deployment constraints** | Whether the model needs internet access, fits the device, and meets data-handling rules |
 
-When integrating directly over HTTP without heavy SDKs, always include a **health check** (`/v1/models`), **streaming SSE parser**, and **exponential backoff retry** for cold-start transients.
+For a local runtime that exposes an OpenAI-compatible API, a health check such as `/v1/models` can confirm that the service responds. If you add streaming or retries, handle partial events, cancellation, timeouts, and retry limits. A hosted API adds network delay and service limits, so measure it separately from local inference.
 
 ---
 
@@ -63,20 +65,23 @@ Launch the companion notebook to run live latency and tokens/sec benchmarks acro
 
 ## Try It Yourself: Multi-Model TTFT, TPS & p95 Benchmark Harness
 
-Run this Python benchmark harness to compute TTFT, decode TPS, p95 latency, and the Pareto efficiency winner across three candidate models.
+The inputs below are synthetic teaching values, not measurements from named models or hardware. Replace them with runs from your own test setup. This example calculates p95 latency, decode throughput, and a project-specific score for local candidates.
 
 **Multi-Model Edge Benchmark & Pareto Ranker**
 
-```python
-def percentile_95(values):
+<PythonRunner
+  client:visible
+  lessonSlug="18-multi-model-edge-benchmarking-and-slm-vs-llm-tradeoffs"
+  title="Example Latency and Memory Comparison"
+  initialCode={`def percentile_95(values):
     s = sorted(values)
     idx = min(len(s) - 1, int(0.95 * len(s)))
     return s[idx]
 
 runs = [
-    ("qwen2.5-0.5b", [165.0, 175.0, 185.0], 45.0, 21, 0.78, 0.45),
-    ("phi-4-mini",   [410.0, 430.0, 450.0], 150.0, 21, 0.90, 2.20),
-    ("gemini-flash", [560.0, 590.0, 710.0], 442.0, 21, 0.95, 1.00),  # 1.0GB nominal cloud equiv
+    ("Candidate A", [165.0, 175.0, 185.0], 45.0, 21, 0.78, 0.45),
+    ("Candidate B", [410.0, 430.0, 450.0], 150.0, 21, 0.90, 2.20),
+    ("Candidate C", [560.0, 590.0, 710.0], 442.0, 21, 0.95, 4.00),
 ]
 
 best_name, best_eff = None, -1.0
@@ -84,21 +89,22 @@ for name, totals, ttft, n_toks, qual, mem_gb in runs:
     avg_ms = sum(totals) / len(totals)
     p95_ms = percentile_95(totals)
     tps = (n_toks - 1) / ((avg_ms - ttft) / 1000.0)
-    eff = qual / ((avg_ms / 1000.0) * (mem_gb + 1.0))
-    if eff > best_eff:
-        best_eff, best_name = eff, name
-    print(f"{name:14s} | Avg={avg_ms:.1f}ms | p95={p95_ms:.1f}ms | TPS={tps:.1f} | Eff={eff:.2f}")
+    score = qual / ((avg_ms / 1000.0) * mem_gb)
+    if score > best_eff:
+        best_eff, best_name = score, name
+    print(f"{name:14s} | Avg={avg_ms:.1f}ms | p95={p95_ms:.1f}ms | TPS={tps:.1f} | Example score={score:.2f}")
 
-print(f"Pareto Efficiency Winner: {best_name}")
-```
+print(f"Highest example score: {best_name}")
+`}
+/>
 
 **Expected Output:**
 
 ```text
-qwen2.5-0.5b   | Avg=175.0ms | p95=185.0ms | TPS=153.8 | Eff=3.07
-phi-4-mini     | Avg=430.0ms | p95=450.0ms | TPS=71.4 | Eff=0.65
-gemini-flash   | Avg=620.0ms | p95=710.0ms | TPS=112.4 | Eff=0.77
-Pareto Efficiency Winner: qwen2.5-0.5b
+Candidate A    | Avg=175.0ms | p95=185.0ms | TPS=153.8 | Example score=9.90
+Candidate B    | Avg=430.0ms | p95=450.0ms | TPS=71.4 | Example score=0.95
+Candidate C    | Avg=620.0ms | p95=710.0ms | TPS=112.4 | Example score=0.38
+Highest example score: Candidate A
 ```
 
 ---
