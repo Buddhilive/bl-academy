@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "InterconnectSpecList",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": ["id", "name", "tpEfficiencyByCount", "note", "sourceUrl", "verifiedOn"]
+  }
+}

@@ -1,0 +1,54 @@
+---
+import PrecomputedTable from './PrecomputedTable.astro';
+import FormulaSection from './FormulaSection.astro';
+import FaqBlock from './FaqBlock.astro';
+import SourcesList from './SourcesList.astro';
+import AdSlot from './AdSlot.astro';
+---
+
+<article class="prose prose-invert max-w-none space-y-12 text-neutral-300">
+  <section aria-labelledby="why-sizing-matters" class="space-y-4">
+    <h2 id="why-sizing-matters" class="text-2xl font-bold text-[#F5F5F4]">
+      Why LLM Inference Sizing Fails Without KV Cache &amp; Bandwidth Modeling
+    </h2>
+    <p class="leading-relaxed">
+      A common mistake when provisioning GPU virtual machines for Large Language Models is multiplying parameter count by bytes per weight and picking the smallest GPU that fits. In production serving, model weights are only the static floor. Under continuous batching, dynamic Key-Value (KV) cache tensors, startup activation profiling buffers, CUDA graph capture workspaces, and Tensor Parallelism communication buffers frequently consume 30% to 60% of total VRAM.
+    </p>
+    <p class="leading-relaxed">
+      Even when a model fits in memory without an Out-Of-Memory (OOM) crash, serving latency often misses production SLAs. Autoregressive token decode is strictly memory-bandwidth bound on modern accelerators, meaning a GPU with plenty of VRAM (such as an L4 or A100 PCIe) can still stall below human reading speed at high batch sizes. Conversely, Time to First Token (TTFT) during prompt prefill is compute-bound and scales with dense Tensor Core FLOPS and Model FLOPs Utilization (MFU).
+    </p>
+    <p class="leading-relaxed">
+      This calculator models both memory capacity and roofline throughput in real time using verified model configuration schemas and dense (non-sparse) hardware datasheets. Every input field includes an inline info popup explaining what the setting controls, and every output exposes its exact symbolic and substituted KaTeX formula so infrastructure teams can audit every number before provisioning cloud instances or purchasing on-premises hardware.
+    </p>
+  </section>
+
+  <FormulaSection />
+
+  <div class="my-6">
+    <AdSlot format="horizontal" />
+  </div>
+
+  <PrecomputedTable />
+
+  <FaqBlock />
+
+  <div class="my-6">
+    <AdSlot format="horizontal" />
+  </div>
+
+  <section aria-labelledby="related-courses" class="rounded-lg border border-neutral-800 bg-[#1E1E1E] p-6 space-y-3">
+    <h2 id="related-courses" class="text-xl font-bold text-[#F5F5F4] mt-0">
+      Learn the Underlying AI Engineering Concepts
+    </h2>
+    <p class="text-sm text-neutral-300">
+      Want to go deeper into quantization, attention mechanisms, agentic serving harnesses, and edge deployment? Explore these tracks in the BuddhiAI Academy curriculum:
+    </p>
+    <ul class="list-disc list-inside text-sm space-y-1.5">
+      <li><a href="/learn/generative-ai-for-beginners/" class="text-[#E07A5F] hover:underline">Course 04: Generative AI for Beginners</a> (transformers, context windows, and LLM APIs)</li>
+      <li><a href="/learn/harness-engineering/" class="text-[#E07A5F] hover:underline">Course 07: Harness Engineering</a> (production serving loops, latency budgets, and reliability)</li>
+      <li><a href="/learn/edge-ai-for-beginners/" class="text-[#E07A5F] hover:underline">Course 08: Edge AI for Beginners</a> (quantization, GGUF, and local hardware constraints)</li>
+    </ul>
+  </section>
+
+  <SourcesList />
+</article>

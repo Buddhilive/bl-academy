@@ -1,0 +1,56 @@
+---
+---
+
+<section aria-labelledby="methodology-heading" class="space-y-6">
+  <h2 id="methodology-heading" class="text-2xl font-bold text-[#F5F5F4]">
+    Sizing Formulas &amp; Calculation Methodology
+  </h2>
+
+  <div id="formula-weights" class="rounded-lg border border-neutral-800 bg-[#1E1E1E] p-5 space-y-2">
+    <h3 class="text-lg font-semibold text-[#E07A5F] mt-0">1. Model Weights &amp; Quantization Overhead</h3>
+    <p class="text-sm leading-relaxed">
+      All weights in dense and Mixture-of-Experts (MoE) models must reside in GPU memory (unless layers are explicitly offloaded in llama.cpp). Quantized formats carry group-scale/zero-point metadata (for example, ~4.5 bits/weight for AWQ g128 and ~4.85 bits/weight for GGUF Q4_K_M), and modern serving stacks keep <code>embed_tokens</code> and <code>lm_head</code> in FP16.
+    </p>
+    <p class="font-mono text-xs text-neutral-200 bg-[#121212] p-3 rounded border border-neutral-800">
+      VRAM_weights (GiB) = (P_total * 10^9 * (B_eff / 8)) / 1024^3 * (1 - R_offload)
+    </p>
+  </div>
+
+  <div id="formula-kv" class="rounded-lg border border-neutral-800 bg-[#1E1E1E] p-5 space-y-2">
+    <h3 class="text-lg font-semibold text-[#E07A5F] mt-0">2. KV Cache Scaling (GQA, MQA, MLA &amp; Sliding Window)</h3>
+    <p class="text-sm leading-relaxed">
+      For standard MHA/GQA/MQA models, KV bytes per token depend on explicit <code>head_dim</code> rather than <code>hidden_size / num_heads</code>. For DeepSeek-V3/R1 Multi-Head Latent Attention (MLA), the engine caches compressed latent and decoupled RoPE vectors: <code>L * (kv_lora_rank + qk_rope_head_dim) * B_kv</code>. When automatic prefix caching is enabled, shared prompt tokens are stored once across the batch rather than duplicated per concurrent request.
+    </p>
+    <p class="font-mono text-xs text-neutral-200 bg-[#121212] p-3 rounded border border-neutral-800">
+      KV_tok = 2 * L * N_kv_eff * D_head * B_kv  |  VRAM_kv = (KV_tok * (T_shared + B * T_unique) * F_frag) / 1024^3
+    </p>
+  </div>
+
+  <div id="formula-overhead" class="rounded-lg border border-neutral-800 bg-[#1E1E1E] p-5 space-y-2">
+    <h3 class="text-lg font-semibold text-[#E07A5F] mt-0">3. Activation Peak, CUDA Graphs &amp; Utilization Cap</h3>
+    <p class="text-sm leading-relaxed">
+      In vLLM and SGLang, <code>--gpu-memory-utilization</code> (default 0.90) caps the PyTorch pool covering weights, startup activation profiling workspace (proportional to <code>max_num_batched_tokens * H</code>), CUDA graph capture memory, and the KV cache pool. Driver CUDA context and NCCL communication buffers sit outside this utilization cap.
+    </p>
+  </div>
+
+  <div id="formula-parallelism" class="rounded-lg border border-neutral-800 bg-[#1E1E1E] p-5 space-y-2">
+    <h3 class="text-lg font-semibold text-[#E07A5F] mt-0">4. Tensor Parallelism (TP) &amp; Head Replication</h3>
+    <p class="text-sm leading-relaxed">
+      Valid Tensor Parallelism degrees (1, 2, 4, 8) must evenly divide query attention heads <code>N_h</code>. If <code>TP &gt; N_kv</code>, KV heads are replicated across TP ranks, increasing total KV memory. Multi-GPU TP adds ~6% inter-GPU communication buffer overhead.
+    </p>
+  </div>
+
+  <div id="formula-throughput" class="rounded-lg border border-neutral-800 bg-[#1E1E1E] p-5 space-y-2">
+    <h3 class="text-lg font-semibold text-[#E07A5F] mt-0">5. Decode Bandwidth &amp; Prefill Compute Roofline</h3>
+    <p class="text-sm leading-relaxed">
+      During decode, weights are read once per step while KV cache is read for every active sequence: <code>t_step = (W_read + B * KV_avg) / (N_gpu * BW * eta_bw * eta_tp)</code>. For MoE models, <code>W_read</code> scales with batch expert coverage <code>1 - (1 - k/E)^B</code>. Prefill TTFT uses dense (non-sparse) Tensor Core FLOPS at 45% MFU and skips prefix-cached prompt tokens.
+    </p>
+  </div>
+
+  <div id="formula-host" class="rounded-lg border border-neutral-800 bg-[#1E1E1E] p-5 space-y-2">
+    <h3 class="text-lg font-semibold text-[#E07A5F] mt-0">6. Host VM Sizing &amp; On-Prem TCO</h3>
+    <p class="text-sm leading-relaxed">
+      Host System RAM is sized using a safetensors <code>mmap</code> heuristic: <code>max(32 GiB, 1.25 * W_disk + 16 GiB)</code> plus 120% of any CPU-offloaded weights. NVMe storage reserves <code>2.5 * W_disk_GB + 50 GB</code> for Hugging Face cache and container layers. On-prem TCO amortizes hardware CapEx over your chosen horizon and adds PUE-adjusted electricity and colocation divided by utilization.
+    </p>
+  </div>
+</section>
