@@ -12,13 +12,13 @@ prerequisites: ["harness-engineering/09-task-boundaries-and-wip-limits"]
 import QuizCard from '../../../components/islands/QuizCard';
 import ColabButton from '../../../components/static/ColabButton.astro';
 
-Most teams treat a feature list like a human scratchpad: jot down a few bullet points, hand them to an agent, and toss the list aside. When the agent finishes, it proudly announces *"done!"*—and you open the app only to find the login page works while the checkout button is a dead stub.
+Most teams treat a feature list like a human scratchpad: jot down a few bullet points, hand them to an agent, and toss the list aside. When the agent finishes, it proudly announces *"done!"*,and you open the app only to find the login page works while the checkout button is a dead stub.
 
-In harness engineering, a feature list is **not** a memo for humans. It is a **machine-enforced primitive**—like a database constraint—that four harness subsystems depend on:
+In harness engineering, a feature list is **not** a memo for humans. It is a **machine-enforced primitive**,like a database constraint,that four harness subsystems depend on:
 1. **Scheduler**: Reads `not_started` items and picks the next $\text{WIP} = 1$ task.
 2. **Verifier**: Executes the item's verification command and controls state transitions.
 3. **Handoff Reporter**: Generates `session-handoff.md` directly from verified states.
-4. **Progress Tracker**: Computes remaining **Back-Pressure** ($B = N_{\text{total}} - N_{\text{passing}}$)—think of it like water pressure behind a dam: the exact count of unfinished features still waiting to pass verification.
+4. **Progress Tracker**: Computes remaining **Back-Pressure** ($B = N_{\text{total}} - N_{\text{passing}}$),think of it like water pressure behind a dam: the exact count of unfinished features still waiting to pass verification.
 
 ---
 

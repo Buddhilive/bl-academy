@@ -10,11 +10,12 @@ topic: "SLMOps & Distillation"
 prerequisites: ["edge-ai-for-beginners/12-hardware-aware-optimization-onnx-openvino-mlx-and-qnn"]
 ---
 import QuizCard from '../../../components/islands/QuizCard';
+import PythonRunner from '../../../components/islands/PythonRunner';
 import ColabButton from '../../../components/static/ColabButton.astro';
 
 You may know that traditional MLOps assumes your model lives in a centralized cloud cluster with elastic GPUs and instant rollbacks. **SLMOps (Small Language Model Operations)** flips that assumption: models are shipped to thousands of heterogeneous edge devices with intermittent connectivity, strict privacy boundaries, and tight memory ceilings.
 
-Here is an overview of the SLMOps lifecycle and how **two-stage Knowledge Distillation** transfers frontier reasoning from a cloud teacher (`gemini-2.5-flash` on Google AI Studio Free Tier) into a compact edge student SLM.
+This lesson maps the SLMOps lifecycle and shows how to use **response distillation** to build training examples with a teacher model selected in Google AI Studio, then fine-tune a smaller student model. Availability and free-tier quotas can change, so check the current AI Studio model list and terms before generating data.
 
 ---
 
@@ -23,16 +24,16 @@ Here is an overview of the SLMOps lifecycle and how **two-stage Knowledge Distil
 | Operational Dimension | Traditional Cloud MLOps | Edge SLMOps |
 | :--- | :--- | :--- |
 | **Deployment Target** | Homogeneous data center GPU clusters | Heterogeneous CPUs, NPUs, phones, and IoT gateways |
-| **Cost Structure** | Variable per-token / GPU-hour OpEx | Predictable CapEx + minimal OTA bandwidth |
+| **Cost Structure** | API or GPU charges depend on provider and usage | Device, deployment, and model-update costs depend on the fleet |
 | **Rollout Strategy** | Blue-green API traffic shifting | Staged canary OTA updates with hardware validation gates |
-| **Privacy Boundary** | Telemetry & prompts sent to cloud | Local inference; only anonymized drift metrics leave |
+| **Privacy Boundary** | Data may be processed by a hosted service | Local processing can keep prompts on-device if telemetry and updates are designed accordingly |
 | **Optimization Loop** | Scale up replicas on load spikes | Distill, quantize, prune, and re-benchmark |
 
 ---
 
 ## Two-Stage Knowledge Distillation with Gemini
 
-Knowledge distillation trains a compact **student model** (such as `Qwen2.5-0.5B` or `Phi-4-mini`) to mimic a much larger **teacher model** (`gemini-2.5-flash`), achieving up to an **85 percent latency reduction** and **95 percent memory reduction** while retaining **~92 percent** of teacher task accuracy:
+Knowledge distillation trains a compact **student model** to reproduce selected behavior from a larger **teacher model**. Results depend on the dataset, student, training setup, and evaluation task, so this process does not guarantee a fixed reduction in latency or memory, or a particular accuracy level.
 
 ```mermaid
 flowchart LR
@@ -47,9 +48,11 @@ $$
 \mathcal{L}_{\text{KD}} = (1 - \alpha)\,\mathcal{L}_{\text{CE}}\big(y, \sigma(z_S)\big) + \alpha \, T^2 \, D_{\text{KL}}\!\left(\sigma\!\left(\frac{z_T}{T}\right) \;\middle\|\; \sigma\!\left(\frac{z_S}{T}\right)\right)
 $$
 
-In plain English, this loss blends two teachers into one scorecard:
+This equation describes **logit-based distillation** when the teacher and student provide compatible probability distributions. It combines the ground-truth label with the teacher's softened distribution:
 - **Hard-Label Term $(1-\alpha)\,\mathcal{L}_{\text{CE}}$**: Checks whether the student's predictions $\sigma(z_S)$ match the true ground-truth answer $y$.
-- **Soft-Teacher Term $\alpha\,T^2\,D_{\text{KL}}$**: Measures how closely the student's softened probability curve matches the teacher's softened curve $\sigma(z_T/T)$, where $\alpha \in [0, 1]$ balances how much weight to give the teacher vs. the ground truth. Multiplying the KL term by $T^2$ keeps gradient magnitudes invariant as temperature $T$ changes.
+- **Soft-Teacher Term $\alpha\,T^2\,D_{\text{KL}}$**: Measures how closely the student's softened probability curve matches the teacher's softened curve $\sigma(z_T/T)$, where $\alpha \in [0, 1]$ balances how much weight to give the teacher vs. the ground truth. Multiplying the KL term by $T^2$ compensates for temperature-related changes in gradient scale; it does not make the gradients identical in every model or setup.
+
+The Google AI Studio API is useful for generating teacher responses, but a text response is not a set of teacher logits. A beginner-friendly workflow is to review those responses, save input-and-response examples, and fine-tune the student with a supervised objective. Use the KL equation when you have access to aligned teacher and student logits, such as with compatible local models.
 
 ---
 
@@ -67,12 +70,15 @@ Launch the companion notebook to generate synthetic reasoning traces using **Goo
 
 ## Try It Yourself: Temperature-Scaled KL Distillation Loss Calculator
 
-Run this pure-Python implementation of temperature-scaled softmax, cross-entropy, and Kullback-Leibler divergence to observe how temperature $T = 2.0$ reveals relative class probabilities from teacher logits.
+This pure-Python example illustrates temperature-scaled softmax, cross-entropy, and Kullback-Leibler divergence for sample logits. The logits are made-up values for learning the calculation, not outputs from Gemini or another API.
 
 **Knowledge Distillation Soft-Target KL Loss**
 
-```python
-import math
+<PythonRunner
+  client:visible
+  lessonSlug="13-slmops-lifecycle-and-knowledge-distillation-with-gemini"
+  title="Temperature-Scaled Distillation Loss Calculator"
+  initialCode={`import math
 
 def softmax(logits, temp=1.0):
     scaled = [z / temp for z in logits]
@@ -99,7 +105,8 @@ total_kd = (1.0 - alpha) * ce_loss + alpha * scaled_kl
 print("Teacher Soft Probs (T=2.0):", [round(x, 4) for x in p_t_soft])
 print("Student Soft Probs (T=2.0):", [round(x, 4) for x in p_s_soft])
 print(f"Hard CE Loss: {ce_loss:.4f} | Scaled KL Loss: {scaled_kl:.4f} | Combined KD Loss (alpha={alpha}): {total_kd:.4f}")
-```
+`}
+/>
 
 **Expected Output:**
 

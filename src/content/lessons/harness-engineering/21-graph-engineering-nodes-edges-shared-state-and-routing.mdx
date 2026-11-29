@@ -12,7 +12,7 @@ prerequisites: ["harness-engineering/20-project-07-building-automated-goal-timer
 import QuizCard from '../../../components/islands/QuizCard';
 import ColabButton from '../../../components/static/ColabButton.astro';
 
-In July 2026, *"Graph Engineering"* exploded across social feeds—sparked partly by a joke tweet and accompanied by viral, fabricated numbers (*"+18% accuracy, -85% cost"* that actually came from two unrelated baselines in a chemical piping diagram paper). Yet the underlying engineering shift is completely real.
+In July 2026, *"Graph Engineering"* exploded across social feeds,sparked partly by a joke tweet and accompanied by viral, fabricated numbers (*"+18% accuracy, -85% cost"* that actually came from two unrelated baselines in a chemical piping diagram paper). Yet the underlying engineering shift is completely real.
 
 As Rohit's 4-layer stack explains, **Prompt → Context → Loop → Graph** stacks upward on top of your **Harness foundation**: once a single loop needs specialization, parallelism, shared state, and explicit rollback paths, it stops being a loop and becomes a **Graph**.
 
@@ -36,7 +36,7 @@ flowchart TD
     I -->|"missing info"| R
 ```
 
-Unlike traditional workflows where nodes are purely deterministic functions, a **Graph Engineering node can be a full agent** with its own private prompt, context, and inner loop—handing off only through **Shared State** with explicit merge reducers. Keep Addy Osmani's **Orchestration Tax** in mind, though: *"You are the GIL of your AI agents"*—meaning your human review attention is single-threaded (one PR at a time), even when agents run in parallel. Launching parallel nodes is cheap; your review bandwidth is serial. Only draw a graph when at least 3 of 5 criteria hold: independent decomposability, branch/rollback paths, checkpointable intermediate state, verifiable node outputs, and coordination benefits > overhead.
+Unlike traditional workflows where nodes are purely deterministic functions, a **Graph Engineering node can be a full agent** with its own private prompt, context, and inner loop,handing off only through **Shared State** with explicit merge reducers. Keep Addy Osmani's **Orchestration Tax** in mind, though: *"You are the GIL of your AI agents"*,meaning your human review attention is single-threaded (one PR at a time), even when agents run in parallel. Launching parallel nodes is cheap; your review bandwidth is serial. Only draw a graph when at least 3 of 5 criteria hold: independent decomposability, branch/rollback paths, checkpointable intermediate state, verifiable node outputs, and coordination benefits > overhead.
 
 | Graph Component | Responsibility | Antigravity (`run_workflow`) / LangGraph |
 | :--- | :--- | :--- |

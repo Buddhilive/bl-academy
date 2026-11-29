@@ -12,9 +12,9 @@ prerequisites: ["ai-agents-for-beginners/19-securing-ai-agents-with-cryptographi
 import QuizCard from '../../../components/islands/QuizCard';
 import ColabButton from '../../../components/static/ColabButton.astro';
 
-You may know that frontier models routinely score above 75% on curated coding benchmarks like SWE-bench Verified. Yet the moment you hand an agent an everyday feature request—vague specs, zero existing tests, and implicit team conventions—it runs for twenty minutes, edits twelve files, and cheerfully declares "all done" while the test suite is broken.
+You may know that frontier models can score 77.2% on curated coding benchmarks such as SWE-bench Verified. Yet the moment you hand an agent an everyday feature request, vague specs, zero existing tests, and implicit team conventions can still produce the wrong result.
 
-When that happens, most developers reach for a more expensive model. Here is the reality: **when things fail, check the harness first, not the model weights.** Everything outside the model—instructions, tools, runtime environment, state files, and verification feedback—is the **harness**.
+When that happens, most developers reach for a more expensive model. Here is the reality: **when things fail, check the harness first, not the model weights.** Everything outside the model,instructions, tools, runtime environment, state files, and verification feedback is the **harness**.
 
 ---
 
@@ -51,7 +51,7 @@ Rather than blaming the model, map every agent failure to one of five defense la
 | **No Verification (Context Anxiety)** | Verification Feedback | Agent senses low context and rushes a "looks fine" finish | Add runnable test/lint commands and `Stop` hooks |
 | **Cross-Session State Loss** | State Management | Every new session re-discovers the repo from scratch | Persist `PROGRESS.md` and `feature_list.json` |
 
-We can quantify the **Verification Gap** $G_{\text{verify}}$ across a batch of tasks—in plain English, the gap between how often the agent *claims* it is done and how often automated checks actually *prove* it is done:
+We can quantify the **Verification Gap** $G_{\text{verify}}$ across a batch of tasks,in plain English, the gap between how often the agent *claims* it is done and how often automated checks actually *prove* it is done:
 
 $$
 G_{\text{verify}} = P(\text{agent claims done}) - P(\text{independent checks pass})
@@ -63,7 +63,7 @@ Here, $P(\dots)$ simply means the fraction (or percentage) of runs. If an agent 
 
 ## Google AI Studio Free Tier & Antigravity First-Run Setup
 
-Throughout this course, our Python labs run 100% free using **Google AI Studio Free Tier** (`gemini-2.5-flash` via the `google-genai` SDK) and **Google Colab Free Tier**—plus **Google Antigravity** (`AGENTS.md`, `GEMINI.md`, `/plan`, and `.agents/`).
+Throughout this course, our Python labs run 100% free using **Google AI Studio Free Tier** (`gemini-2.5-flash` via the `google-genai` SDK) and **Google Colab Free Tier**,plus **Google Antigravity** (`AGENTS.md`, `GEMINI.md`, `/plan`, and `.agents/`).
 
 1. **Get your free API key**: Visit [aistudio.google.com/apikey](https://aistudio.google.com/apikey) and click **Create API Key**.
 2. **Store it safely in Colab**: Open the **Secrets (🔑)** sidebar in Google Colab, add `GEMINI_API_KEY`, and toggle notebook access on.

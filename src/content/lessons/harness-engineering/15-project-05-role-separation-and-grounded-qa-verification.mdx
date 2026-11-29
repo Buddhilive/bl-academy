@@ -12,7 +12,7 @@ prerequisites: ["harness-engineering/14-end-to-end-verification-and-agent-orient
 import QuizCard from '../../../components/islands/QuizCard';
 import ColabButton from '../../../components/static/ColabButton.astro';
 
-If the same agent plans a feature, writes the code, and grades its own work, what score will it give itself? Almost always a glowing pass—even when edge cases are broken. In **Project 05**, we hold one product upgrade constant—adding **Multi-Turn Conversation History** to our Knowledge Base Q&A—and vary only **role separation** across three architectures:
+If the same agent plans a feature, writes the code, and grades its own work, what score will it give itself? Almost always a glowing pass,even when edge cases are broken. In **Project 05**, we hold one product upgrade constant,adding **Multi-Turn Conversation History** to our Knowledge Base Q&A,and vary only **role separation** across three architectures:
 
 1. **`single-role` (1.6 / 5.0)**: One agent plans, codes, and self-reviews in a single context.
 2. **`gen-eval` (3.3 / 5.0)**: A Generator implements, and a fresh-context Evaluator critiques against `evaluator-rubric.md` with revision notes.
@@ -36,7 +36,7 @@ flowchart LR
 | **`gen-eval`** | `3.3 / 5.0` | Evaluator catches history truncation bug; Generator revises |
 | **`plan-gen-eval`** | `4.9 / 5.0` | Sprint contract locks multi-turn schema & edge cases before coding starts |
 
-By keeping the exact same feature—multi-turn Q&A conversation history—constant across all three runs, you isolate **role separation** as the only variable. Notice how in `single-role`, the agent rationalizes away missing edge-case tests; in `gen-eval`, the independent evaluator forces a concrete revision cycle; and in `plan-gen-eval`, negotiating `sprint-contract.md` upfront prevents misunderstandings before a single line of Python is written. Even better, inspecting the evaluator's own logs lets you tighten its scoring rubric whenever it turns too lenient.
+By keeping the exact same feature,multi-turn Q&A conversation history,constant across all three runs, you isolate **role separation** as the only variable. Notice how in `single-role`, the agent rationalizes away missing edge-case tests; in `gen-eval`, the independent evaluator forces a concrete revision cycle; and in `plan-gen-eval`, negotiating `sprint-contract.md` upfront prevents misunderstandings before a single line of Python is written. Even better, inspecting the evaluator's own logs lets you tighten its scoring rubric whenever it turns too lenient.
 
 ---
 

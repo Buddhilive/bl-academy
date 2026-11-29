@@ -14,13 +14,13 @@ import ColabButton from '../../../components/static/ColabButton.astro';
 
 Your team's architecture decisions probably live across Slack threads, Jira tickets, Confluence pages, and a few senior engineers' heads. Humans can walk over to a teammate's desk and ask. An AI coding agent cannot. **Information that does not exist inside the repository literally does not exist for the agent.**
 
-An agent only has three input channels: system/task prompts, files in the repository, and tool execution outputs. Everything outside the repo creates a **Knowledge Visibility Gap**—the fraction of project know-how the agent simply cannot see:
+An agent only has three input channels: system/task prompts, files in the repository, and tool execution outputs. Everything outside the repo creates a **Knowledge Visibility Gap**,the fraction of project know-how the agent simply cannot see:
 
 $$
 G_{\text{vis}} = 1 - \frac{|K_{\text{repo}}|}{|K_{\text{total}}|}
 $$
 
-Here, $|K_{\text{repo}}|$ is the amount of project knowledge written down inside the repository, and $|K_{\text{total}}|$ is all the knowledge needed to work on the project safely. If half your team's rules live in Slack instead of Git, $G_{\text{vis}} = 0.50$—meaning the agent is flying blind 50% of the time, and every wrong guess becomes a bug or wasted context window.
+Here, $|K_{\text{repo}}|$ is the amount of project knowledge written down inside the repository, and $|K_{\text{total}}|$ is all the knowledge needed to work on the project safely. If half your team's rules live in Slack instead of Git, $G_{\text{vis}} = 0.50$,meaning the agent is flying blind 50% of the time, and every wrong guess becomes a bug or wasted context window.
 
 ---
 

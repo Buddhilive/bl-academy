@@ -16,7 +16,7 @@ Once teams embrace `AGENTS.md`, they often fall into the **"add a rule" vicious 
 
 Why? Because of three measurable phenomena:
 1. **Lost in the Middle (Liu et al., 2023)**: LLMs recall instructions at the beginning and end of a prompt far better than rules buried in the middle (like a security constraint at line 300).
-2. **Low Instruction Signal-to-Noise Ratio ($\text{SNR}$)**: Think of this like trying to hear a friend in a noisy coffee shop—loading 50 lines of deployment rules during a CSS bug fix drowns out the instructions that actually matter for task $t$:
+2. **Low Instruction Signal-to-Noise Ratio ($\text{SNR}$)**: Think of this like trying to hear a friend in a noisy coffee shop,loading 50 lines of deployment rules during a CSS bug fix drowns out the instructions that actually matter for task $t$:
 
 $$
 \text{SNR}(t) = \frac{|I_{\text{relevant}}(t)|}{|I_{\text{loaded}}(t)|}

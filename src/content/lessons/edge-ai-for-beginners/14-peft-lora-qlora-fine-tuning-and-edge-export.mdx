@@ -10,23 +10,24 @@ topic: "LoRA, QLoRA & Edge Export"
 prerequisites: ["edge-ai-for-beginners/13-slmops-lifecycle-and-knowledge-distillation-with-gemini"]
 ---
 import QuizCard from '../../../components/islands/QuizCard';
+import PythonRunner from '../../../components/islands/PythonRunner';
 import ColabButton from '../../../components/static/ColabButton.astro';
 
-You may know that full fine-tuning updates every single weight in a neural network, requiring optimizer states and gradients that easily exceed 60 GB of VRAM even for a 3.8B model. **Parameter-Efficient Fine-Tuning (PEFT)** using **LoRA (Low-Rank Adaptation)** and **QLoRA (4-bit Quantized LoRA)** shrinks that requirement so you can specialize an edge SLM on a single free 15 GB Colab T4 GPU.
+Full fine-tuning updates every model weight and also stores gradients, optimizer state, and intermediate activations. Those extra tensors can make training memory much larger than the model file. **Parameter-Efficient Fine-Tuning (PEFT)** methods such as **LoRA (Low-Rank Adaptation)** and **QLoRA (4-bit Quantized LoRA)** reduce trainable parameters and, in QLoRA, keep the base weights quantized during training. A Colab free runtime may offer a compatible GPU, but hardware availability and memory limits vary.
 
-Here is an overview of how LoRA rank decomposition works, how QLoRA fits multi-billion-parameter tuning into 15 GB, and how to merge adapters for zero-overhead edge inference.
+Here is how LoRA rank decomposition works and how to merge an adapter into the base weights before edge export. Whether a particular model fits depends on its architecture, sequence length, batch size, optimizer, and the runtime hardware.
 
 ---
 
 ## Full Fine-Tuning vs. LoRA vs. QLoRA
 
-| Method | Base Weights | Trainable Params | Optimizer VRAM (3.8B Model) | Best Use Case |
+| Method | Base Weights | Trainable Parameters | Memory Consideration | Best Use Case |
 | :--- | :--- | :--- | :--- | :--- |
-| **Full Fine-Tuning** | FP16 / BF16 | 100% | ~60 GB+ | Multi-GPU pretraining or massive domain shift |
-| **LoRA** | Frozen FP16 | ~0.2% – 1.5% | ~10–12 GB | Fast domain adaptation on 16–24 GB GPUs |
-| **QLoRA (NF4)** | **Frozen 4-bit NormalFloat** | ~0.2% – 1.5% (FP16) | **~4.5–6 GB** | Fine-tuning 3.8B–8B SLMs on **Colab Free T4** |
+| **Full Fine-Tuning** | FP16 / BF16 | All model parameters | Highest of these options | When you need to update the full model and have sufficient memory |
+| **LoRA** | Frozen higher-precision base weights | Adapter parameters only | Lower than full fine-tuning in many setups | Task adaptation while keeping a separate adapter |
+| **QLoRA (NF4)** | Frozen 4-bit base weights | Adapter parameters, usually higher precision | Often lower than LoRA with a full-precision base | Memory-constrained experiments, after checking model and runtime needs |
 
-### Low-Rank Weight Decomposition & Zero-Overhead Merging
+### Low-Rank Weight Decomposition and Merging Adapter Weights
 
 Think of **LoRA** like putting transparent sticky-note annotations on top of a printed textbook instead of reprinting the entire book: the original weights $W_0$ stay frozen, and you only train two tiny side-matrices ($B$ and $A$) that capture your domain-specific adjustments.
 
@@ -44,7 +45,7 @@ $$
 \rho_{\text{LoRA}} = \frac{r(d + k)}{d \cdot k}
 $$
 
-Because $r(d + k)$ is tiny compared to $d \cdot k$, for a $3072 \times 3072$ projection with rank $r = 8$, LoRA trains only **0.52 percent** of the weights! And once training finishes, you do not need to ship separate adapter files to the edge device: simply compute $W_{\text{merged}} = W_0 + \frac{\alpha}{r} B A$ (`peft_model.merge_and_unload()`), then export the merged model to **GGUF `Q4_K_M`** or **ONNX INT4** with zero extra runtime latency.
+Because $r(d + k)$ is small compared with $d \cdot k$, a $3072 \times 3072$ projection with rank $r = 8$ trains about **0.52 percent** as many parameters as the original matrix. After training, you can merge the adapter into the base weights with $W_{\text{merged}} = W_0 + \frac{\alpha}{r} B A$ (`peft_model.merge_and_unload()`). The exported model then uses one merged weight matrix instead of a separate adapter branch. Quantization and conversion can still change numerical outputs, so evaluate the exported model again.
 
 ---
 
@@ -62,12 +63,15 @@ Launch the companion notebook to attach a PEFT LoRA adapter, inspect trainable p
 
 ## Try It Yourself: LoRA Parameter Compression & Weight Merger Simulator
 
-Run this pure-Python simulator to compute LoRA parameter savings across ranks $r \in \{4, 8, 16\}$ and verify that merging $W_0 + \frac{\alpha}{r} B A$ produces the exact same output as running the unmerged adapter branch.
+Run this pure-Python simulator to calculate the trainable-parameter fraction for three ranks and compare the unmerged and merged forms of a small matrix example. Real model inference can show tiny floating-point differences because operations may run in a different order.
 
 **LoRA Rank Savings & Adapter Merger Verification**
 
-```python
-d, k = 3072, 3072
+<PythonRunner
+  client:visible
+  lessonSlug="14-peft-lora-qlora-fine-tuning-and-edge-export"
+  title="LoRA Parameter and Merge Simulator"
+  initialCode={`d, k = 3072, 3072
 base_params = d * k
 
 for r in (4, 8, 16):
@@ -102,7 +106,8 @@ max_diff = max(abs(a - b) for a, b in zip(unmerged, merged))
 
 print(f"Unmerged LoRA Output: [{unmerged[0]:.4f}, {unmerged[1]:.4f}]")
 print(f"Merged Edge Output:   [{merged[0]:.4f}, {merged[1]:.4f}] | Max Diff: {max_diff:.2e}")
-```
+`}
+/>
 
 **Expected Output:**
 

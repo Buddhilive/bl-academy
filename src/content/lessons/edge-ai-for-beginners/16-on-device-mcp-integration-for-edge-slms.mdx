@@ -10,9 +10,10 @@ topic: "On-Device MCP Integration"
 prerequisites: ["edge-ai-for-beginners/15-edge-ai-agents-and-slm-function-calling"]
 ---
 import QuizCard from '../../../components/islands/QuizCard';
+import PythonRunner from '../../../components/islands/PythonRunner';
 import ColabButton from '../../../components/static/ColabButton.astro';
 
-You may know from Course 05 that the **Model Context Protocol (MCP)** acts as a universal USB-C port for AI applications. Pairing MCP with **on-device Small Language Models** creates an ideal synergy: external MCP servers compensate for an SLM's compact parameter count by supplying live local databases, sensor telemetry, and filesystem tools without ever sending data off the device.
+The **Model Context Protocol (MCP)** standardizes how an application connects to tools and context providers. An MCP host can use a local SLM for text generation while its MCP client discovers and calls tools exposed by a server. A local server can still access sensitive files or perform actions, so the host must choose trusted servers and validate each tool request.
 
 Here is an overview of how MCP's two-layer architecture works on edge hardware using `stdio` and Streamable HTTP transports.
 
@@ -22,10 +23,10 @@ Here is an overview of how MCP's two-layer architecture works on edge hardware u
 
 MCP cleanly separates message semantics from transport plumbing:
 
-1. **Data Layer (JSON-RPC 2.0)**: Handles lifecycle initialization (`initialize`), capability negotiation, core primitives (`tools`, `resources`, `prompts`), and structured error reporting.
+1. **Data Layer (JSON-RPC 2.0)**: Handles initialization (`initialize`), capability negotiation, server features such as tools, resources, and prompts, and structured error reporting.
 2. **Transport Layer**:
-   - **`stdio` Transport**: Spawns the MCP tool server as an isolated local subprocess communicating over standard input/output streams. Zero network stack, zero open TCP ports, sub-millisecond IPC latency.
-   - **Streamable HTTP / SSE Transport**: Connects an edge host to a containerized local service (for example, an on-premise Ollama or vLLM + tool gateway) over `http://127.0.0.1`.
+   - **`stdio` Transport**: Runs a local server process and exchanges messages through standard input/output. This transport does not open a network port, but it does not sandbox the process or limit its operating-system permissions.
+   - **Streamable HTTP Transport**: Connects a host to a service over HTTP, which can run on the same machine or on another reachable host. Configure authentication and access controls for the deployment.
 
 ```mermaid
 flowchart LR
@@ -40,16 +41,16 @@ $$
 L_{\text{MCP}} = L_{\text{SLM\_intent}} + L_{\text{IPC\_stdio}} + L_{\text{tool\_exec}} + L_{\text{SLM\_synth}}
 $$
 
-Because `stdio` IPC overhead ($L_{\text{IPC\_stdio}}$) is typically $< 1\text{ ms}$, almost the entire latency budget belongs to the quantized SLM itself.
+The total depends on the model, tool, process, and hardware. Measure each part rather than assuming transport overhead is negligible.
 
 ## Multi-Backend Support & Developer Tooling
 
-A clean MCP host decouples tool discovery from the underlying inference engine. During local prototyping on a laptop, you can back the host with **Ollama** (`http://localhost:11434/v1`) or **AI Toolkit for VS Code**'s Agent Builder; when promoting to an on-premise edge server, swap the exact same MCP client to **vLLM** or **ONNX Runtime** without touching a single line of server code.
+A clean MCP host keeps tool discovery separate from model inference. You can experiment with a local model served by **Ollama** or another open-source runtime, then connect a compatible MCP client to the same tool server. The host, model interface, transport, and server still need compatible configuration; changing inference engines is not always a one-line swap.
 
 | Transport Mode | Channel Mechanism | Typical Edge Use Case | Security Posture |
 | :--- | :--- | :--- | :--- |
-| **`stdio`** | Parent-child OS stdin/stdout pipes | Local filesystem, SQLite, hardware sensors | Process-isolated, zero network ports |
-| **Streamable HTTP / SSE** | Localhost HTTP POST + event stream | Shared containerized RAG or multi-agent gateway | Bind to `127.0.0.1` + bearer token |
+| **`stdio`** | Local process stdin/stdout pipes | A tool server launched by the host | No network listener; process permissions still matter |
+| **Streamable HTTP** | HTTP requests, optionally with a stream | A separately hosted tool service | Configure authentication and network access controls |
 
 ---
 
@@ -67,22 +68,53 @@ Launch the companion notebook to install the open-source Python `mcp` SDK (`Fast
 
 ## Try It Yourself: In-Memory JSON-RPC 2.0 MCP Host-Server Loop
 
-Run this pure-Python JSON-RPC 2.0 MCP simulator to trace `initialize`, `tools/list`, and `tools/call` frames between a local SLM host and an on-device sensor MCP server.
+This pure-Python example illustrates the shape of JSON-RPC requests and responses for `initialize`, `tools/list`, and `tools/call`. It is a small simulator, not a complete MCP implementation. The sample NPU readings are fixed demonstration values, and the notebook runs in Colab rather than on your device.
 
 **On-Device MCP JSON-RPC 2.0 Simulator**
 
-```python
+<PythonRunner
+  client:visible
+  lessonSlug="16-on-device-mcp-integration-for-edge-slms"
+  title="MCP JSON-RPC Request and Response Simulator"
+  initialCode={`import json
+
 def mcp_server_handle(req):
     method = req["method"]
     req_id = req["id"]
     if method == "initialize":
-        return {"jsonrpc": "2.0", "id": req_id, "result": {"protocolVersion": "2026-07-28", "serverInfo": {"name": "EdgeSensorMCP"}}}
+        return {
+            "jsonrpc": "2.0",
+            "id": req_id,
+            "result": {
+                "protocolVersion": "2025-06-18",
+                "capabilities": {"tools": {}},
+                "serverInfo": {"name": "EdgeSensorMCP", "version": "1.0.0"},
+            },
+        }
     if method == "tools/list":
-        return {"jsonrpc": "2.0", "id": req_id, "result": {"tools": [{"name": "read_npu_stats", "description": "Read NPU utilization and power"}]}}
+        return {
+            "jsonrpc": "2.0",
+            "id": req_id,
+            "result": {
+                "tools": [{
+                    "name": "read_npu_stats",
+                    "description": "Return fixed example readings",
+                    "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
+                }]
+            },
+        }
     if method == "tools/call":
-        name = req["params"]["name"]
+        name = req.get("params", {}).get("name")
         if name == "read_npu_stats":
-            return {"jsonrpc": "2.0", "id": req_id, "result": {"npu_util_pct": 42, "power_w": 1.5}}
+            sample = {"npu_util_pct": 42, "power_w": 1.5}
+            return {
+                "jsonrpc": "2.0",
+                "id": req_id,
+                "result": {
+                    "content": [{"type": "text", "text": json.dumps(sample)}],
+                    "isError": False,
+                },
+            }
     return {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32601, "message": "Method not found"}}
 
 init_resp = mcp_server_handle({"jsonrpc": "2.0", "id": 1, "method": "initialize"})
@@ -92,14 +124,15 @@ call_resp = mcp_server_handle({"jsonrpc": "2.0", "id": 3, "method": "tools/call"
 print("Initialize:", init_resp)
 print("Tools List:", [t["name"] for t in list_resp["result"]["tools"]])
 print("Tool Call: ", call_resp)
-```
+`}
+/>
 
 **Expected Output:**
 
 ```text
-Initialize: {'jsonrpc': '2.0', 'id': 1, 'result': {'protocolVersion': '2026-07-28', 'serverInfo': {'name': 'EdgeSensorMCP'}}}
+Initialize: {'jsonrpc': '2.0', 'id': 1, 'result': {'protocolVersion': '2025-06-18', 'capabilities': {'tools': {}}, 'serverInfo': {'name': 'EdgeSensorMCP', 'version': '1.0.0'}}}
 Tools List: ['read_npu_stats']
-Tool Call:  {'jsonrpc': '2.0', 'id': 3, 'result': {'npu_util_pct': 42, 'power_w': 1.5}}
+Tool Call:  {'jsonrpc': '2.0', 'id': 3, 'result': {'content': [{'type': 'text', 'text': '{"npu_util_pct": 42, "power_w": 1.5}'}], 'isError': False}}
 ```
 
 ---
@@ -116,5 +149,5 @@ Tool Call:  {'jsonrpc': '2.0', 'id': 3, 'result': {'npu_util_pct': 42, 'power_w'
     "It bypasses all tool argument validation."
   ]}
   correctAnswer={0}
-  explanation="STDIO transport runs the MCP server as a local subprocess communicating over OS pipes, eliminating network latency and attack surface on edge devices."
+  explanation="STDIO sends messages through local process pipes and does not open an HTTP listener. The host must still control which processes it launches and what permissions they receive."
 />

@@ -23,7 +23,7 @@ In Project 02, our Knowledge Base learned how to store full documents in SQLite.
 
 ## Multi-Session Continuity Under Pass-State Gating
 
-Because four RAG features span multiple sessions, Project 03 enforces strict $\text{WIP} = 1$ and Pass-State Gating. In the **starter** state, `feature_list.json` exists without `init.sh`, `session-handoff.md`, or `clean-state-checklist.md`—so agents drift across multiple features or lose state after a restart. Every time the session restarts, the new agent wastes context re-checking which chunking parameters were chosen or whether citations actually match SQLite chunk IDs.
+Because four RAG features span multiple sessions, Project 03 enforces strict $\text{WIP} = 1$ and Pass-State Gating. In the **starter** state, `feature_list.json` exists without `init.sh`, `session-handoff.md`, or `clean-state-checklist.md`,so agents drift across multiple features or lose state after a restart. Every time the session restarts, the new agent wastes context re-checking which chunking parameters were chosen or whether citations actually match SQLite chunk IDs.
 
 In the **solution** state, every feature must pass its executable test before `feature_list.json` promotes it to `passing`, and `session-handoff.md` is updated before exit. You also run `init.sh` at session start to confirm existing tests are still green before touching the next feature. This guarantees that even if a session terminates mid-project, the next Google Antigravity session picks up the exact next `not_started` feature with zero duplicate work.
 

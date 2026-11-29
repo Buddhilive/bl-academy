@@ -14,7 +14,7 @@ import ColabButton from '../../../components/static/ColabButton.astro';
 
 You ask an agent to implement password reset. It updates the schema, writes the endpoint, adds the email template, runs unit tests (all green!), and confidently declares *"all done."* Yet when you click the reset link in staging, the email service config is missing and the end-to-end flow has never executed once.
 
-This is not random carelessness. As Guo et al. (ICML 2017) demonstrated, modern neural networks exhibit **Confidence Calibration Bias**: their self-reported confidence systematically exceeds actual correctness. Worse, Anthropic found that when an agent evaluates its own output, it behaves like its own defense attorney—praising half-finished work.
+This is not random carelessness. As Guo et al. (ICML 2017) demonstrated, modern neural networks exhibit **Confidence Calibration Bias**: their self-reported confidence systematically exceeds actual correctness. Worse, Anthropic found that when an agent evaluates its own output, it behaves like its own defense attorney,praising half-finished work.
 
 ---
 
@@ -32,7 +32,7 @@ flowchart LR
     StopHook --> Claim
 ```
 
-**Google Antigravity** turns this into deterministic runtime enforcement via **`Stop` hooks** in `.agents/hooks.json`. When the agent finishes a turn without calling tools (`terminationReason: "NO_TOOL_CALL"`), your `Stop` hook runs the 3-layer gate and returns `{"decision": "continue", "reason": "..."}` if checks fail—checking `continuationActive` so it never loops infinitely. Notice also how Anthropic's three-agent experiment (Planner + Generator + Evaluator) proved this: the single bare Opus 4.5 run cost \$9 and left game entities unresponsive, whereas separating the Evaluator with real click-through verification made core gameplay work.
+**Google Antigravity** turns this into deterministic runtime enforcement via **`Stop` hooks** in `.agents/hooks.json`. When the agent finishes a turn without calling tools (`terminationReason: "NO_TOOL_CALL"`), your `Stop` hook runs the 3-layer gate and returns `{"decision": "continue", "reason": "..."}` if checks fail,checking `continuationActive` so it never loops infinitely. Notice also how Anthropic's three-agent experiment (Planner + Generator + Evaluator) proved this: the single bare Opus 4.5 run cost \$9 and left game entities unresponsive, whereas separating the Evaluator with real click-through verification made core gameplay work.
 
 | Validation Layer | What It Checks | Failure Action |
 | :--- | :--- | :--- |

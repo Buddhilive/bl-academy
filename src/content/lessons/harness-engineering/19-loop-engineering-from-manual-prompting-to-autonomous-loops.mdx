@@ -12,7 +12,7 @@ prerequisites: ["harness-engineering/18-project-06-capstone-complete-agent-harne
 import QuizCard from '../../../components/islands/QuizCard';
 import ColabButton from '../../../components/static/ColabButton.astro';
 
-Everything in Modules 1–4 rested on one assumption: **you are sitting at the keyboard, typing the next prompt.** You inspect the progress file, pick the next feature, and nudge the agent forward. **Loop Engineering** moves you outside the loop. As Addy Osmani framed it, loop engineering is replacing yourself as the person who prompts the agent—your leverage shifts from *writing the right prompt* to *designing the right loop*.
+Everything in Modules 1–4 rested on one assumption: **you are sitting at the keyboard, typing the next prompt.** You inspect the progress file, pick the next feature, and nudge the agent forward. **Loop Engineering** moves you outside the loop. As Addy Osmani framed it, loop engineering is replacing yourself as the person who prompts the agent,your leverage shifts from *writing the right prompt* to *designing the right loop*.
 
 The simplest possible loop is **`/goal`**: you provide a **goal**, a **verification method**, and an independent **stopping condition**, then walk away.
 
@@ -22,7 +22,7 @@ The simplest possible loop is **`/goal`**: you provide a **goal**, a **verificat
 
 Do not confuse a **goal-based loop** (`/goal`) with a **time-based loop** (`/loop` or `/schedule` in Google Antigravity):
 - **Has an end?** Use **`/goal`** (e.g., *"Implement full payment tests until 100% pass"*). It runs continuously until an independent judge confirms done.
-- **No end—just keep watching?** Use **`/schedule`** (e.g., *"Check CI failures every 30 minutes"*). Each cron tick runs independently.
+- **No end,just keep watching?** Use **`/schedule`** (e.g., *"Check CI failures every 30 minutes"*). Each cron tick runs independently.
 
 ```mermaid
 flowchart LR
@@ -43,11 +43,11 @@ flowchart LR
 
 ## The 4 Silent Costs & 5-Level Maturity Ladder
 
-Autonomous loops accelerate output—and risk. Watch for **Four Silent Costs**:
+Autonomous loops accelerate output,and risk. Watch for **Four Silent Costs**:
 1. **Verification Debt**: Never let stopping conditions rely on *"feels right."*
-2. **Comprehension Rot**: Fast loops outpace your mental model—review diffs and summaries regularly.
+2. **Comprehension Rot**: Fast loops outpace your mental model,review diffs and summaries regularly.
 3. **Cognitive Surrender**: Use loops to amplify thinking, never to avoid thinking.
-4. **Quadratic Token Blowout**: Think of this like re-reading an entire group chat from message #1 before every new reply—re-sending growing history across $N$ rounds makes input cost grow quadratically ($\mathcal{O}(N^2)$) instead of linearly ($\mathcal{O}(N)$), unless you compact or reset state on disk.
+4. **Quadratic Token Blowout**: Think of this like re-reading an entire group chat from message #1 before every new reply,re-sending growing history across $N$ rounds makes input cost grow quadratically ($\mathcal{O}(N^2)$) instead of linearly ($\mathcal{O}(N)$), unless you compact or reset state on disk.
 
 | Maturity Level | Description | Google Antigravity Mapping |
 | :--- | :--- | :--- |

@@ -14,7 +14,7 @@ import ColabButton from '../../../components/static/ColabButton.astro';
 
 People throw the word "harness" around a lot in AI coding circles, and most of the time they really just mean a prompt file. A prompt file is **not** a harness.
 
-Think of dropping a newly hired engineer into a codebase with zero README, no comments, no test commands, and buried CI scripts. A human can eventually tap a colleague on the shoulder; an AI agent cannot. It only sees the files you put in front of it and the commands it can run. Think of a harness $\mathcal{H}$ as a five-part checklist—a **5-tuple** (an ordered set of five connected building blocks) of engineering infrastructure surrounding the model weights:
+Think of dropping a newly hired engineer into a codebase with zero README, no comments, no test commands, and buried CI scripts. A human can eventually tap a colleague on the shoulder; an AI agent cannot. It only sees the files you put in front of it and the commands it can run. Think of a harness $\mathcal{H}$ as a five-part checklist,a **5-tuple** (an ordered set of five connected building blocks) of engineering infrastructure surrounding the model weights:
 
 $$
 \mathcal{H} = \langle I, T, E, S, F \rangle
@@ -52,7 +52,7 @@ flowchart LR
 - **Constrain, don't micromanage**: Enforce invariants (*"all DB queries must be parameterized"*), not step-by-step code recipes. Separate the worker from the checker so the model never grades its own homework.
 - **Controlled Variable Exclusion Tests**: Keep the model fixed and remove one subsystem at a time to measure its marginal contribution. Remember: an **ablation** (turning off one piece at a time) tells you *which component had the biggest drop*, while failure logs tell you *where the real bottleneck lives*.
 
-A real React + TypeScript team proved this across four stages using the exact same model (GPT-4o): bare README (**20%** success) → added `AGENTS.md` (**60%**) → added explicit verification commands (**80%**) → added structured progress files (**80–100%**). Zero model upgrades required.
+The reference course illustrates this with a four-stage React and TypeScript example. It is a teaching scenario, not a controlled public benchmark: bare README (**20%** success), added `AGENTS.md` (**60%**), added verification commands (**80%**), and then added structured progress files (**80–100%**). The model stays fixed in the example, so each stage isolates the effect of the harness.
 
 ---
 
@@ -122,7 +122,7 @@ Exclusion Ablation Results:
 
 <QuizCard
   client:visible
-  question="In a Controlled Variable Exclusion Test, you remove the Feedback subsystem (verification commands) while keeping the model fixed, and pass rate drops by 40%. What does this prove—and what else do you still need?"
+  question="In a Controlled Variable Exclusion Test, you remove the Feedback subsystem (verification commands) while keeping the model fixed, and pass rate drops by 40%. What does this prove,and what else do you still need?"
   options={[
     "It proves the model weights are corrupted and need fine-tuning.",
     "It quantifies Feedback's high marginal contribution for this task, though you still need failure logs to confirm whether Feedback is the primary bottleneck.",

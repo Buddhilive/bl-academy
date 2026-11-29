@@ -1,5 +1,5 @@
 ---
-title: "BitNet b1.58 & NPU Micro-Models: Ternary Weights, Mu Architecture & Hardware Co-Design"
+title: "BitNet b1.58: Ternary Weights and Efficient Edge Inference"
 track: "edge-ai-for-beginners"
 category: "Module 2: Small Language Model (SLM) Families & Architectures"
 order: 8
@@ -10,10 +10,18 @@ topic: "1-Bit & NPU Micro-Models"
 prerequisites: ["edge-ai-for-beginners/07-gemma-model-family-matformer-ple-and-multimodal-edge"]
 ---
 import QuizCard from '../../../components/islands/QuizCard';
+import PythonRunner from '../../../components/islands/PythonRunner';
+import ColabButton from '../../../components/static/ColabButton.astro';
 
-You may know that post-training quantization below 4 bits usually causes steep perplexity collapse. **BitNet b1.58** flips that script by training the model from scratch with **ternary weights** constrained to $\{-1, 0, +1\}$ (which carries $\log_2 3 \approx 1.585$ bits of information per weight). When every weight is $-1$, $0$, or $+1$, expensive floating-point matrix multiplications vanish and are replaced by pure integer additions and subtractions.
+<ColabButton
+  course="edge-ai-for-beginners"
+  notebook="08-bitnet-1-58-bit-ternary-llms-and-ultra-low-power-npus.ipynb"
+  runtime="Colab Free CPU"
+/>
 
-Here is an overview of how `BitLinear` layers work mathematically, why `bitnet.cpp` achieves 1.37x to 6.17x CPU speedups, and how NPU co-designed micro-models push edge efficiency even further.
+Many quantization methods compress a model after training. **BitNet b1.58** instead trains with weights constrained to the three values $\{-1, 0, +1\}$. Three equally likely values require about $\log_2 3 \approx 1.585$ bits to encode in theory, but a real model file needs a storage format and may use extra metadata. With a suitable low-bit inference kernel, multiplying by these weights can use additions, subtractions, and skips rather than general floating-point multiplications.
+
+This lesson explains a simplified `BitLinear` quantization step and the trade-offs involved in ternary weights. Performance depends on the trained model, implementation, and hardware; the reported speedups and energy use in benchmarks do not apply to every device.
 
 ---
 
@@ -37,14 +45,17 @@ $$
 
 Here $\|x\|_\infty$ is simply the largest absolute value in the activation vector $x$. Multiplying by $Q_b / \|x\|_\infty$ stretches $x$ to fit cleanly inside $[-127, 127]$ so it can be stored as an 8-bit integer $\tilde{x}$.
 
-Because $\tilde{W}_{ij} \in \{-1, 0, +1\}$, computing $\tilde{W}\tilde{x}$ requires **zero floating-point multiplications**, cutting arithmetic energy by **55 to 82 percent** and shrinking a 2B model from 4.0 GB (FP16) down to **0.4 GB**!
+Because $\tilde{W}_{ij} \in \{-1, 0, +1\}$, a specialized kernel can implement the weight operation with sign changes, additions, and skips. The theoretical storage for 2 billion weights at 1.58 bits each is about 0.4 GB in decimal units, before metadata and runtime memory. Actual model files and energy use depend on the implementation.
 
-| Architecture | Precision | 2B Model Memory | CPU Speedup (`bitnet.cpp`) | Core Arithmetic Operation |
+| Architecture | Precision | Approximate 2B Weight Storage | Example CPU results reported for `bitnet.cpp` | Core weight operation |
 | :--- | :--- | :--- | :--- | :--- |
-| **FP16 Baseline** | 16-bit float | ~4.0 GB | 1.0x (baseline) | FP16 Multiply-Accumulate (MAC) |
-| **INT4 Post-Training** | 4-bit integer | ~1.1 GB | 1.5x–2.2x | Dequantize + INT4/FP16 MAC |
-| **BitNet b1.58** | **1.58-bit ternary** | **~0.4 GB** | **1.37x–5.07x (ARM), 2.37x–6.17x (x86)** | **Lookup-Table (LUT) Addition Only** |
-| **Phi-Silica (NPU)** | 4-bit QuaRot | ~1.9 GB (3.8B) | **650 tok/s @ 1.5 W** (NPU) | Dedicated NPU Tensor Systolic Array |
+| **FP16 baseline** | 16-bit float | ~4.0 GB | Reference point | Multiply and accumulate |
+| **INT4 post-training quantization** | 4-bit integer | ~1.0 GB before overhead | Varies by model and kernel | Low-bit arithmetic or dequantized operations |
+| **BitNet b1.58** | Ternary weights | ~0.4 GB theoretical weight storage | Results vary by CPU and test | Sign changes, additions, and skips with a suitable kernel |
+
+The CPU speedup and energy figures reported for `bitnet.cpp` come from particular hardware tests. They are useful for understanding that specialized kernels can matter, not as a promise of the same result on a different computer.
+
+The table's 0.4 GB figure is a lower-bound estimate for storing ternary weights, not the size of every downloadable model. Real formats need metadata and may store additional values at higher precision. A runtime also uses memory for activations and intermediate results. Compare a model's actual file size and memory use with your device rather than relying on the theoretical bit count alone.
 
 ---
 
@@ -54,8 +65,10 @@ Run this pure-Python `BitLinear` implementation to quantize an FP32 weight matri
 
 **BitLinear Absmean/Absmax Ternary Forward Pass**
 
-```python
-def round_clip(val, low, high):
+<PythonRunner
+  client:visible
+  title="Try a Small Ternary Weight Calculation"
+  initialCode={`def round_clip(val, low, high):
     return max(low, min(high, round(val)))
 
 def bitlinear_forward(x, W):
@@ -97,8 +110,8 @@ for row in W_tilde:
     print(f"  {row}")
 print(f"FP32 Output:    [{fp32_out[0]:.4f}, {fp32_out[1]:.4f}]")
 print(f"BitLinear Out:  [{bit_out[0]:.4f}, {bit_out[1]:.4f}]")
-print("BitNet 2B Memory: 0.40 GB vs FP16: 4.00 GB (90.0% reduction)")
-```
+print("Theoretical 2B weight storage: 0.40 GB at 1.58 bits per weight")`}
+/>
 
 **Expected Output:**
 
@@ -108,7 +121,7 @@ Quantized Ternary Weights (W_tilde):
   [-1, 1, 0, -1]
 FP32 Output:    [1.7690, -2.3500]
 BitLinear Out:  [1.1552, -1.8871]
-BitNet 2B Memory: 0.40 GB vs FP16: 4.00 GB (90.0% reduction)
+Theoretical 2B weight storage: 0.40 GB at 1.58 bits per weight
 ```
 
 ---
@@ -117,7 +130,7 @@ BitNet 2B Memory: 0.40 GB vs FP16: 4.00 GB (90.0% reduction)
 
 <QuizCard
   client:visible
-  question="Why does BitNet b1.58 achieve 55-82% energy reduction compared to FP16 inference?"
+  question="Why can ternary weights reduce the amount of arithmetic used by a BitNet inference kernel?"
   options={[
     "Because ternary weights {-1, 0, +1} eliminate floating-point multiplications and replace them with simple integer additions, subtractions, and zero-skips.",
     "Because BitNet models never use activation functions.",
@@ -125,5 +138,5 @@ BitNet 2B Memory: 0.40 GB vs FP16: 4.00 GB (90.0% reduction)
     "Because BitNet doubles the bit-width of every bias term."
   ]}
   correctAnswer={0}
-  explanation="Multiplying by -1, 0, or +1 reduces matrix multiplication to sign flips and additions, eliminating energy-hungry floating-point multipliers and slashing memory bandwidth by ~90%."
+  explanation="A kernel designed for ternary values can implement multiplication by -1, 0, or +1 as a sign change, skip, or addition. The actual speed and energy savings depend on the model, kernel, and hardware."
 />

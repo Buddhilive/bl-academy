@@ -12,7 +12,7 @@ prerequisites: ["harness-engineering/16-runtime-and-process-observability"]
 import QuizCard from '../../../components/islands/QuizCard';
 import ColabButton from '../../../components/static/ColabButton.astro';
 
-Lehman's Laws of Software Evolution warn us that changing systems inevitably grow more complex unless actively maintained. With AI coding agents, entropy accelerates—because **agents copy patterns already present in the repository, including messy or inconsistent ones**. Leave one broken window or stray debug file behind, and the next session treats it as the house style.
+Lehman's Laws of Software Evolution warn us that changing systems inevitably grow more complex unless actively maintained. With AI coding agents, entropy accelerates,because **agents copy patterns already present in the repository, including messy or inconsistent ones**. Leave one broken window or stray debug file behind, and the next session treats it as the house style.
 
 OpenAI initially spent every Friday (20% of engineering capacity) manually cleaning up *"AI slop"* before automating three defenses: encoding **Golden Rules** into the repo, running **periodic background cleanup agents**, and promoting review taste into automated checks.
 
@@ -99,7 +99,7 @@ Module Priority Queue (lowest grade first):
   question="Why should you periodically run a 'Monthly Harness Simplification' ablation?"
   options={[
     "To delete all unit tests once a month.",
-    "Because as foundation models improve, constraints that were essential three months ago may become unnecessary overhead—disabling and benchmarking them keeps the harness lean.",
+    "Because as foundation models improve, constraints that were essential three months ago may become unnecessary overhead,disabling and benchmarking them keeps the harness lean.",
     "Because `AGENTS.md` files expire after 30 days.",
     "To force agents to re-read the entire codebase every session."
   ]}

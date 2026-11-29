@@ -9,11 +9,19 @@ description: "Understand the shift from centralized cloud APIs to on-device Edge
 topic: "Edge AI Foundations"
 prerequisites: ["harness-engineering/24-frontier-harness-design-breakdowns-claude-code-codex-deepseek-and-pi"]
 ---
+import PythonRunner from '../../../components/islands/PythonRunner';
 import QuizCard from '../../../components/islands/QuizCard';
+import ColabButton from '../../../components/static/ColabButton.astro';
 
-You may know that building reliable AI agents in Course 07 gave us deterministic control over prompts, tools, and verification gates. Yet even the sharpest agent harness hits a physical wall the moment every inference call must travel over the internet to a distant GPU cluster. When a factory camera needs to spot a defect in 15 milliseconds, or a medical monitor must summarize patient vitals offline, waiting on a cloud round-trip simply breaks the system.
+<ColabButton
+  course="edge-ai-for-beginners"
+  notebook="01-introduction-to-edge-ai-and-paradigm-shift.ipynb"
+  runtime="Colab Free CPU"
+/>
 
-**Edge AI** moves model execution directly onto the hardware where data is generated: smartphones, laptops, industrial controllers, vehicles, and embedded boards. Instead of streaming raw sensor feeds to remote servers, **Small Language Models (SLMs)** run locally with low latency, predictable costs, and strict data sovereignty.
+An AI model can run in a data center or directly on the device that collects the input. That choice affects network dependence, response time, hardware requirements, and where data is processed. Edge AI means running at least part of the inference close to the data source, such as on a phone, laptop, camera, or industrial computer.
+
+Small Language Models (SLMs) are one option for local text tasks, while smaller vision and audio models handle other inputs. A local model can work without a live network connection after its files and runtime are installed. Local processing can also reduce the amount of data sent elsewhere, but an application still needs an explicit data-handling design.
 
 ---
 
@@ -35,31 +43,25 @@ flowchart LR
 
 Three converging shifts make on-device intelligence practical today:
 
-1. **Dedicated AI Silicon**: Modern consumer and embedded chips (Apple Silicon Neural Engine, Qualcomm Hexagon NPU, NVIDIA Jetson Tensor Cores) pack tens of trillions of operations per second (TOPS) into a few watts.
-2. **Compact Small Language Models**: Models between 1B and 14B parameters (such as Phi-4, Gemma 3, Qwen3, and Mistral-7B) retain roughly 80 to 90 percent of much larger cloud model capability at 10 to 20 percent of the memory footprint.
-3. **Industrial Privacy & Reliability Demands**: Healthcare (HIPAA), finance, defense, and remote industrial sites require offline resilience and zero third-party data exposure.
+1. **More capable device hardware**: CPUs, GPUs, and neural processing units (NPUs) can run some models locally. Their speed and power use depend on the exact device and workload.
+2. **Smaller models and optimized runtimes**: Quantization and compact model designs can lower memory use. Smaller models may still give different results from larger models, so test them on the task you need.
+3. **Connectivity and data requirements**: A local model can keep working when a network is unavailable. Whether information stays on the device depends on the surrounding application, not just the model.
 
 ---
 
 ## Core Pillars & Industry Impact
 
-Every production Edge AI system is designed around five engineering pillars: **Proximity Processing**, **Decentralized Intelligence**, **Data Sovereignty**, **Autonomous Operation**, and **Embedded AI**.
+Edge AI systems are often designed around proximity to the data, local decision-making, and continued operation during network interruptions. These are design goals, not automatic guarantees: model downloads, telemetry, backups, or application features may still use the network.
 
-| Capability | Cloud Large Language Models | On-Device Small Language Models |
+| Question | Cloud inference | Local inference |
 | :--- | :--- | :--- |
-| **Parameter Scale** | 70B to 405B+ parameters | 330M to 14B parameters |
-| **Memory Footprint** | 40 GB to 200+ GB VRAM | 0.4 GB to 16 GB RAM/VRAM |
-| **End-to-End Latency** | 500ms to 10s (network + queue) | 50ms to 500ms (local) |
-| **Offline Resilience** | Fails without connectivity | Operates 100% air-gapped |
-| **Operating Cost** | Ongoing per-token API spend | One-time hardware + local power |
-| **Data Privacy** | Prompts leave device boundary | Data stays strictly on-device |
+| **Where does the model run?** | On a remote server | On a device or nearby server |
+| **Does the request need a network?** | Usually, to reach the service | Not for inference after setup |
+| **What limits performance?** | Network, service capacity, and model size | Device compute, memory, heat, and power |
+| **Where can the input go?** | It is sent to the service, subject to its policy | It can remain local if the application does not transmit it |
+| **How do you choose?** | Useful when a remote service fits the task | Useful when local operation or data control matters |
 
-Across real-world industries, this trade-off unlocks measurable gains:
-
-- **Manufacturing & Industry 4.0**: Siemens runs on-device predictive maintenance and defect detection at the factory line, cutting unplanned downtime by 30 to 50 percent and maintenance costs by 25 percent.
-- **Healthcare & Medical Imaging**: Philips deploys local diagnostic imaging models at the point of care, helping radiologists complete assessments 40 percent faster at 99 percent diagnostic accuracy without uploading patient scans.
-- **Autonomous Transportation**: Tesla's on-board inference stack evaluates local camera and sensor feeds at 40+ decisions per second without relying on cellular towers.
-- **Smart Cities & Consumer Devices**: Singapore coordinates 100,000+ distributed traffic sensors to cut commute times by 25 percent, while Apple's Neural Engine runs 15.8 trillion operations per second locally for real-time translation and computational photography.
+Common examples include checking a camera image for a defect, filtering sensor readings before sending a summary, or processing a voice command on a phone. Each example still needs testing on its target device. A model that runs acceptably on a laptop may be too slow or too large for a small sensor.
 
 ---
 
@@ -81,52 +83,54 @@ $$
 
 Here $R_{\text{sensor}}$ is the raw sensor data rate, and $(1 - \rho_{\text{anomaly}})$ is the fraction of normal, routine readings that never need to leave the device.
 
-By the way, even when a local model decodes slightly slower per token than a data center H100, eliminating a 350ms network round-trip and cold queue often makes the user-perceived response feel instantaneous.
+The equation helps compare two designs, but the result depends on the network, server load, runtime, model, and device. Measure those parts on the system you plan to use instead of assuming that local inference is always faster.
 
 ---
 
 ## Try It Yourself: Cloud vs. Edge Latency & Bandwidth Simulator
 
-Run this Python simulation to compare total response time and monthly bandwidth usage across three workloads: an autonomous vehicle perception loop, a hospital point-of-care assistant, and an industrial sensor gateway.
+Run this Python simulation with illustrative inputs to compare cloud and local latency and the fraction of routine sensor data filtered locally. The numbers are example values, not measurements from deployed systems.
 
 **Cloud vs. Edge Latency & Bandwidth Simulator**
 
-```python
-from dataclasses import dataclass
+<PythonRunner
+ client:visible
+ title="Cloud vs. Edge Latency and Bandwidth Simulator"
+ initialCode={`from dataclasses import dataclass
 
 @dataclass
 class Workload:
-    name: str
-    cloud_rtt_ms: float
-    cloud_queue_ms: float
-    cloud_compute_ms: float
-    edge_compute_ms: float
-    anomaly_escalation_rate: float
+   name: str
+   cloud_rtt_ms: float
+   cloud_queue_ms: float
+   cloud_compute_ms: float
+   edge_compute_ms: float
+   anomaly_escalation_rate: float
 
 workloads = [
-    Workload("Autonomous Perception", 180.0, 250.0, 35.0, 22.0, 0.01),
-    Workload("Clinical Point-of-Care", 220.0, 400.0, 120.0, 180.0, 0.00),
-    Workload("Factory Anomaly Gateway", 150.0, 300.0, 60.0, 45.0, 0.05),
+   Workload("Camera classification", 180.0, 250.0, 35.0, 22.0, 0.01),
+   Workload("Offline assistant", 220.0, 400.0, 120.0, 180.0, 0.00),
+   Workload("Sensor gateway", 150.0, 300.0, 60.0, 45.0, 0.05),
 ]
 
 for w in workloads:
-    cloud_total = w.cloud_rtt_ms + w.cloud_queue_ms + w.cloud_compute_ms
-    edge_total = w.edge_compute_ms
-    speedup = cloud_total / edge_total
-    bw_saved = (1.0 - w.anomaly_escalation_rate) * 100.0
-    print(
-        f"Workload: {w.name} | Cloud={cloud_total:.1f}ms | "
-        f"Edge={edge_total:.1f}ms | Speedup={speedup:.2f}x | "
-        f"Bandwidth Saved={bw_saved:.1f}%"
-    )
-```
+   cloud_total = w.cloud_rtt_ms + w.cloud_queue_ms + w.cloud_compute_ms
+   edge_total = w.edge_compute_ms
+   speedup = cloud_total / edge_total
+   bw_saved = (1.0 - w.anomaly_escalation_rate) * 100.0
+   print(
+       f"Workload: {w.name} | Cloud={cloud_total:.1f}ms | "
+       f"Edge={edge_total:.1f}ms | Speedup={speedup:.2f}x | "
+       f"Bandwidth Saved={bw_saved:.1f}%"
+   )`}
+/>
 
 **Expected Output:**
 
 ```text
-Workload: Autonomous Perception | Cloud=465.0ms | Edge=22.0ms | Speedup=21.14x | Bandwidth Saved=99.0%
-Workload: Clinical Point-of-Care | Cloud=740.0ms | Edge=180.0ms | Speedup=4.11x | Bandwidth Saved=100.0%
-Workload: Factory Anomaly Gateway | Cloud=510.0ms | Edge=45.0ms | Speedup=11.33x | Bandwidth Saved=95.0%
+Workload: Camera classification | Cloud=465.0ms | Edge=22.0ms | Speedup=21.14x | Bandwidth Saved=99.0%
+Workload: Offline assistant | Cloud=740.0ms | Edge=180.0ms | Speedup=4.11x | Bandwidth Saved=100.0%
+Workload: Sensor gateway | Cloud=510.0ms | Edge=45.0ms | Speedup=11.33x | Bandwidth Saved=95.0%
 ```
 
 ---

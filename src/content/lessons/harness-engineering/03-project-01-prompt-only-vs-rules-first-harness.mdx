@@ -12,7 +12,7 @@ prerequisites: ["harness-engineering/02-what-a-harness-actually-is"]
 import QuizCard from '../../../components/islands/QuizCard';
 import ColabButton from '../../../components/static/ColabButton.astro';
 
-Reading theory only takes you so far—now it is time to measure what happens when an AI coding agent builds real software with and without a harness. In **Project 01**, we build a **Python Knowledge Base Application Shell** with four concrete features:
+Reading theory only takes you so far,now it is time to measure what happens when an AI coding agent builds real software with and without a harness. In **Project 01**, we build a **Python Knowledge Base Application Shell** with four concrete features:
 
 1. **App Launch & Health Check** (`F01`): FastAPI/Gradio-ready app boots cleanly.
 2. **Document List** (`F02`): Lists local Markdown/text documents from `./data/`.
@@ -27,8 +27,8 @@ A crucial rule for any harness experiment: **never run the weak-harness baseline
 
 Instead, use two isolated directories (`p01-baseline/` vs. `p01-improved/`), running one at a time, archiving the logs and final diff, and deleting the temporary workspace before starting the second run. In Google Antigravity, you can achieve the same physical isolation using `invoke_subagent` with `workspace: "branch"`.
 
-1. **First Run (Weak Harness — `p01-baseline/`)**: Give the agent only `task-prompt.md` (*"Build a Python Knowledge Base app that can list documents and answer questions"*). Provide no `AGENTS.md`, no `init.sh`, and no acceptance criteria. When the agent declares completion, run the launch command and record whether it actually boots without manual fixes.
-2. **Second Run (Strong Harness — `p01-improved/`)**: Pre-place `AGENTS.md`, `GEMINI.md`, `init.sh`, `feature_list.json`, `PROGRESS.md`, and `docs/`. Reset all feature statuses to `not_started` and clear old session logs so the agent starts cleanly. Give the exact same prompt, then run `./init.sh` to verify.
+1. **First Run (Weak Harness , `p01-baseline/`)**: Give the agent only `task-prompt.md` (*"Build a Python Knowledge Base app that can list documents and answer questions"*). Provide no `AGENTS.md`, no `init.sh`, and no acceptance criteria. When the agent declares completion, run the launch command and record whether it actually boots without manual fixes.
+2. **Second Run (Strong Harness , `p01-improved/`)**: Pre-place `AGENTS.md`, `GEMINI.md`, `init.sh`, `feature_list.json`, `PROGRESS.md`, and `docs/`. Reset all feature statuses to `not_started` and clear old session logs so the agent starts cleanly. Give the exact same prompt, then run `./init.sh` to verify.
 
 ```mermaid
 flowchart TD

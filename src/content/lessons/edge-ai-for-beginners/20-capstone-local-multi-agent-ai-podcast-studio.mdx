@@ -10,11 +10,12 @@ topic: "Edge AI Capstone Workshop"
 prerequisites: ["edge-ai-for-beginners/19-models-as-tools-intelligent-routing-and-multi-agent-edge"]
 ---
 import QuizCard from '../../../components/islands/QuizCard';
+import PythonRunner from '../../../components/islands/PythonRunner';
 import ColabButton from '../../../components/static/ColabButton.astro';
 
 You have made it to the final capstone of **Edge AI for Beginners** and the 9-course BuddhiAI Academy AI Engineering learning path. Across Courses 00 through 08, you progressed from Python fundamentals and neural networks from scratch to Transformers, MCP servers, autonomous agents, reliable harnesses, and quantized on-device SLMs.
 
-Now we put every piece together in a 3-Act capstone project: **"Future Bytes"**, a 100 percent local multi-agent AI podcast studio that researches a tech topic, drafts a two-host script, enforces a human-in-the-loop (HITL) approval gate, and synthesizes multi-speaker podcast audio.
+Now we put those ideas together in a three-part capstone project: **"Future Bytes"**, a podcast workflow that gathers research notes, drafts a two-host script, pauses for human review, and generates multi-speaker audio. The inference components can run locally when you configure them for local hardware. The linked Colab notebook runs on Google's hosted runtime, so it is not an on-device or fully local deployment.
 
 ---
 
@@ -22,27 +23,29 @@ Now we put every piece together in a 3-Act capstone project: **"Future Bytes"**,
 
 ```mermaid
 flowchart LR
-    A1["Act 1: Research Agent (SLM + Web/Doc Tools)"] -->|"Verified Facts"| A2["Act 2: Scriptwriter Agent (Two-Host Dialogue)"]
+    A1["Act 1: Research Agent (SLM + Web/Doc Tools)"] -->|"Source-Checked Notes"| A2["Act 2: Scriptwriter Agent (Two-Host Dialogue)"]
     A2 -->|"Draft Script"| G["Human-in-the-Loop (HITL) Approval Gate"]
     G -->|"Revision Needed"| A2
-    G -->|"Approved (podcast.txt)"| A3["Act 3: Multi-Speaker Acoustic Synthesizer (7.5 Hz)"]
+    G -->|"Approved (podcast.txt)"| A3["Act 3: Multi-Speaker Audio Generation"]
 ```
 
-1. **Act 1 (Meet Your Research Assistant "Alex")**: A single local SLM (`Qwen3-8B` or `Qwen2.5` via Ollama/Colab) equipped with search tools and chain-of-thought reasoning gathers verified facts on the episode topic.
-2. **Act 2 (Assemble Your Production Team)**: Contrast **Centralized** (one coordinator directs Research -> Scriptwriter -> HITL Editor) vs. **Decentralized** vs. **Hybrid** orchestration. Notice the critical distinction: an **Agent** improvises dynamically with tools (like a jazz musician), while a **Workflow** enforces deterministic stage ordering and human approval gates (like an orchestral score).
-3. **Act 3 (Multi-Speaker Conversational Audio Synthesis)**: Modern conversational speech models (such as VibeVoice-7B or open-source multi-speaker TTS) pair an LLM with an acoustic diffusion head operating at an ultra-low **7.5 Hz** frame rate. For a 90-minute ($5,400\text{ s}$) podcast episode, frame count drops from $50\text{ Hz} \times 5400 = 270,000$ frames down to:
+1. **Act 1 (Research Assistant)**: A local SLM can help organize research notes from approved tools and sources. Verify each claim and keep its source with the note; model output alone does not make a fact verified.
+2. **Act 2 (Script and Review)**: Compare **Centralized**, **Decentralized**, and **Hybrid** orchestration. An agent can choose tools within its instructions, while a workflow can enforce stage order and pause for a human review before publication.
+3. **Act 3 (Multi-Speaker Audio Generation)**: VibeVoice is an open-source conversational speech project described in the source materials. Its reported rate of 7.5 audio tokens per second can illustrate a token-count calculation. Actual model requirements, supported hardware, and generation time depend on the release and runtime. A Colab free session may not provide the needed GPU, so check the current runtime before attempting generation.
+
+For a hypothetical 90-minute ($5,400\text{ s}$) episode, the arithmetic at 7.5 audio tokens per second is:
 
 $$
-N_{\text{frames}} = 7.5\text{ Hz} \times 5400\text{ s} = 40,500\text{ frames}
+N_{\text{tokens}} = 7.5\text{ tokens/s} \times 5400\text{ s} = 40,500\text{ tokens}
 $$
 
-a **$6.67\times$ sequence compression** that makes long-form multi-speaker audio generation practical on edge GPUs!
+This arithmetic compares two rates; it does not predict model quality, memory use, generation speed, or whether the workload fits an edge device.
 
 ---
 
 ## Open the Companion Colab Notebook
 
-Launch the capstone notebook to run the complete 3-Act "Future Bytes" pipeline and generate a playable podcast audio episode right inside Google Colab.
+Open the notebook for the capstone workflow. Its steps depend on the notebook's installed packages, model downloads, and the hardware available to your Colab session; free GPU access is not guaranteed.
 
 <ColabButton
   course="edge-ai-for-beginners"
@@ -54,47 +57,51 @@ Launch the capstone notebook to run the complete 3-Act "Future Bytes" pipeline a
 
 ## Try It Yourself: 3-Act "Future Bytes" Podcast Studio Simulator
 
-Run this pure-Python orchestrator to execute Act 1 (Research Agent), Act 2 (Scriptwriter + HITL Approval Gate), and Act 3 (7.5 Hz Acoustic Frame Compression Calculator).
+Run this pure-Python workflow sketch to organize example notes, check the script's speaker labels, and calculate an illustrative audio-token count. The notes are static examples, not search results. Change `human_decision` after reviewing the draft; the code simulates a decision flag rather than collecting approval through a real review interface.
 
 **3-Act Future Bytes Podcast Studio Orchestrator**
 
-```python
-def act1_research_agent(topic):
+<PythonRunner
+  client:visible
+  lessonSlug="20-capstone-local-multi-agent-ai-podcast-studio"
+  title="Podcast Workflow and Audio-Token Calculator"
+  initialCode={`def act1_research_agent(topic):
     return [
-        f"{topic} SLMs run locally at 50-500ms latency.",
-        "Q4_K_M quantization cuts model memory by ~75%."
+        f"Review a source about {topic} and record its title.",
+        f"Check a second source about {topic} before using a claim."
     ]
 
-def act2_script_and_hitl(facts):
+def act2_script_and_review(notes, human_decision):
     script = [
-        "Speaker 1: Welcome to Future Bytes! Today we cover Edge AI.",
-        f"Speaker 2: {facts[0]}",
-        f"Speaker 1: Plus, {facts[1]}",
-        "Speaker 2: Local, fast, and private. See you next episode!"
+        "Speaker 1: Welcome. What source did you review?",
+        f"Speaker 2: {notes[0]}",
+        f"Speaker 1: What should we check next?",
+        f"Speaker 2: {notes[1]}"
     ]
     speakers = sorted({line.split(":", 1)[0] for line in script})
-    approved = len(script) >= 4 and speakers == ["Speaker 1", "Speaker 2"]
+    approved = human_decision == "approve" and speakers == ["Speaker 1", "Speaker 2"]
     return approved, script, speakers
 
-facts = act1_research_agent("Edge AI")
-approved, script, speakers = act2_script_and_hitl(facts)
+topic = "edge AI"
+notes = act1_research_agent(topic)
+human_decision = "approve"  # Change to "revise" after reviewing the draft.
+approved, script, speakers = act2_script_and_review(notes, human_decision)
 
 duration_sec = 90 * 60
-frames_7_5hz = int(7.5 * duration_sec)
-frames_50hz = int(50.0 * duration_sec)
-compression = frames_50hz / frames_7_5hz
+tokens_at_7_5_per_sec = int(7.5 * duration_sec)
 
-print(f"Act 1 [Research Agent]: Collected {len(facts)} verified facts on Edge AI")
-print(f"Act 2 [Workflow + HITL Gate]: Approved {len(script)}-line script (Speakers: {', '.join(speakers)})")
-print(f"Act 3 [Audio Synthesis @ 7.5 Hz]: {frames_7_5hz:,d} frames for 90 min ({compression:.2f}x compression vs 50 Hz)")
-```
+print(f"Act 1 [Example notes]: {len(notes)} notes need source review")
+print(f"Act 2 [Review flag]: approved={approved} | speakers={', '.join(speakers)}")
+print(f"Act 3 [Illustrative count]: {tokens_at_7_5_per_sec:,d} audio tokens at 7.5 per second for 90 min")
+`}
+/>
 
 **Expected Output:**
 
 ```text
-Act 1 [Research Agent]: Collected 2 verified facts on Edge AI
-Act 2 [Workflow + HITL Gate]: Approved 4-line script (Speakers: Speaker 1, Speaker 2)
-Act 3 [Audio Synthesis @ 7.5 Hz]: 40,500 frames for 90 min (6.67x compression vs 50 Hz)
+Act 1 [Example notes]: 2 notes need source review
+Act 2 [Review flag]: approved=True | speakers=Speaker 1, Speaker 2
+Act 3 [Illustrative count]: 40,500 audio tokens at 7.5 per second for 90 min
 ```
 
 ---

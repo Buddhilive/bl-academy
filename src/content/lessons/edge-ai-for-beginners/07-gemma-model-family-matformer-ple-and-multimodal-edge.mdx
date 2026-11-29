@@ -11,57 +11,56 @@ prerequisites: ["edge-ai-for-beginners/06-qwen-model-family-multilingual-and-thi
 ---
 import QuizCard from '../../../components/islands/QuizCard';
 import ColabButton from '../../../components/static/ColabButton.astro';
+import PythonRunner from '../../../components/islands/PythonRunner';
 
-You may know that fitting a capable multimodal model into 2 GB of mobile RAM sounds contradictory: vision encoders, large vocabularies, and 128K context windows all fight for the same limited accelerator SRAM. Google's **Gemma 3** and mobile-first **Gemma 3n** families solve this tension with two architectural breakthroughs: **MatFormer** (Matryoshka Transformer) nested sub-networks and **Per-Layer Embeddings (PLE)**.
+Gemma model variants target different hardware. Gemma 3 supports text and image inputs, while Gemma 3n is designed for mobile use and supports additional audio tasks. The Gemma 3n E2B and E4B names refer to effective parameter counts, not the total number of parameters in the models. MatFormer and Per-Layer Embeddings (PLE) are part of how Gemma 3n manages model capacity and memory.
 
-Here is an overview of how Gemma scales from 1B text models to 27B single-GPU models and 2–3 GB mobile multimodal assistants.
+The best variant depends on which inputs you need and how much memory your device can provide. Model size alone is not enough to predict actual runtime memory: context length, precision, and software implementation also matter.
 
 ---
 
 ## Gemma 3 & Gemma 3n Architectural Innovations
 
-Derived from Gemini research (using distillation, RLHF, RLMF for math, and RLEF for code execution feedback), Gemma introduces three edge-critical features:
+Gemma 3 and Gemma 3n have several design features relevant to edge deployment:
 
-1. **128K Context with 5:1 Local-to-Global Attention**: Instead of running full quadratic global attention at every layer, Gemma 3 interleaves 5 local sliding-window attention layers (1,024-token span) for every 1 global attention layer, dramatically shrinking KV-cache memory at long contexts.
-2. **MatFormer (Matryoshka Transformer)**: Like nested Russian dolls, a smaller sub-network (such as **E2B** with 2B effective parameters) sits cleanly inside a larger parent network (**E4B** with 4B effective parameters). Developers can slice an intermediate FFN width $\alpha_{\text{sub}} \in (0, 1]$ without retraining:
-   $$
-   P_{\text{effective}} = P_{\text{backbone}} + \alpha_{\text{sub}} \, P_{\text{FFN}}
-   $$
-   In plain English, $P_{\text{backbone}}$ is the shared core that stays intact, while $\alpha_{\text{sub}}$ acts like a dial (e.g., `0.35` for E2B vs. `1.0` for E4B) that decides how much of the feed-forward network ($P_{\text{FFN}}$) to keep active.
-3. **Per-Layer Embeddings (PLE)**: Standard transformer embedding tables sit in precious GPU/NPU memory. PLE moves per-layer token-level conditioning tables into fast CPU DRAM/flash storage, reducing accelerator SRAM consumption by:
-   $$
-   \Delta M_{\text{SRAM}} = L \cdot V \cdot d_{\text{ple}} \cdot \frac{b}{8}
-   $$
-   Here $L$ is the number of layers, $V$ is vocabulary size, $d_{\text{ple}}$ is the embedding width, and $b/8$ converts bits to bytes. Offloading those tables allows Gemma 3n E2B and E4B to run with **2 GB to 3 GB** active accelerator footprints while supporting interleaved text, vision, and automatic speech recognition/translation (ASR/AST).
+1. **Local and global attention**: Gemma 3 uses a mix of local-window attention and global attention. Local attention looks at a limited span, while global attention can connect information across the full sequence. The model's exact cache use depends on the layer configuration and runtime.
+2. **MatFormer**: MatFormer uses nested model structures so a family of models can offer different compute and capacity trade-offs. The E2B and E4B variants are published configurations, not arbitrary width values that you can safely change on any checkpoint.
+3. **Per-Layer Embeddings (PLE)**: PLE adds learned embeddings associated with individual model layers. Gemma 3n combines this design with other memory-management choices to reduce the amount of model data that must be active at once. The result depends on the runtime; PLE does not mean every device automatically stores the embeddings in CPU memory.
 
-| Gemma Variant | Effective Footprint | Context Window | Modalities | Best Edge Target |
-| :--- | :--- | :--- | :--- | :--- |
-| **Gemma 3 1B** | ~0.7 GB (INT4) | 32K | Text | Ultra-lightweight CPU / mobile text tasks |
-| **Gemma 3 4B / 12B / 27B** | 2.5–16 GB (INT4) | 128K | Text + Vision | Laptops, edge workstations, single-GPU servers |
-| **Gemma 3n E2B / E4B** | **2 GB / 3 GB** active | 32K | Text + Vision + Audio | Smartphones, tablets, mobile NPUs |
+| Gemma Variant | Model characteristics | Inputs | Example target |
+| :--- | :--- | :--- | :--- |
+| **Gemma 3 1B** | Small text model | Text | Devices with limited memory |
+| **Gemma 3 4B / 12B / 27B** | Larger variants with image understanding | Text and images | Computers with more memory |
+| **Gemma 3n E2B / E4B** | 2B / 4B effective parameter variants; total parameter count is higher | Text, images, and audio tasks | Supported mobile and edge devices |
+
+Local attention limits how far a token can look in a layer, while global attention can connect positions across the whole sequence. This pattern can reduce cache use compared with using global attention at every layer, especially when the context is much longer than the local window. The estimate below counts token slots only. It leaves out head dimensions, numeric precision, model-specific layer choices, and runtime overhead, so it should not be read as a byte estimate.
+
+When choosing a Gemma variant, start with the task. Use text-only inputs if you only need text. Choose a multimodal variant when your application needs images or audio, then confirm that the inference library supports those inputs on the target device. More modalities and longer contexts can require more memory and computation.
 
 ---
 
 ## Open the Companion Colab Notebook
 
-Launch the companion notebook to calculate 5:1 sliding-window KV-cache savings and run mobile-scale generation on Google Colab.
+Launch the companion notebook to estimate the attention-cache effect of local windows and run a Gemma model in Google Colab. The actual accelerator assigned to a free session may vary.
 
 <ColabButton
   course="edge-ai-for-beginners"
   notebook="07-gemma-model-family-matformer-ple-and-multimodal-edge.ipynb"
-  runtime="Colab Free T4 GPU"
+  runtime="Colab free tier (GPU if available)"
 />
 
 ---
 
-## Try It Yourself: MatFormer Slicing & 5:1 Sliding-Window KV Simulator
+## Try It Yourself: Local and Global Attention Cache Estimator
 
-Run this pure-Python simulator to measure how Gemma 3's 5:1 local-to-global attention ratio compresses KV-cache memory at 32K and 128K tokens, and how MatFormer slicing scales active FFN parameters.
+Run this pure-Python illustration to compare token slots in a simplified attention-cache model. It assumes five local-attention layers for each global-attention layer and ignores the details of specific checkpoints and runtimes.
 
-**Gemma 3n MatFormer & 5:1 Sliding-Window Simulator**
+**Example Local and Global Attention Cache**
 
-```python
-def hybrid_kv_pct(num_layers, ctx_len, window=1024):
+<PythonRunner
+  client:visible
+  title="Estimate Local and Global Attention Cache Slots"
+  initialCode={`def hybrid_kv_pct(num_layers, ctx_len, window=1024):
     global_layers = num_layers // 6
     local_layers = num_layers - global_layers
     full_tokens = num_layers * ctx_len
@@ -70,21 +69,14 @@ def hybrid_kv_pct(num_layers, ctx_len, window=1024):
 
 for ctx in (32768, 131072):
     pct = hybrid_kv_pct(30, ctx)
-    print(f"Context={ctx} | Full Global KV=100.0% | Gemma 5:1 Hybrid KV={pct:.1f}%")
-
-backbone_b = 1.0
-ffn_b = 3.0
-e4b = backbone_b + 1.0 * ffn_b
-e2b = backbone_b + 0.35 * ffn_b
-print(f"MatFormer E4B (alpha=1.00): {e4b:.2f}B active | MatFormer E2B (alpha=0.35): {e2b:.2f}B active")
-```
+    print(f"Context={ctx} | Full Global KV=100.0% | Example Local/Global KV={pct:.1f}%")`}
+/>
 
 **Expected Output:**
 
 ```text
-Context=32768 | Full Global KV=100.0% | Gemma 5:1 Hybrid KV=19.3%
-Context=131072 | Full Global KV=100.0% | Gemma 5:1 Hybrid KV=17.3%
-MatFormer E4B (alpha=1.00): 4.00B active | MatFormer E2B (alpha=0.35): 2.05B active
+Context=32768 | Full Global KV=100.0% | Example Local/Global KV=19.3%
+Context=131072 | Full Global KV=100.0% | Example Local/Global KV=17.3%
 ```
 
 ---
@@ -93,13 +85,13 @@ MatFormer E4B (alpha=1.00): 4.00B active | MatFormer E2B (alpha=0.35): 2.05B act
 
 <QuizCard
   client:visible
-  question="How do Per-Layer Embeddings (PLE) allow Gemma 3n E2B/E4B to run with only 2-3 GB of active accelerator memory?"
+  question="What role do Per-Layer Embeddings (PLE) play in Gemma 3n?"
   options={[
     "They delete the tokenizer vocabulary completely.",
-    "They offload per-layer embedding lookups to CPU RAM/storage so only core backbone weights and active activations occupy scarce GPU/NPU SRAM.",
+    "They provide learned embeddings associated with individual layers and work with the architecture's memory-management design.",
     "They restrict the context window to 128 tokens.",
     "They replace transformer layers with linear regression."
   ]}
   correctAnswer={1}
-  explanation="PLE keeps high-capacity per-layer token embeddings in host CPU memory rather than accelerator SRAM, enabling a 5B-8B total parameter model to run inside a 2-3 GB mobile accelerator footprint."
+  explanation="PLE supplies layer-specific learned embeddings. Gemma 3n combines this design with other techniques to manage memory, but the result depends on the supported runtime and device."
 />
