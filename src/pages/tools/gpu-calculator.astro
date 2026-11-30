@@ -1,0 +1,88 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import CoursesDropdown from '../../components/islands/CoursesDropdown';
+import GpuCalculator from '../../components/islands/gpu-calc/GpuCalculator';
+import AdSlot from '../../components/static/AdSlot.astro';
+import CalcProse from '../../components/static/CalcProse.astro';
+import ToolJsonLd from '../../components/static/ToolJsonLd.astro';
+import { getCollection } from 'astro:content';
+import { buildTrackUrlMap } from '../../lib/curriculum';
+import { DEFAULT_SIZING_INPUT } from '../../lib/gpu-calc/constants';
+import { gpuCalcDataset } from '../../lib/gpu-calc/data';
+import { sizeInferenceVm } from '../../lib/gpu-calc/engine/index';
+
+const allLessons = await getCollection('lessons');
+const trackUrls = buildTrackUrlMap(allLessons);
+const defaultResult = sizeInferenceVm(DEFAULT_SIZING_INPUT, gpuCalcDataset);
+---
+
+<Layout
+  title="AI Inference GPU & VM Sizing Calculator | BuddhiAI Academy"
+  description="Calculate LLM VRAM, KV cache, Tensor Parallelism, decode TPS, TTFT, cloud GPU pricing, and on-prem TCO with verified formulas."
+  ogImage="/og/gpu-calculator.png"
+>
+  <ToolJsonLd slot="head" canonicalUrl="https://academy.buddhilive.com/tools/gpu-calculator/" />
+  <header class="border-b border-neutral-800 bg-neutral-950/95">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-4">
+      <a href="/" class="flex items-center gap-2 font-semibold text-neutral-100 hover:text-[#E07A5F]">
+        <img src="/logo.png" alt="BuddhiAI Academy" class="w-7 h-7 rounded" />
+        <span>BuddhiAI Academy</span>
+      </a>
+      <nav aria-label="Primary" class="flex items-center gap-4 text-sm">
+        <CoursesDropdown client:load trackUrls={trackUrls} />
+        <a href="/tools/" class="text-neutral-300 hover:text-[#E07A5F]">Tools</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-10">
+    <nav aria-label="Breadcrumb" class="text-xs text-neutral-400">
+      <ol class="flex items-center gap-2">
+        <li><a href="/" class="hover:text-neutral-200">Home</a></li>
+        <li aria-hidden="true">/</li>
+        <li><a href="/tools/" class="hover:text-neutral-200">Tools</a></li>
+        <li aria-hidden="true">/</li>
+        <li aria-current="page" class="text-neutral-200">GPU Calculator</li>
+      </ol>
+    </nav>
+
+    <section class="space-y-3">
+      <h1 class="text-3xl sm:text-4xl font-bold text-[#F5F5F4] tracking-tight">
+        AI Inference GPU &amp; VM Sizing Calculator
+      </h1>
+      <p class="text-neutral-300 max-w-3xl text-base leading-relaxed">
+        Size GPU VRAM, Tensor Parallelism, System RAM, vCPUs, NVMe storage, and cloud or on-prem costs for open-weights LLMs. Every field includes an info popup explaining the parameter, and every output shows its exact KaTeX formula.
+      </p>
+      <p class="text-xs font-mono text-[#A8A29E]">
+        Default baseline ({defaultResult.model.name}, {defaultResult.quant.label}, {defaultResult.engine.name}, B={defaultResult.effectiveConcurrency}):
+        {' '}{defaultResult.totalVramGib.value.toFixed(1)} GiB total VRAM ({defaultResult.weightsGib.value.toFixed(1)} GiB weights + {defaultResult.kvCacheGib.value.toFixed(1)} GiB KV cache).
+      </p>
+    </section>
+
+    <div class="my-4">
+      <AdSlot format="horizontal" />
+    </div>
+
+    <GpuCalculator client:load />
+
+    <CalcProse />
+
+    <noscript>
+      <div class="rounded-lg border border-neutral-800 bg-[#1E1E1E] p-4 text-sm text-neutral-300">
+        JavaScript is disabled. Showing precomputed baseline for {defaultResult.model.name}:
+        Total VRAM {defaultResult.totalVramGib.value.toFixed(1)} GiB, Host RAM {defaultResult.hostRamGib.value} GiB, {defaultResult.hostVcpus.value} vCPUs.
+      </div>
+    </noscript>
+  </main>
+
+  <footer class="border-t border-neutral-800 mt-16 py-8 text-xs text-neutral-400">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-between gap-4">
+      <span>BuddhiAI Academy (Zero-Backend Static Edition)</span>
+      <div class="flex items-center gap-4">
+        <a href="/tools/" class="hover:text-neutral-200">Tools</a>
+        <a href="/learn/generative-ai-for-beginners/" class="hover:text-neutral-200">GenAI Course</a>
+        <a href="/learn/edge-ai-for-beginners/" class="hover:text-neutral-200">Edge AI Course</a>
+      </div>
+    </div>
+  </footer>
+</Layout>

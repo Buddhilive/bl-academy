@@ -1,0 +1,12 @@
+---
+import { buildToolJsonLd } from '../../lib/gpu-calc/seo';
+
+interface Props {
+  canonicalUrl: string;
+}
+
+const { canonicalUrl } = Astro.props;
+const jsonLd = buildToolJsonLd(canonicalUrl);
+---
+
+<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />

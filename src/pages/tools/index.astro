@@ -1,0 +1,57 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import CoursesDropdown from '../../components/islands/CoursesDropdown';
+import { getCollection } from 'astro:content';
+import { buildTrackUrlMap } from '../../lib/curriculum';
+
+const allLessons = await getCollection('lessons');
+const trackUrls = buildTrackUrlMap(allLessons);
+---
+
+<Layout
+  title="AI Engineering Tools | BuddhiAI Academy"
+  description="Zero-backend capacity planning and interactive engineering utilities for AI/ML infrastructure."
+>
+  <header class="border-b border-neutral-800 bg-neutral-950/95">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-4">
+      <a href="/" class="flex items-center gap-2 font-semibold text-neutral-100 hover:text-[#E07A5F]">
+        <img src="/logo.png" alt="BuddhiAI Academy" class="w-7 h-7 rounded" />
+        <span>BuddhiAI Academy</span>
+      </a>
+      <nav aria-label="Primary" class="flex items-center gap-4 text-sm">
+        <CoursesDropdown client:load trackUrls={trackUrls} />
+        <a href="/tools/gpu-calculator/" class="text-[#E07A5F] font-medium">GPU Calculator</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="max-w-5xl mx-auto px-4 sm:px-6 py-12 space-y-8">
+    <nav aria-label="Breadcrumb" class="text-xs text-neutral-400">
+      <ol class="flex items-center gap-2">
+        <li><a href="/" class="hover:text-neutral-200">Home</a></li>
+        <li aria-hidden="true">/</li>
+        <li aria-current="page" class="text-neutral-200">Tools</li>
+      </ol>
+    </nav>
+
+    <div class="space-y-3">
+      <h1 class="text-3xl sm:text-4xl font-bold text-neutral-100">AI Engineering Tools</h1>
+      <p class="text-neutral-300 max-w-2xl">
+        Client-side utilities built for capacity planning, architecture verification, and production LLM deployment.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <a
+        href="/tools/gpu-calculator/"
+        class="block rounded-lg border border-neutral-800 bg-[#1E1E1E] p-6 hover:border-[#E07A5F] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E07A5F]"
+      >
+        <div class="text-xs font-mono uppercase tracking-wider text-[#E07A5F] mb-2">Capacity Planning</div>
+        <h2 class="text-xl font-semibold text-neutral-100 mb-2">AI Inference VM &amp; GPU Sizing Calculator</h2>
+        <p class="text-sm text-neutral-300">
+          Calculate exact VRAM (weights, GQA/MLA KV cache, PagedAttention overhead), Tensor Parallelism, decode TPS, TTFT, cloud SKU pricing, and on-prem TCO break-even.
+        </p>
+      </a>
+    </div>
+  </main>
+</Layout>

@@ -1,0 +1,67 @@
+[
+  {
+    "id": "onprem-1x-rtx5090-ws",
+    "name": "Workstation 1x RTX 5090 (32 GB)",
+    "gpuId": "nvidia-rtx-5090",
+    "gpuCount": 1,
+    "capexUsd": 5500,
+    "systemPowerKw": 0.85,
+    "vcpus": 32,
+    "ramGib": 128,
+    "nvmeGb": 4000,
+    "sourceUrl": "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5090/",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "id": "onprem-2x-l40s-2u",
+    "name": "2U Inference Server 2x L40S (96 GB)",
+    "gpuId": "nvidia-l40s",
+    "gpuCount": 2,
+    "capexUsd": 24000,
+    "systemPowerKw": 1.2,
+    "vcpus": 64,
+    "ramGib": 256,
+    "nvmeGb": 7680,
+    "sourceUrl": "https://www.nvidia.com/en-us/data-center/l40s/",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "id": "onprem-4x-l40s-4u",
+    "name": "4U Inference Server 4x L40S (192 GB)",
+    "gpuId": "nvidia-l40s",
+    "gpuCount": 4,
+    "capexUsd": 46000,
+    "systemPowerKw": 2.1,
+    "vcpus": 96,
+    "ramGib": 512,
+    "nvmeGb": 15360,
+    "sourceUrl": "https://www.nvidia.com/en-us/data-center/l40s/",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "id": "onprem-8x-h100-hgx",
+    "name": "8x H100 SXM HGX Node (640 GB)",
+    "gpuId": "nvidia-h100-sxm",
+    "gpuCount": 8,
+    "capexUsd": 295000,
+    "systemPowerKw": 8.5,
+    "vcpus": 192,
+    "ramGib": 2048,
+    "nvmeGb": 30720,
+    "sourceUrl": "https://www.nvidia.com/en-us/data-center/h100/",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "id": "onprem-8x-h200-hgx",
+    "name": "8x H200 SXM HGX Node (1,128 GB)",
+    "gpuId": "nvidia-h200-sxm",
+    "gpuCount": 8,
+    "capexUsd": 345000,
+    "systemPowerKw": 9.2,
+    "vcpus": 192,
+    "ramGib": 2048,
+    "nvmeGb": 30720,
+    "sourceUrl": "https://www.nvidia.com/en-us/data-center/h200/",
+    "verifiedOn": "2026-11-29"
+  }
+]

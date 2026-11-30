@@ -74,6 +74,12 @@ jobs:
         run: pnpm build
         working-directory: ${{ env.BUILD_PATH }}
 
+      - name: Run unit and post-build tests
+        run: |
+          pnpm test
+          node scripts/check-gpu-data.mjs
+        working-directory: ${{ env.BUILD_PATH }}
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:

@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "GpuSpecList",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": [
+      "id",
+      "name",
+      "vendor",
+      "tier",
+      "vramGib",
+      "usableVramFraction",
+      "bandwidthGbps",
+      "fp16Tflops",
+      "interconnect",
+      "interconnectBwGbps",
+      "pcieOnlyMultiGpu",
+      "tdpWatts",
+      "maxGpusPerVm",
+      "sourceUrl",
+      "verifiedOn"
+    ]
+  }
+}

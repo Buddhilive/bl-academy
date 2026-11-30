@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "EngineProfileList",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": [
+      "id",
+      "name",
+      "pagedKv",
+      "blockSize",
+      "fragmentationFactor",
+      "defaultUtilization",
+      "cudaContextGib",
+      "graphCaptureGib",
+      "ncclPerGpuGib",
+      "activationFactor",
+      "supportsPrefixCache",
+      "supportsCpuOffload",
+      "supportsFp8Kv",
+      "sourceUrl",
+      "verifiedOn"
+    ]
+  }
+}

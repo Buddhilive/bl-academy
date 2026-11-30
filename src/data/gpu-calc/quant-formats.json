@@ -1,0 +1,82 @@
+[
+  {
+    "id": "fp32",
+    "label": "FP32 (32-bit Float)",
+    "bitsPerWeight": 32.0,
+    "embeddingFp16Ratio": 0.0,
+    "requiresCapability": "none",
+    "qualityNote": "Full reference precision; rarely used in production inference due to 2x VRAM and bandwidth cost vs BF16.",
+    "sourceUrl": "https://docs.vllm.ai/en/latest/",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "id": "bf16",
+    "label": "BF16 / FP16 (16-bit)",
+    "bitsPerWeight": 16.0,
+    "embeddingFp16Ratio": 0.0,
+    "requiresCapability": "none",
+    "qualityNote": "Lossless production baseline for open-weights LLMs.",
+    "sourceUrl": "https://docs.vllm.ai/en/latest/features/quantization/",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "id": "fp8",
+    "label": "FP8 / INT8 (8-bit)",
+    "bitsPerWeight": 8.2,
+    "embeddingFp16Ratio": 0.03,
+    "requiresCapability": "fp8",
+    "qualityNote": "Near-lossless (<0.2% perplexity delta) with 2x Tensor Core throughput on Hopper, Ada, Blackwell, and CDNA 3.",
+    "sourceUrl": "https://docs.vllm.ai/en/latest/features/quantization/fp8.html",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "id": "int4_awq",
+    "label": "INT4 (AWQ / GPTQ g128)",
+    "bitsPerWeight": 4.5,
+    "embeddingFp16Ratio": 0.04,
+    "requiresCapability": "none",
+    "qualityNote": "Slight accuracy drop on reasoning/coding benchmarks; includes 0.5 bpw group-128 scale/zero-point metadata.",
+    "sourceUrl": "https://docs.vllm.ai/en/latest/features/quantization/int4.html",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "id": "nvfp4",
+    "label": "NVFP4 / FP4 (4-bit)",
+    "bitsPerWeight": 4.25,
+    "embeddingFp16Ratio": 0.04,
+    "requiresCapability": "fp4",
+    "qualityNote": "Hardware-accelerated 4-bit floating point requiring NVIDIA Blackwell (B200/GB200/RTX 5090).",
+    "sourceUrl": "https://www.nvidia.com/en-us/data-center/technologies/blackwell-architecture/",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "id": "gguf_q8_0",
+    "label": "GGUF Q8_0 (8-bit)",
+    "bitsPerWeight": 8.5,
+    "embeddingFp16Ratio": 0.0,
+    "requiresCapability": "none",
+    "qualityNote": "Virtually indistinguishable from FP16 in llama.cpp/Ollama; 34 bytes per 32-weight block.",
+    "sourceUrl": "https://github.com/ggml-org/llama.cpp/blob/master/gguf-py/gguf/constants.py",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "id": "gguf_q5_k_m",
+    "label": "GGUF Q5_K_M (5-bit K-quant)",
+    "bitsPerWeight": 5.69,
+    "embeddingFp16Ratio": 0.0,
+    "requiresCapability": "none",
+    "qualityNote": "Strong quality-to-size balance for local and workstation deployments.",
+    "sourceUrl": "https://github.com/ggml-org/llama.cpp",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "id": "gguf_q4_k_m",
+    "label": "GGUF Q4_K_M (4-bit K-quant)",
+    "bitsPerWeight": 4.85,
+    "embeddingFp16Ratio": 0.0,
+    "requiresCapability": "none",
+    "qualityNote": "Popular 4-bit K-quant (~4.85 bpw effective); noticeable quality drop on small (<8B) models.",
+    "sourceUrl": "https://github.com/ggml-org/llama.cpp",
+    "verifiedOn": "2026-11-29"
+  }
+]
