@@ -1,0 +1,20 @@
+---
+import { getLatestVerifiedDate } from '../../lib/gpu-calc/data';
+
+const latestDate = getLatestVerifiedDate();
+---
+
+<section aria-labelledby="sources-heading" class="rounded-lg border border-neutral-800 bg-[#121212] p-5 space-y-3 text-xs text-neutral-400">
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <h2 id="sources-heading" class="text-sm font-semibold text-neutral-200 m-0">
+      Sources, Accuracy Benchmark &amp; Verification
+    </h2>
+    <span class="font-mono">Last verified: {latestDate}</span>
+  </div>
+  <p class="leading-relaxed">
+    All GPU compute ratings in this tool use dense (non-sparse) Tensor Core specifications from primary NVIDIA (Hopper, Blackwell, Ada Lovelace, Ampere) and AMD (CDNA 3) datasheets. Model layer, head, and vocabulary counts are sourced directly from official Hugging Face <code>config.json</code> manifests.
+  </p>
+  <p class="leading-relaxed">
+    Accuracy note: Sizing outputs are capacity-planning estimates targeting ±10% of measured <code>nvidia-smi</code> peak usage across standard vLLM and TensorRT-LLM deployments. Cloud on-demand prices are static regional snapshots; verify current provider quotes before committing reservations.
+  </p>
+</section>

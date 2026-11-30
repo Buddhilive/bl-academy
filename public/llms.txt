@@ -1,0 +1,15 @@
+# BuddhiAI Academy
+
+> Open-source, zero-backend AI Engineering curriculum and interactive infrastructure tools.
+
+## Tools
+
+- [AI Inference GPU & VM Sizing Calculator](https://academy.buddhilive.com/tools/gpu-calculator/): Client-side capacity planner for LLM inference VRAM (weights, GQA/MQA/MLA KV cache, PagedAttention overhead, utilization cap), Tensor Parallelism, decode bandwidth TPS, prefill TTFT, cloud SKU pricing across hyperscalers & GPU clouds, and on-premises TCO break-even.
+
+## Core Sizing Formulas
+
+- Weights VRAM (GiB): `P_total * 1e9 * (B_eff / 8) / 1024^3 * (1 - R_offload)`
+- Standard GQA/MQA KV per token (Bytes): `2 * L * N_kv_eff * D_head * B_kv` (uses explicit `head_dim`)
+- DeepSeek MLA KV per token (Bytes): `L * (kv_lora_rank + qk_rope_head_dim) * B_kv`
+- Total VRAM (GiB): `(W + KV + Act + Graph) / U_target * (1 + O_tp) + N_gpu * (CUDA_ctx + NCCL)`
+- Decode Step Time (s): `(W_read + B * KV_avg_read) / (N_gpu * BW * eta_bw * eta_tp)`

@@ -1,0 +1,299 @@
+[
+  {
+    "id": "llama31-8b-bf16-b1-c2048",
+    "description": "Llama 3.1 8B BF16 on 1x L40S, vLLM B=1, 2k context",
+    "input": {
+      "modelId": "llama-3.1-8b",
+      "weightPrecision": "bf16",
+      "kvPrecision": "bf16",
+      "engineId": "vllm",
+      "avgInputTokens": 1536,
+      "avgOutputTokens": 512,
+      "maxContextLen": 8192,
+      "concurrency": 1,
+      "prefixCacheHitPct": 0,
+      "gpuUtilization": 0.90
+    },
+    "expected": {
+      "weightsGib": 14.96,
+      "kvPerTokenBytes": 131072,
+      "totalVramGib": 20.4,
+      "minGpuCountOnTarget": 1
+    },
+    "tolerancePct": 10,
+    "source": "Llama 3.1 8B config.json (8.03B params, 32L, 8 KV heads, 128 head_dim) + vLLM startup profile"
+  },
+  {
+    "id": "llama31-8b-bf16-b16-c8192",
+    "description": "Llama 3.1 8B BF16 on 1x L40S, vLLM B=16, 8k context",
+    "input": {
+      "modelId": "llama-3.1-8b",
+      "weightPrecision": "bf16",
+      "kvPrecision": "bf16",
+      "engineId": "vllm",
+      "avgInputTokens": 6144,
+      "avgOutputTokens": 2048,
+      "maxContextLen": 8192,
+      "concurrency": 16,
+      "prefixCacheHitPct": 0,
+      "gpuUtilization": 0.90
+    },
+    "expected": {
+      "weightsGib": 14.96,
+      "kvPerTokenBytes": 131072,
+      "kvCacheGib": 16.64,
+      "totalVramGib": 39.2,
+      "minGpuCountOnTarget": 1
+    },
+    "tolerancePct": 10,
+    "source": "Llama 3.1 8B GQA analytical + vLLM PagedAttention block overhead"
+  },
+  {
+    "id": "llama31-8b-awq-b8-c4096",
+    "description": "Llama 3.1 8B INT4 AWQ on 1x L4 (24 GB), vLLM B=8, 4k context",
+    "input": {
+      "modelId": "llama-3.1-8b",
+      "weightPrecision": "int4_awq",
+      "kvPrecision": "bf16",
+      "engineId": "vllm",
+      "avgInputTokens": 3072,
+      "avgOutputTokens": 1024,
+      "maxContextLen": 8192,
+      "concurrency": 8,
+      "prefixCacheHitPct": 0,
+      "gpuUtilization": 0.90
+    },
+    "expected": {
+      "weightsGib": 5.3,
+      "kvCacheGib": 4.16,
+      "totalVramGib": 14.2,
+      "minGpuCountOnTarget": 1
+    },
+    "tolerancePct": 10,
+    "source": "vLLM AWQ g128 footprint + FP16 lm_head/embed_tokens"
+  },
+  {
+    "id": "llama31-70b-bf16-b16-c8192",
+    "description": "Llama 3.1 70B BF16 on 2x H100 80GB, vLLM B=16, 8k context",
+    "input": {
+      "modelId": "llama-3.1-70b",
+      "weightPrecision": "bf16",
+      "kvPrecision": "bf16",
+      "engineId": "vllm",
+      "avgInputTokens": 6144,
+      "avgOutputTokens": 2048,
+      "maxContextLen": 8192,
+      "concurrency": 16,
+      "prefixCacheHitPct": 0,
+      "gpuUtilization": 0.90
+    },
+    "expected": {
+      "weightsGib": 131.4,
+      "kvPerTokenBytes": 327680,
+      "kvCacheGib": 41.6,
+      "totalVramGib": 204.5,
+      "minGpuCountOnTarget": 4
+    },
+    "tolerancePct": 10,
+    "source": "Llama 3.1 70B (70.55B params, 80L, 8 KV heads, 128 head_dim)"
+  },
+  {
+    "id": "llama31-70b-fp8-b16-c8192",
+    "description": "Llama 3.1 70B FP8 weights + FP8 KV on 2x H100 80GB",
+    "input": {
+      "modelId": "llama-3.1-70b",
+      "weightPrecision": "fp8",
+      "kvPrecision": "fp8",
+      "engineId": "vllm",
+      "avgInputTokens": 6144,
+      "avgOutputTokens": 2048,
+      "maxContextLen": 8192,
+      "concurrency": 16,
+      "prefixCacheHitPct": 0,
+      "gpuUtilization": 0.90
+    },
+    "expected": {
+      "weightsGib": 67.3,
+      "kvPerTokenBytes": 163840,
+      "kvCacheGib": 20.8,
+      "totalVramGib": 108.5,
+      "minGpuCountOnTarget": 2
+    },
+    "tolerancePct": 10,
+    "source": "vLLM FP8 W8A8 + FP8 KV cache on Hopper"
+  },
+  {
+    "id": "llama31-70b-awq-b4-c4096",
+    "description": "Llama 3.1 70B INT4 AWQ on 1x L40S 48GB",
+    "input": {
+      "modelId": "llama-3.1-70b",
+      "weightPrecision": "int4_awq",
+      "kvPrecision": "fp8",
+      "engineId": "vllm",
+      "avgInputTokens": 3072,
+      "avgOutputTokens": 1024,
+      "maxContextLen": 4096,
+      "concurrency": 4,
+      "prefixCacheHitPct": 0,
+      "gpuUtilization": 0.90
+    },
+    "expected": {
+      "weightsGib": 38.4,
+      "kvCacheGib": 2.6,
+      "totalVramGib": 49.5,
+      "minGpuCountOnTarget": 2
+    },
+    "tolerancePct": 10,
+    "source": "Llama 3.1 70B AWQ 4-bit + FP8 KV"
+  },
+  {
+    "id": "mixtral-8x7b-bf16-b16-c4096",
+    "description": "Mixtral 8x7B MoE BF16 on 2x A100 80GB, vLLM",
+    "input": {
+      "modelId": "mixtral-8x7b",
+      "weightPrecision": "bf16",
+      "kvPrecision": "bf16",
+      "engineId": "vllm",
+      "avgInputTokens": 3072,
+      "avgOutputTokens": 1024,
+      "maxContextLen": 8192,
+      "concurrency": 16,
+      "prefixCacheHitPct": 0,
+      "gpuUtilization": 0.90
+    },
+    "expected": {
+      "weightsGib": 87.0,
+      "kvPerTokenBytes": 131072,
+      "kvCacheGib": 8.32,
+      "totalVramGib": 114.2,
+      "minGpuCountOnTarget": 2
+    },
+    "tolerancePct": 10,
+    "source": "Mixtral 8x7B (46.7B total, 12.9B active, 32L, 8 KV heads, 128 head_dim)"
+  },
+  {
+    "id": "qwen25-32b-bf16-b8-c8192",
+    "description": "Qwen 2.5 32B BF16 on 1x H100 80GB, vLLM",
+    "input": {
+      "modelId": "qwen-2.5-32b",
+      "weightPrecision": "bf16",
+      "kvPrecision": "bf16",
+      "engineId": "vllm",
+      "avgInputTokens": 6144,
+      "avgOutputTokens": 2048,
+      "maxContextLen": 16384,
+      "concurrency": 8,
+      "prefixCacheHitPct": 0,
+      "gpuUtilization": 0.90
+    },
+    "expected": {
+      "weightsGib": 61.0,
+      "kvPerTokenBytes": 262144,
+      "kvCacheGib": 16.64,
+      "totalVramGib": 94.0,
+      "minGpuCountOnTarget": 2
+    },
+    "tolerancePct": 10,
+    "source": "Qwen 2.5 32B config.json (32.76B, 64L, 8 KV heads, 128 head_dim)"
+  },
+  {
+    "id": "qwen3-32b-fp8-b16-c8192",
+    "description": "Qwen 3 32B FP8 with explicit head_dim=128 on 1x H100 80GB",
+    "input": {
+      "modelId": "qwen-3-32b",
+      "weightPrecision": "fp8",
+      "kvPrecision": "fp8",
+      "engineId": "vllm",
+      "avgInputTokens": 6144,
+      "avgOutputTokens": 2048,
+      "maxContextLen": 16384,
+      "concurrency": 16,
+      "prefixCacheHitPct": 0,
+      "gpuUtilization": 0.90
+    },
+    "expected": {
+      "weightsGib": 31.3,
+      "kvPerTokenBytes": 131072,
+      "kvCacheGib": 16.64,
+      "totalVramGib": 60.5,
+      "minGpuCountOnTarget": 1
+    },
+    "tolerancePct": 10,
+    "source": "Qwen 3 32B config.json (32.8B, 64L, 8 KV heads, explicit head_dim 128)"
+  },
+  {
+    "id": "deepseek-v3-fp8-b32-c8192",
+    "description": "DeepSeek-V3 671B MLA FP8 on 8x H200 141GB",
+    "input": {
+      "modelId": "deepseek-v3",
+      "weightPrecision": "fp8",
+      "kvPrecision": "bf16",
+      "engineId": "sglang",
+      "avgInputTokens": 6144,
+      "avgOutputTokens": 2048,
+      "maxContextLen": 16384,
+      "concurrency": 32,
+      "prefixCacheHitPct": 0,
+      "gpuUtilization": 0.90
+    },
+    "expected": {
+      "weightsGib": 640.5,
+      "kvPerTokenBytes": 70272,
+      "kvCacheGib": 17.8,
+      "totalVramGib": 765.0,
+      "minGpuCountOnTarget": 8
+    },
+    "tolerancePct": 10,
+    "source": "DeepSeek-V3 Technical Report (671B total, 37B active, 61L, kv_lora_rank=512, qk_rope_head_dim=64)"
+  },
+  {
+    "id": "gemma2-9b-bf16-b8-c8192",
+    "description": "Gemma 2 9B BF16 with explicit head_dim=256 and sliding window=4096",
+    "input": {
+      "modelId": "gemma-2-9b",
+      "weightPrecision": "bf16",
+      "kvPrecision": "bf16",
+      "engineId": "vllm",
+      "avgInputTokens": 6144,
+      "avgOutputTokens": 2048,
+      "maxContextLen": 8192,
+      "concurrency": 8,
+      "prefixCacheHitPct": 0,
+      "gpuUtilization": 0.90
+    },
+    "expected": {
+      "weightsGib": 17.2,
+      "kvPerTokenBytes": 344064,
+      "kvCacheGib": 16.4,
+      "totalVramGib": 42.0,
+      "minGpuCountOnTarget": 1
+    },
+    "tolerancePct": 10,
+    "source": "Gemma 2 9B config.json (9.24B, 42L, 8 KV heads, head_dim=256, alternating 4096 sliding window)"
+  },
+  {
+    "id": "llama31-405b-fp8-b8-c4096",
+    "description": "Llama 3.1 405B FP8 on 8x H100 80GB, TensorRT-LLM",
+    "input": {
+      "modelId": "llama-3.1-405b",
+      "weightPrecision": "fp8",
+      "kvPrecision": "fp8",
+      "engineId": "trtllm",
+      "avgInputTokens": 3072,
+      "avgOutputTokens": 1024,
+      "maxContextLen": 8192,
+      "concurrency": 8,
+      "prefixCacheHitPct": 0,
+      "gpuUtilization": 0.90
+    },
+    "expected": {
+      "weightsGib": 386.6,
+      "kvPerTokenBytes": 258048,
+      "kvCacheGib": 8.19,
+      "totalVramGib": 468.0,
+      "minGpuCountOnTarget": 8
+    },
+    "tolerancePct": 10,
+    "source": "Llama 3.1 405B config.json (405.9B, 126L, 8 KV heads, 128 head_dim)"
+  }
+]

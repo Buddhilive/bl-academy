@@ -14,5 +14,6 @@
 | **07. Harness Engineering** | [walkinglabs/learn-harness-engineering](https://github.com/walkinglabs/learn-harness-engineering) | WalkingLabs & Contributors |
 | **08. Edge AI for Beginners** | [microsoft/edgeai-for-beginners](https://github.com/microsoft/edgeai-for-beginners) | Microsoft & Contributors |
 | **Explainer Video Animation Engine** | [cth9191/animate](https://github.com/cth9191/animate) | cth9191 & Contributors (MIT License) |
+| **GPU & VM Sizing Calculator Reference Specs** | [vLLM](https://docs.vllm.ai/), [SGLang](https://docs.sglang.ai/), [NVIDIA Datasheets](https://www.nvidia.com/en-us/data-center/), [AMD Instinct MI300X](https://www.amd.com/en/products/accelerators/instinct/mi300/mi300x.html) | Upstream Open-Source Engines & Hardware Vendors |
 
 All adaptations on BuddhiAI Academy replace proprietary cloud dependencies with open-source frameworks, **Google Colab Free Tier** notebooks, and **Google AI Studio Free Tier** (`GEMINI_API_KEY`) workflows so every learner can run the complete path at zero cost.
