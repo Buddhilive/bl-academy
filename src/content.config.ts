@@ -14,6 +14,14 @@ const lessons = defineCollection({
     description: z.string().min(30, { message: 'Description must be at least 30 characters for SEO metadata' }),
     topic: z.string().optional(),
     prerequisites: z.array(z.string()).optional(),
+    game: z
+      .object({
+        title: z.string(),
+        path: z.string(),
+        summary: z.string().optional(),
+        height: z.number().int().min(320).max(760).default(460),
+      })
+      .optional(),
   }),
 });
 

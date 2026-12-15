@@ -4,6 +4,7 @@ import Layout from './Layout.astro';
 import LessonSidebar from '../components/static/LessonSidebar.astro';
 import LessonProgressPanel from '../components/islands/LessonProgressPanel';
 import LessonFooter from '../components/islands/LessonFooter';
+import LessonGame from '../components/islands/LessonGame';
 import AdSlot from '../components/static/AdSlot.astro';
 import type { CollectionEntry } from 'astro:content';
 import {
@@ -202,6 +203,19 @@ const lessonJsonLd = {
               )}
             </div>
           </header>
+
+          {entry.data.game && (
+            <div class="not-prose mb-8">
+              <LessonGame
+                client:visible
+                lessonSlug={entry.id}
+                title={entry.data.game.title}
+                path={entry.data.game.path}
+                summary={entry.data.game.summary}
+                height={entry.data.game.height}
+              />
+            </div>
+          )}
 
           <slot />
         </article>

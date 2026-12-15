@@ -159,4 +159,40 @@ export interface LessonVoiceReaderProps {
   className?: string;
 }
 
+export interface LessonGameProps {
+  /**
+   * Lesson slug used to persist game completion / bonus XP.
+   */
+  lessonSlug: string;
+
+  /**
+   * Display title for the interactive concept game.
+   */
+  title: string;
+
+  /**
+   * Public path to the static game entry (e.g. "/games/ai-for-beginners/03-the-perceptron/index.html").
+   */
+  path: string;
+
+  /**
+   * Concise one-line explanation of the game mechanic.
+   */
+  summary?: string;
+
+  /**
+   * Fixed iframe height in pixels to prevent Cumulative Layout Shift (default: 460).
+   */
+  height?: number;
+
+  /**
+   * Bonus XP awarded on first win (default: 20).
+   */
+  bonusXp?: number;
+
+  /**
+   * Optional additional container CSS classes.
+   */
+  className?: string;
+}
 

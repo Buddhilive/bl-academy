@@ -1,0 +1,359 @@
+:root {
+  --bg: #ffffff;
+  --surface: #f7f5f0;
+  --surface-2: #eae5db;
+  --ink: #1c1917;
+  --muted: #57534e;
+  --border: #78716c;
+  --primary: #a7452a;
+  --primary-hover: #93371e;
+  --primary-fg: #ffffff;
+  --pos: #a7452a;
+  --neg: #0f766e;
+  --ok: #15803d;
+  --err: #b91c1c;
+}
+
+html[data-theme="dark"] {
+  --bg: #121212;
+  --surface: #1e1e1e;
+  --surface-2: #2a2a2a;
+  --ink: #f5f5f4;
+  --muted: #a8a29e;
+  --border: #78716c;
+  --primary: #e07a5f;
+  --primary-hover: #e58a73;
+  --primary-fg: #121212;
+  --pos: #e07a5f;
+  --neg: #2dd4bf;
+  --ok: #4ade80;
+  --err: #f87171;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 14px;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 10px;
+  gap: 8px;
+}
+
+.hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+
+.hud-left, .hud-stats, .hud-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 2px 7px;
+  border-radius: 4px;
+  border: 1px solid var(--primary);
+  color: var(--primary);
+}
+
+.shift-name {
+  font-weight: 600;
+}
+
+.stat-pill {
+  font-family: "JetBrains Mono", Menlo, Consolas, monospace;
+  font-size: 12px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+
+.stat-pill.low {
+  color: var(--err);
+  border-color: var(--err);
+}
+
+.btn-icon {
+  min-width: 36px;
+  min-height: 36px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--ink);
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.main-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 248px;
+  gap: 8px;
+}
+
+.world-panel {
+  position: relative;
+  min-height: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.toast {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  max-width: calc(100% - 24px);
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-family: "JetBrains Mono", Menlo, Consolas, monospace;
+  font-size: 12px;
+  background: var(--surface-2);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  pointer-events: none;
+}
+
+.toast.warn {
+  border-color: var(--err);
+  color: var(--err);
+}
+
+.toast.ok {
+  border-color: var(--ok);
+  color: var(--ok);
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(18, 18, 18, 0.78);
+}
+
+.overlay[hidden] { display: none; }
+
+.overlay-card {
+  width: min(360px, 100%);
+  padding: 18px;
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  text-align: center;
+}
+
+.overlay-card h2 {
+  margin: 8px 0 6px;
+  font-size: 19px;
+}
+
+.overlay-card p {
+  margin: 0 0 12px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.result-list {
+  text-align: left;
+  margin: 0 0 12px;
+  padding-left: 18px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.overlay-btns {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+
+.console {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.console-readout {
+  padding: 7px 8px;
+  border-radius: 6px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  font-family: "JetBrains Mono", Menlo, Consolas, monospace;
+  font-size: 12px;
+  text-align: center;
+}
+
+.dials {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.dial-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 4px 6px;
+  border-radius: 6px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+
+.dial-name {
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.dial-name small {
+  font-weight: 400;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.dial-ctrl {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.dial-val {
+  min-width: 38px;
+  text-align: center;
+  font-family: "JetBrains Mono", Menlo, Consolas, monospace;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.btn-step {
+  min-width: 36px;
+  min-height: 36px;
+  border-radius: 5px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+button {
+  font-family: inherit;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+button:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.btn-primary, .btn-secondary, .btn-train {
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: var(--primary-fg);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--primary-hover);
+}
+
+.btn-secondary {
+  background: var(--surface-2);
+  color: var(--ink);
+  border-color: var(--border);
+}
+
+.btn-train {
+  background: var(--primary);
+  color: var(--primary-fg);
+  width: 100%;
+}
+
+.btn-train:hover:not(:disabled) {
+  background: var(--primary-hover);
+}
+
+.goal-line {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+@media (max-width: 640px) {
+  .main-grid {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr auto;
+  }
+  .shift-name, .goal-line, .console-readout {
+    display: none;
+  }
+  .dials {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+  }
+  .dial-row {
+    flex-direction: column;
+    padding: 4px;
+  }
+  .dial-name small { display: none; }
+}

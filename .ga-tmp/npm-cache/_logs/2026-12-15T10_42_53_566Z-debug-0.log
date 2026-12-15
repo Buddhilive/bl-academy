@@ -1,0 +1,26 @@
+0 verbose cli C:\nvm4w\nodejs\node.exe C:\nvm4w\nodejs\node_modules\npm\bin\npm-cli.js
+1 info using npm@11.21.3
+2 info using node@v26.14.0
+3 silly config load:file:C:\Users\Buddhi\AppData\Local\nvm\v26.14.0\node_modules\npm\npmrc
+4 silly config load:file:C:\DevDojo\Buddhi\bl-academy\.ref\game-anything\.npmrc
+5 silly config load:file:C:\Users\Buddhi\.npmrc
+6 verbose config error loading user config [Error: EPERM: operation not permitted, open 'C:\Users\Buddhi\.npmrc'] {
+6 verbose config   errno: -4048,
+6 verbose config   code: 'EPERM',
+6 verbose config   syscall: 'open',
+6 verbose config   path: 'C:\\Users\\Buddhi\\.npmrc'
+6 verbose config }
+7 silly config load:file:C:\nvm4w\nodejs\etc\npmrc
+8 verbose title npm pack
+9 verbose argv "pack" "--ignore-scripts" "--json" "--pack-destination" "C:\\Users\\Buddhi\\AppData\\Local\\Temp\\ga-npm-UdO4k1"
+10 verbose logfile logs-max:10 dir:C:\DevDojo\Buddhi\bl-academy\.ga-tmp\npm-cache\_logs\2026-12-15T10_42_53_566Z-
+11 verbose logfile C:\DevDojo\Buddhi\bl-academy\.ga-tmp\npm-cache\_logs\2026-12-15T10_42_53_566Z-debug-0.log
+12 silly logfile done cleaning log files
+13 silly packumentCache heap:4395630592 maxSize:1098907648 maxEntrySize:549453824
+14 http fetch GET 403 https://registry.npmjs.org/npm 165ms
+15 verbose cwd C:\DevDojo\Buddhi\bl-academy\.ref\game-anything
+16 verbose os Windows_NT 10.0.26300
+17 verbose node v26.14.0
+18 verbose npm  v11.21.3
+19 verbose exit 0
+20 info ok
