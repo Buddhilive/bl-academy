@@ -4,7 +4,7 @@ description: Prove that changes work and satisfy acceptance criteria by running 
 version: 1.3.0
 requires_agents: terminal-runner
 requires_skills: okf-context
-optional_skills: compare-screenshots, screenshot-critique, refactor-clean, code-review, write-docs, a11y, rtk
+optional_skills: refactor-clean, code-review, write-docs, a11y, rtk
 artifact_outputs: verification-report
 ---
 
@@ -39,8 +39,6 @@ against acceptance criteria, rather than claiming success from static reading.
    - When the feature touches UI, visual styling, or frontend templates:
      * Run `buddhi scripts verify-a11y` (or MCP `verify_a11y`) via the `terminal-runner` agent to run the static gate (anti-patterns, contrast evidence, freshness, and artifact integrity). Verify that `REPORT.md` contains fresh execution records and passes the gate.
      * Run `buddhi scripts contrast` or MCP `check_contrast` to verify all measured pairs against WCAG floors.
-     * Run `/compare-screenshots` (using `buddhi scripts visual-parity-diff`) to check objective pixel, edge, and scene metrics against the reference design.
-     * Run `/screenshot-critique` using a fresh, unprimed subagent to inspect the UI, and verify the report with `buddhi scripts receipts`.
 6. **Code closeout verification**:
    - Run a consolidated `/review` pass (`refactor-clean` → `code-review` → `write-docs`) to ensure the codebase remains free of legacy wrappers, dead references, and stale docs.
 7. **Analyze and report evidence**:

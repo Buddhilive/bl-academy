@@ -4,7 +4,7 @@
       "command": "buddhi-mcp",
       "args": [
         "--root",
-        "c:\\DevDojo\\Buddhi\\bl-academy"
+        "C:\\DevDojo\\Buddhi\\bl-academy"
       ],
       "env": {}
     },

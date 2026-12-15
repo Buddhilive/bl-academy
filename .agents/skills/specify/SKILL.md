@@ -4,7 +4,7 @@ description: Initialize and refine a feature specification in the Spec-Driven De
 version: 1.2.0
 requires_agents: terminal-runner
 requires_skills: okf-context
-optional_skills: explore-unknowns, auto-research, a11y, design-md
+optional_skills: a11y, design-md
 artifact_outputs: feature-spec
 ---
 
@@ -18,9 +18,6 @@ prioritized, independently testable user stories. No code writing in this skill.
 
 ## Steps
 
-0. **Pre-spec discovery (when needed)**:
-   - If the task has major unknowns or design ambiguity, suggest running `/explore-unknowns` to complete a 4-quadrant unknown walk (known knowns, known unknowns, unknown knowns, unknown unknowns) before codifying the spec.
-   - If the feature depends on empirical heuristics, rankings, or algorithm tuning, suggest running `/auto-research` to produce a parameter-effect map and verified incumbent in `.buddhi/specs/<branch>/research.md`.
 1. **Update code graph**: Run `buddhi generate` via the `terminal-runner` agent to ensure
    the code graph (`.buddhi/graphs/tree-graph.db` and `tree-graph.json`) is up to date before
    inspecting or scaffolding.

@@ -33,6 +33,3 @@ The core principle is **brevity**: keep the top-level `AGENTS.md` concise (~12 l
    ```bash
    python .agents/skills/agents-md/scripts/detect_agents_md.py --apply
    ```
-
-4. **Principles Audit (Optional)**:
-   If the user wants to audit principles in an existing `AGENTS.md` for 100-year endurance, hand off to `/audit-agents`.

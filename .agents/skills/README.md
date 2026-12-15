@@ -10,7 +10,7 @@ Antigravity automatically discovers every `SKILL.md` in this directory:
 1. **Spec-Driven Development (SDD)**:
    - `specify`: Feature specification scaffolding and refinement (`/specify`).
    - `spec-plan`: Multi-specialist architectural planning (`/spec-plan`).
-   - `tasks`: Actionable user-story task breakdown (`/spec-tasks`).
+   - `spec-tasks`: Actionable user-story task breakdown (`/spec-tasks`).
    - `implement`: Step-by-step task execution with checkpoints (`/implement`).
    - `verify`: Real test execution and SDD acceptance convergence (`/verify`).
 2. **Architecture & Exploration**:
@@ -22,7 +22,6 @@ Antigravity automatically discovers every `SKILL.md` in this directory:
    - `okf-context`: Primary code-reading discipline using Buddhi MCP tools and OKF docs.
    - `document-codebase`: Bottom-up OKF doc generation command (`/document-codebase`).
    - `repoagent-doc-generation`: Topological per-symbol documentation engine.
-   - `system-design`: Principled trade-off evaluations for structural choices.
    - `remember`: Explicit cross-session memory capture (`/remember`).
 4. **Media & Explainer Production**:
    - `animate`: Deterministic procedural `<canvas>` explainer video workflow with 7 styles, local Voicebox (`"Buddhi"`) narration, WebVTT captions, and `<ExplainerVideo />` publishing (`/animate`).

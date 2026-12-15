@@ -12,9 +12,6 @@ below serves that one goal.
 
 Default to end-to-end or system-level tests for regression coverage; use a unit test only for specific, complex business logic when fast feedback will materially speed development.
 
-For deciding whether coverage adds independent proof, where it belongs, or
-which existing tests can go, use [audit-tests](../audit-tests/SKILL.md).
-
 ## Workflow: tracer bullets, not a batch
 
 1. **Write ONE test at a time.** Assert first, watch it go red on the un-fixed

@@ -2,8 +2,8 @@
 name: quick-plan
 description: Orchestrate a lightweight implementation plan for a full-stack request by classifying which domains it touches, dispatching only the relevant specialist agents in parallel, and synthesizing their findings into one plan grounded in the actual codebase. Use when planning non-SDD changes with /quick-plan.
 version: 1.0.0
-requires_agents: frontend-specialist, backend-specialist, database-specialist, testing-specialist, security-specialist, deployment-specialist, git-specialist, terminal-runner
-requires_skills: okf-context, system-design
+requires_agents: frontend-specialist, testing-specialist, terminal-runner
+requires_skills: okf-context
 artifact_outputs: implementation-plan
 ---
 
@@ -32,8 +32,7 @@ advice.
    page. If nothing in the codebase supports a specific guess, ask openly
    rather than inventing one. Stop and wait for the answer between
    questions; do not batch them.
-4. Classify which domains the request actually touches: frontend, backend,
-   database, testing, security, deployment, git. Dispatch **only** the
+4. Classify which domains the request actually touches: frontend, testing. Dispatch **only** the
    specialist agents for those domains, in parallel. Give each one concrete
    context (file paths, relevant OKF docs, relevant graph nodes) — never
    "based on the request, figure it out yourself."
@@ -43,11 +42,7 @@ advice.
 6. Synthesize the specialists' sections into one implementation plan: ordered
    steps, files to be touched, and a testing/verification section (always
    include this even if `testing-specialist` wasn't dispatched, using
-   whatever specialists were involved). If the request involves a nontrivial
-   architecture/trade-off decision (a new service/module boundary, a storage
-   choice, sync-vs-async, introducing a new dependency or pattern — see the
-   `system-design` skill's `when_to_use`), apply the `system-design` skill
-   before finalizing that section, rather than picking an approach silently.
+   whatever specialists were involved).
 7. Write the synthesized plan to `.buddhi/plans/{slug}.md` — lowercase,
    hyphen-separated, at most 30 characters, derived from the request (e.g.
    "add dark mode feature" -> `.buddhi/plans/dark-mode.md`), creating
