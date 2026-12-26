@@ -1,21 +1,9 @@
-export interface GameRunRecord {
-  timestamp: string;
-  outcome: 'win' | 'loss';
-  score: number;
-  stars: 0 | 1 | 2 | 3;
-  durationMs: number;
-}
-
 export interface LessonProgress {
   lesson_slug: string;
   completed: boolean;
   saved_code: string;
   xp_earned: number;
   updated_at: string;
-  best_score?: number;
-  best_stars?: 0 | 1 | 2 | 3;
-  play_count?: number;
-  recent_runs?: GameRunRecord[];
 }
 
 export interface ProgressExportEnvelope {
@@ -26,8 +14,7 @@ export interface ProgressExportEnvelope {
 }
 
 export const DB_NAME = 'bl_academy_db';
-export const DB_VERSION = 2;
-export const MAX_RECENT_RUNS = 5;
+export const DB_VERSION = 1;
 export const PROGRESS_STORE = 'lesson_progress';
 export const META_STORE = 'meta';
 
@@ -78,34 +65,6 @@ function normalizeXp(value: unknown): number {
   return 0;
 }
 
-function normalizeStars(value: unknown): 0 | 1 | 2 | 3 {
-  if (typeof value !== 'number' || !Number.isFinite(value)) return 0;
-  const n = Math.floor(value);
-  if (n <= 0) return 0;
-  if (n === 1) return 1;
-  if (n === 2) return 2;
-  return 3;
-}
-
-function sanitizeRecentRuns(raw: unknown): GameRunRecord[] | undefined {
-  if (!Array.isArray(raw)) return undefined;
-  const runs: GameRunRecord[] = [];
-  for (const item of raw.slice(-MAX_RECENT_RUNS)) {
-    if (!item || typeof item !== 'object') continue;
-    const obj = item as Record<string, unknown>;
-    const outcome = obj.outcome === 'win' ? 'win' : obj.outcome === 'loss' ? 'loss' : null;
-    if (!outcome) continue;
-    runs.push({
-      timestamp: normalizeIsoTimestamp(obj.timestamp),
-      outcome,
-      score: normalizeXp(obj.score),
-      stars: normalizeStars(obj.stars),
-      durationMs: normalizeXp(obj.durationMs),
-    });
-  }
-  return runs.length > 0 ? runs : undefined;
-}
-
 /**
  * Strictly constructs a sanitized LessonProgress object using allowlisted fields
  * to prevent prototype pollution or malformed data from external JSON imports.
@@ -119,29 +78,13 @@ function sanitizeProgressRecord(
   const slug = fallbackSlug ?? obj.lesson_slug;
   if (!isValidSlug(slug)) return null;
 
-  const record: LessonProgress = {
+  return {
     lesson_slug: slug,
     completed: Boolean(obj.completed),
     saved_code: clampCode(obj.saved_code ?? ''),
     xp_earned: normalizeXp(obj.xp_earned),
     updated_at: normalizeIsoTimestamp(obj.updated_at),
   };
-
-  if (typeof obj.best_score === 'number' && Number.isFinite(obj.best_score)) {
-    record.best_score = normalizeXp(obj.best_score);
-  }
-  if (typeof obj.best_stars === 'number' && Number.isFinite(obj.best_stars)) {
-    record.best_stars = normalizeStars(obj.best_stars);
-  }
-  if (typeof obj.play_count === 'number' && Number.isFinite(obj.play_count)) {
-    record.play_count = normalizeXp(obj.play_count);
-  }
-  const recentRuns = sanitizeRecentRuns(obj.recent_runs);
-  if (recentRuns) {
-    record.recent_runs = recentRuns;
-  }
-
-  return record;
 }
 
 /**
@@ -362,19 +305,6 @@ function mergeRecords(
     xp_earned: Math.max(existing.xp_earned, incoming.xp_earned),
     saved_code: useIncomingCode ? incoming.saved_code : existing.saved_code,
     updated_at: useIncomingCode ? incoming.updated_at : existing.updated_at,
-    best_score:
-      existing.best_score !== undefined || incoming.best_score !== undefined
-        ? Math.max(existing.best_score ?? 0, incoming.best_score ?? 0)
-        : undefined,
-    best_stars:
-      existing.best_stars !== undefined || incoming.best_stars !== undefined
-        ? (Math.max(existing.best_stars ?? 0, incoming.best_stars ?? 0) as 0 | 1 | 2 | 3)
-        : undefined,
-    play_count:
-      existing.play_count !== undefined || incoming.play_count !== undefined
-        ? Math.max(existing.play_count ?? 0, incoming.play_count ?? 0)
-        : undefined,
-    recent_runs: incoming.recent_runs ?? existing.recent_runs,
   };
 }
 
@@ -547,30 +477,6 @@ export async function saveProgress(
         : (existing?.xp_earned ?? 0),
     updated_at: new Date().toISOString(),
   };
-
-  const nextBestScore =
-    patch.best_score !== undefined
-      ? Math.max(existing?.best_score ?? 0, normalizeXp(patch.best_score))
-      : existing?.best_score;
-  if (nextBestScore !== undefined) updatedRecord.best_score = nextBestScore;
-
-  const nextBestStars =
-    patch.best_stars !== undefined
-      ? (Math.max(existing?.best_stars ?? 0, normalizeStars(patch.best_stars)) as 0 | 1 | 2 | 3)
-      : existing?.best_stars;
-  if (nextBestStars !== undefined) updatedRecord.best_stars = nextBestStars;
-
-  const nextPlayCount =
-    patch.play_count !== undefined
-      ? normalizeXp(patch.play_count)
-      : existing?.play_count;
-  if (nextPlayCount !== undefined) updatedRecord.play_count = nextPlayCount;
-
-  const nextRecentRuns =
-    patch.recent_runs !== undefined
-      ? sanitizeRecentRuns(patch.recent_runs)
-      : existing?.recent_runs;
-  if (nextRecentRuns !== undefined) updatedRecord.recent_runs = nextRecentRuns;
 
   memoryFallback.put(updatedRecord);
 
@@ -758,44 +664,6 @@ export async function importProgressJson(
 
   notifyProgressUpdate();
   return { imported: validRecords.length, skipped };
-}
-
-/**
- * Records a completed game run (win or loss), updates best score/stars,
- * caps recent run history to the last 5 runs, and marks completion + full XP on first win.
- */
-export async function recordGameRun(
-  slug: string,
-  run: Omit<GameRunRecord, 'timestamp'> & { timestamp?: string },
-  lessonXp: number
-): Promise<{ record: LessonProgress | null; newlyCompleted: boolean; xpAwarded: number }> {
-  const existing = await getProgress(slug);
-  const wasCompleted = Boolean(existing?.completed);
-  const isWin = run.outcome === 'win';
-  const newlyCompleted = isWin && !wasCompleted;
-  const xpAwarded = newlyCompleted ? Math.max(0, Math.floor(lessonXp)) : 0;
-
-  const entry: GameRunRecord = {
-    timestamp: run.timestamp ?? new Date().toISOString(),
-    outcome: run.outcome,
-    score: normalizeXp(run.score),
-    stars: isWin ? normalizeStars(run.stars) : 0,
-    durationMs: normalizeXp(run.durationMs),
-  };
-
-  const recentRuns = [...(existing?.recent_runs ?? []), entry].slice(-MAX_RECENT_RUNS);
-  const nextXp = Math.max(existing?.xp_earned ?? 0, newlyCompleted ? (existing?.xp_earned ?? 0) + xpAwarded : 0);
-
-  const record = await saveProgress(slug, {
-    completed: wasCompleted || isWin,
-    xp_earned: isWin ? Math.max(existing?.xp_earned ?? 0, lessonXp, nextXp) : (existing?.xp_earned ?? 0),
-    best_score: Math.max(existing?.best_score ?? 0, entry.score),
-    best_stars: Math.max(existing?.best_stars ?? 0, entry.stars) as 0 | 1 | 2 | 3,
-    play_count: (existing?.play_count ?? 0) + 1,
-    recent_runs: recentRuns,
-  });
-
-  return { record, newlyCompleted, xpAwarded };
 }
 
 /**

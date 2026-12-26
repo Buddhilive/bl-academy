@@ -1,6 +1,6 @@
 ---
-import { getCollection, type CollectionEntry } from 'astro:content';
-import GamePlayerLayout from '../../../layouts/GamePlayerLayout.astro';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import LessonLayout from '../../../layouts/LessonLayout.astro';
 
 export async function getStaticPaths() {
   const lessons = await getCollection('lessons');
@@ -23,6 +23,9 @@ interface Props {
 }
 
 const { entry, allLessons } = Astro.props;
+const { Content } = await render(entry);
 ---
 
-<GamePlayerLayout entry={entry} allLessons={allLessons} />
+<LessonLayout entry={entry} allLessons={allLessons}>
+  <Content />
+</LessonLayout>

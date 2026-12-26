@@ -25,12 +25,11 @@ Agent skills and lifecycle hooks reside in `.agents/`:
    - Ground Python lessons in `/docs` and Courses 01–08 in their respective `.ref/` repositories (see `.agents/memory/conventions/ai-engineering-8-course-manifest.md`).
    - Include full, detailed conceptual and technical content from each reference lesson.
    - **Never mention `.ref/` or upstream reference repositories in lesson prose.** All upstream credits and GitHub links belong exclusively in `ACKNOWLEDGEMENTS.md`.
-2. **Game-First + Colab Deep-Dive Content Contract**:
-   - Every lesson page (`/learn/<track>/<slug>`) is a **full-screen interactive game player** powered by the Game-Anything harness (`.agents/skills/ga-*` + `.agents/skills/bl-academy-game/SKILL.md`).
-   - Author and verify games in `games/<course_folder>/<lesson_slug>/` with English-only `i18n`, `claims.knowledge: true`, and `claims.agents: false` (opt-in RL for RL lessons), then sync to `public/games/` via `pnpm games:sync`.
-   - Lesson `.mdx` files in `/src/content/lessons/<course_name>/` serve as lightweight game/lesson manifests validated against `src/content.config.ts` (`title`, `track`, `category`, `order`, `difficulty`, `xp`, `description`, `topic`, `prerequisites`, `game`).
-   - Long-form conceptual explainers, KaTeX math formulas, runnable Python code, and self-checks live in the companion **Google Colab notebook** at `./notebook/<course_folder>/<lesson_slug>.ipynb`, linked directly from the Theater Player HUD and Victory Overlay.
-   - Winning a game (`ga:win` postMessage) marks the lesson complete, awards full lesson XP, and persists best score, star rating (1–3), and last-5-run history in IndexedDB (`bl_academy_db`).
+2. **Content Generation Contract (W3Schools Model + `my-writing-style` + Pathfinder Gamification)**:
+   - Every tutorial/reference page must be an `.mdx` file in `/src/content/lessons/<course_name>/`.
+   - Author tutorial prose using the `.agents/skills/my-writing-style/SKILL.md` skill for an authentic, accessible, developer-friendly voice.
+   - Frontmatter strictly validates against `src/content.config.ts`: `title`, `track` (course track ID), `category`, `order`, `difficulty`, `xp` (for Pathfinder progress), `description` (min 30 chars), `topic`, `prerequisites`.
+   - Each tutorial must follow a scannable structure: opening hook & conceptual summary, syntax/architecture definition, copyable code example with "Try it Yourself" execution (`<PythonRunner client:visible />`), parameter/reference tables, and short self-check exercises (`<QuizCard client:visible />`), with at least 350+ words of explanatory prose and KaTeX formulas where mathematically relevant.
 3. **Open-Source Colab Free Tier & Google AI Studio Free Tier Stack**:
    - **No Proprietary Microsoft Foundry / Azure Dependencies**: Where reference material uses Microsoft Foundry, Azure AI, or similar non-Google cloud services, replace them with open-source frameworks runnable on **Google Colab Free Tier** (CPU or T4 GPU).
    - **LLM / Cloud Model Calls**: Use **Google AI Studio Free Tier** (`GEMINI_API_KEY` via `google-genai` SDK) and include a step-by-step guide on obtaining and configuring the free API key.
