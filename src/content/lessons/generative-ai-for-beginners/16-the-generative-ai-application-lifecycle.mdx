@@ -4,12 +4,10 @@ track: "generative-ai-for-beginners"
 category: "Module 4: Multimodal Apps, Low-Code UI, AI UX, Security & LLMOps"
 order: 16
 difficulty: "intermediate"
-xp: 80
 description: "Manage the GenAI application lifecycle with LLMOps: contrast MLOps vs. LLMOps, orchestrate 3-stage DAG flows, and evaluate Quality, Harm, Honesty, Cost, and Latency."
 topic: "LLMOps Lifecycle"
 prerequisites: ["generative-ai-for-beginners/15-securing-generative-ai-applications"]
 ---
-import QuizCard from '../../../components/islands/QuizCard';
 import ColabButton from '../../../components/static/ColabButton.astro';
 
 Shipping your first GenAI prototype takes an afternoon; keeping it accurate, affordable, fast, and safe across thousands of daily users requires **LLMOps**. Traditional MLOps focused on data scientists training custom models from scratch. In Generative AI, application developers orchestrate pre-trained **Models-as-a-Service (MaaS)** through Directed Acyclic Graph (DAG) pipelines combining prompts, RAG retrievers, tools, and guardrails. In this lesson, we'll map the 3-stage GenAI lifecycle and build a 5-metric LLMOps evaluation harness.
@@ -92,20 +90,3 @@ DAG Trace: retrieve(18ms) -> generate(142ms) -> safety_guard(9ms) | Total=169ms
   Quality=0.92 | Honesty=0.95 | Harm=0.00 | Cost=$0.000240 | Latency=169ms
 Stage 2 -> Stage 3 Release Gate: PASSED
 ```
-
----
-
-## Check Your Understanding
-
-<QuizCard
-  client:visible
-  question="In LLMOps, why must teams evaluate Quality, Harm, Honesty, Cost, and Latency together rather than optimizing Quality alone?"
-  options={[
-    "Because a prompt or model upgrade that boosts Quality by 2% might triple token Cost, double Latency, or introduce ungrounded hallucinations (low Honesty).",
-    "Because Latency and Cost are identical metrics.",
-    "Because Harm is only relevant during Stage 1 ideation.",
-    "Because LLMOps never uses automated evaluation datasets."
-  ]}
-  correctAnswer={0}
-  explanation="Production GenAI engineering is a multi-objective trade-off: improving quality at the expense of runaway latency, token budget, or groundedness breaks real-world SLAs."
-/>

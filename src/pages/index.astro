@@ -20,7 +20,7 @@ const homeJsonLd = {
       name: 'BuddhiAI Academy',
       url: 'https://academy.buddhilive.com',
       description:
-        'Open-source, zero-backend 9-course AI Engineering curriculum with client-side Pyodide execution and Google Colab notebooks.',
+        'Open-source, 9-course AI Engineering curriculum powered by interactive Google Colab notebooks and Google AI Studio Free Tier.',
     },
     {
       '@type': 'WebSite',
@@ -41,7 +41,6 @@ const courseCards = CURRICULUM_COURSES.map((course) => {
   };
 });
 
-const totalPlannedLessons = CURRICULUM_COURSES.reduce((sum, c) => sum + c.plannedLessonCount, 0);
 const totalLiveLessons = allLessons.length;
 
 const startRoutes = [
@@ -49,28 +48,28 @@ const startRoutes = [
     who: 'New to Programming',
     courseCode: 'Course 00',
     title: 'Start with Python Zero to Hero',
-    meta: '12 Live Lessons • Browser Pyodide',
+    meta: '12 Lessons • Google Colab Free CPU',
     href: resolveCourseEntryUrl('python', allLessons),
   },
   {
     who: 'Know Python, New to AI',
     courseCode: 'Course 01',
     title: 'AI for Beginners (Neural Nets & Vision)',
-    meta: '24 Planned • Colab T4 GPU',
+    meta: '26 Lessons • Colab T4 GPU',
     href: resolveCourseEntryUrl('ai-for-beginners', allLessons),
   },
   {
     who: 'Data & Classical ML',
     courseCode: 'Courses 02–03',
     title: 'Data Science & Machine Learning',
-    meta: '46 Planned • Pandas & Scikit-Learn',
+    meta: '47 Lessons • Pandas & Scikit-Learn',
     href: resolveCourseEntryUrl('data-science-for-beginners', allLessons),
   },
   {
     who: 'LLMs, MCP & Reliable Agents',
     courseCode: 'Courses 04–08',
     title: 'GenAI, MCP, Agents, Harnesses & Edge AI',
-    meta: '94 Planned • Gemini Free Tier + Colab',
+    meta: '107 Lessons • Gemini Free Tier + Colab',
     href: resolveCourseEntryUrl('generative-ai-for-beginners', allLessons),
   },
 ];
@@ -78,23 +77,23 @@ const startRoutes = [
 const pedagogySteps = [
   {
     step: '01',
-    label: 'The Problem',
-    detail: 'Start with a concrete failure mode or real engineering question before importing any abstraction.',
+    label: 'Quick Orientation',
+    detail: 'Start each lesson with a concise overview, learning objectives, and runtime requirements.',
   },
   {
     step: '02',
-    label: 'The Concept',
-    detail: 'Scannable architecture diagrams, KaTeX math where it matters, and crisp syntax reference tables.',
+    label: 'Launch in Colab',
+    detail: 'Click one button to open the lesson-specific Google Colab notebook with zero local setup.',
   },
   {
     step: '03',
-    label: 'Build & Try It',
-    detail: 'Run Python instantly in-browser via Pyodide Web Workers or launch 1-click Google Colab notebooks.',
+    label: 'Step-by-Step Code & Math',
+    detail: 'Read explanations, KaTeX formulas, and reference tables directly alongside runnable Python cells.',
   },
   {
     step: '04',
-    label: 'Verify & Connect',
-    detail: 'Self-check quizzes, Pathfinder XP milestones, and direct progression into the next course.',
+    label: 'Track & Advance',
+    detail: 'Mark lessons complete locally in your browser and progress sequentially into the next course.',
   },
 ];
 ---
@@ -179,7 +178,7 @@ const pedagogySteps = [
           <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-neutral-800 bg-neutral-900 text-xs font-mono text-[#E07A5F] uppercase tracking-wider">
             <span>9 Sequential Courses</span>
             <span>•</span>
-            <span>{totalLiveLessons} Live / {totalPlannedLessons} Total Lessons</span>
+            <span>{totalLiveLessons} Interactive Lessons</span>
           </div>
 
           <h1 class="text-4xl sm:text-5xl font-extrabold text-white tracking-tight leading-tight">
@@ -276,33 +275,33 @@ const pedagogySteps = [
         </ol>
       </section>
 
-      {/* 100% Free-Tier Execution Stack (Pyodide + Colab + Google AI Studio) */}
+      {/* 100% Free-Tier Execution Stack (Colab + Google AI Studio) */}
       <section id="free-stack" class="rounded-xl border border-neutral-800 bg-neutral-900/60 p-6 sm:p-8">
         <div class="mb-6">
           <span class="text-xs font-mono uppercase tracking-widest text-[#E07A5F]">
             Zero-Cost Runtime Stack
           </span>
           <h2 class="text-2xl font-bold text-white mt-1">
-            Run Everything in Your Browser or Free-Tier Google Colab
+            Learn Hands-On with Free-Tier Google Colab
           </h2>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div class="rounded-lg border border-neutral-800 bg-neutral-950 p-5">
             <h3 class="text-sm font-bold text-white font-mono uppercase tracking-wider mb-2">
-              1. In-Browser Pyodide
+              1. 1-Click Colab Notebooks
             </h3>
             <p class="text-xs sm:text-sm text-neutral-400 leading-relaxed">
-              Course 00 (Python Zero to Hero) executes 100% client-side in a dedicated Web Worker with zero setup required.
+              Every hands-on lesson opens directly in <strong class="text-neutral-200">Google Colab</strong> (<code class="text-[#E07A5F]">notebook/&lt;course&gt;/</code>) with step-by-step explanations, math, and runnable code in one place.
             </p>
           </div>
 
           <div class="rounded-lg border border-neutral-800 bg-neutral-950 p-5">
             <h3 class="text-sm font-bold text-white font-mono uppercase tracking-wider mb-2">
-              2. Google Colab Notebooks
+              2. Free CPU &amp; T4 GPU Runtimes
             </h3>
             <p class="text-xs sm:text-sm text-neutral-400 leading-relaxed">
-              Heavy PyTorch, Scikit-Learn, RAG, and quantization labs include 1-click <strong class="text-neutral-200">Open with Google Colab</strong> buttons targeting <code class="text-[#E07A5F]">notebook/&lt;course&gt;/</code>.
+              From Python fundamentals and Pandas to PyTorch CNNs, LoRA fine-tuning, and quantization — run real workloads on Colab&apos;s free tier with zero local install.
             </p>
           </div>
 
@@ -311,7 +310,7 @@ const pedagogySteps = [
               3. Google AI Studio Free Tier
             </h3>
             <p class="text-xs sm:text-sm text-neutral-400 leading-relaxed">
-              Courses 04–07 use open-source tools paired with a free <code class="text-[#E07A5F]">GEMINI_API_KEY</code> from <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-[#E07A5F] underline">Google AI Studio</a> — no paid cloud credits needed.
+              Courses 04–08 pair open-source frameworks with a free <code class="text-[#E07A5F]">GEMINI_API_KEY</code> from <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-[#E07A5F] underline">Google AI Studio</a> — no paid cloud credits needed.
             </p>
           </div>
         </div>
@@ -401,7 +400,7 @@ const pedagogySteps = [
           <div>
             <p class="font-semibold text-neutral-200">BuddhiAI Academy</p>
             <p class="mt-1">
-              Fast, accessible, open-source AI Engineering tutorials with client-side Pyodide &amp; Google Colab Free Tier.
+              Fast, accessible, open-source AI Engineering tutorials powered by Google Colab Free Tier &amp; Google AI Studio.
             </p>
           </div>
           <div class="text-left sm:text-right">

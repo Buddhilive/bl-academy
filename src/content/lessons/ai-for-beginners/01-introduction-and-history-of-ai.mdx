@@ -4,13 +4,10 @@ track: "ai-for-beginners"
 category: "Module 1: Symbolic AI & Foundations"
 order: 2
 difficulty: "beginner"
-xp: 50
 description: "Explore Weak vs. Strong AI, the Turing Test, Symbolic vs. Connectionist paradigms, and the major historical milestones of Artificial Intelligence."
 topic: "AI History and Paradigms"
 prerequisites: ["ai-for-beginners/00-course-setup-and-colab-environment"]
 ---
-import QuizCard from '../../../components/islands/QuizCard';
-
 **Artificial Intelligence** studies how to build computer systems that exhibit behaviors we normally associate with human intelligence, recognizing faces, understanding language, playing strategy games, or making medical diagnoses.
 
 Traditional software engineering works when you can write an explicit step-by-step recipe (an algorithm). You can easily write an algorithm to sort a list of numbers or calculate compound interest. However, try writing explicit `if-else` rules to estimate a person's age from a photograph. You recognize a person's age effortlessly in your head, yet you cannot translate that intuition into exact pixel rules. That gap, tasks we can perform but cannot explicitly program, is where AI begins.
@@ -123,22 +120,3 @@ Response: Why do you feel worried about my exam?
 Text: 'great fast helpful tool' -> score=2.20 -> POSITIVE
 Text: 'slow broken confusing ui' -> score=-2.10 -> NEGATIVE
 ```
-
----
-
-## Check Your Understanding
-
-<QuizCard
-  client:visible
-  question="Why did early Top-Down Symbolic Expert Systems struggle to scale across complex real-world tasks like visual object recognition?"
-  options={[
-    "Computers in the 1970s could not execute if-else conditional statements.",
-    "Extracting all tacit human knowledge into rigid manual rules is brittle, expensive, and cannot capture perceptual intuition like recognizing faces.",
-    "Symbolic AI requires NVIDIA T4 GPUs that did not exist until 2012.",
-    "Expert systems cannot explain how they arrived at a decision."
-  ]}
-  correctAnswer={1}
-  explanation="Top-Down systems are highly explainable, but hand-crafting and maintaining thousands of explicit rules breaks down on messy, perceptual tasks where humans rely on intuition rather than conscious step-by-step logic."
-/>
-
-Next up, we'll build a real Symbolic AI inference engine and explore ontologies in **Lesson 02: Knowledge Representation and Expert Systems**.

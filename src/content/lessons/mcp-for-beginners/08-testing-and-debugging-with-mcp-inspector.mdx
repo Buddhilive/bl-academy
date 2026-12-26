@@ -4,12 +4,10 @@ track: "mcp-for-beginners"
 category: "Module 2: Building MCP Servers, Clients, Gemini Hosts & Transports"
 order: 8
 difficulty: "intermediate"
-xp: 75
 description: "Build a 4-tier MCP testing strategy with pytest in-memory streams, JSON Schema conformance checks, and interactive MCP Inspector debugging."
 topic: "MCP Testing & Inspector"
 prerequisites: ["mcp-for-beginners/07-stdio-and-streamable-http-transports"]
 ---
-import QuizCard from '../../../components/islands/QuizCard';
 import ColabButton from '../../../components/static/ColabButton.astro';
 
 When an MCP server silently returns malformed JSON or breaks a schema contract, the LLM host starts hallucinating parameters or looping on retries. Instead of debugging inside a full chat UI every time you tweak a tool, you can catch 95% of protocol bugs in seconds using an **in-memory test harness** paired with the **MCP Inspector**.
@@ -116,20 +114,3 @@ run_conformance_suite(TOOLS, RESOURCES)
 [PASS] Missing resource returned -32602
 Conformance Summary: 5/5 checks passed
 ```
-
----
-
-## Check Your Understanding
-
-<QuizCard
-  client:visible
-  question="Which Python MCP SDK helper lets pytest run full client-server JSON-RPC integration tests without opening network ports or spawning subprocesses?"
-  options={[
-    "mcp.shared.memory.create_connected_server_and_client_session",
-    "subprocess.Popen('bash')",
-    "socket.bind(('0.0.0.0', 80))",
-    "urllib.request.urlopen"
-  ]}
-  correctAnswer={0}
-  explanation="create_connected_server_and_client_session creates connected in-memory read/write streams between a ClientSession and an MCP server, making async integration tests fast and deterministic."
-/>

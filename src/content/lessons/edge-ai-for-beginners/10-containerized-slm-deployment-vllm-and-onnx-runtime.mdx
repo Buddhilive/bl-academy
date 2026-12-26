@@ -4,14 +4,11 @@ track: "edge-ai-for-beginners"
 category: "Module 3: Local & Containerized SLM Deployment, Quantization & Runtimes"
 order: 10
 difficulty: "intermediate"
-xp: 70
 description: "Deploy containerized SLMs like Phi-4-mini using vLLM with PagedAttention, Ollama Docker Compose, and ONNX Runtime GenAI with Prometheus observability."
 topic: "Containerized SLM Serving"
 prerequisites: ["edge-ai-for-beginners/09-slm-deployment-foundations-ollama-and-local-serving"]
 ---
-import QuizCard from '../../../components/islands/QuizCard';
 import ColabButton from '../../../components/static/ColabButton.astro';
-import PythonRunner from '../../../components/islands/PythonRunner';
 
 Serving multiple local model requests requires managing GPU memory as prompts and replies grow. A simple server might reserve too much memory for each request or struggle to reuse unused space. This lesson compares vLLM's PagedAttention, Ollama in a container, and ONNX Runtime GenAI. They address different deployment needs and do not require the same hardware or model format.
 
@@ -72,10 +69,10 @@ Run this Python simulator to compare token-slot usage for four example requests 
 
 **PagedAttention vs. Contiguous KV-Cache Simulator**
 
-<PythonRunner
-  client:visible
-  title="Compare Reserved and Block-Based Token Slots"
-  initialCode={`import math
+**Compare Reserved and Block-Based Token Slots**
+
+```python
+import math
 
 request_lengths = [120, 480, 90, 460]
 max_model_len = 4096
@@ -92,8 +89,8 @@ saved_pct = (1.0 - paged_slots / contiguous_slots) * 100.0
 print(f"Active Tokens Across 4 Requests: {active_tokens}")
 print(f"Contiguous Allocation (max_len={max_model_len}): {contiguous_slots} slots | Utilization: {contig_util:.1f}%")
 print(f"PagedAttention (block_size={block_size}):       {paged_slots} slots | Utilization: {paged_util:.1f}%")
-print(f"Memory Saved in This Example: {saved_pct:.1f}%")`}
-/>
+print(f"Memory Saved in This Example: {saved_pct:.1f}%")
+```
 
 **Expected Output:**
 
@@ -103,20 +100,3 @@ Contiguous Allocation (max_len=4096): 16384 slots | Utilization: 7.0%
 PagedAttention (block_size=16):       1168 slots | Utilization: 98.5%
 Memory Saved in This Example: 92.9%
 ```
-
----
-
-## Check Your Understanding
-
-<QuizCard
-  client:visible
-  question="What problem does PagedAttention in vLLM solve for containerized SLM deployments?"
-  options={[
-    "It removes the need for Docker containers.",
-    "It partitions the KV cache into fixed-size non-contiguous blocks allocated on demand, eliminating internal fragmentation and enabling larger concurrent batches.",
-    "It converts GGUF files into PNG images.",
-    "It forces all concurrent requests to use the exact same prompt."
-  ]}
-  correctAnswer={1}
-  explanation="PagedAttention manages the KV cache in blocks instead of reserving each request's maximum context length as one contiguous region. The actual memory savings depend on request sizes and server configuration."
-/>

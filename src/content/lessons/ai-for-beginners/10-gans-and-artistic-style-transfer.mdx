@@ -4,50 +4,13 @@ track: "ai-for-beginners"
 category: "Module 3: Computer Vision"
 order: 11
 difficulty: "intermediate"
-xp: 85
 description: "Understand the two-player minimax game behind GANs and DCGANs, common failure modes like mode collapse, and Gram-matrix Neural Style Transfer."
 topic: "GANs and Style Transfer"
 prerequisites: ["ai-for-beginners/09-autoencoders-and-vaes"]
 ---
-import QuizCard from '../../../components/islands/QuizCard';
 import ColabButton from '../../../components/static/ColabButton.astro';
 
 While Variational Autoencoders generate smooth images, they often blur fine details because of pixel-wise MSE reconstruction loss. **Generative Adversarial Networks (GANs)** take a completely different approach: instead of comparing pixels directly, they pit two neural networks against each other in a game-theoretic duel.
-
----
-
-## The Two-Player Minimax Game
-
-Think of a GAN as a duel between an **Art Forger** (the **Generator** $G$) and an **Art Detective** (the **Discriminator** $D$). The Forger takes random noise $\mathbf{z}$ and tries to paint a realistic image $G(\mathbf{z})$ using transposed convolutions (upsampling layers). The Detective looks at a mix of real photos and fake paintings and tries to output `1` for real and `0` for fake. As the Detective gets sharper, the Forger must paint sharper details to fool them!
-
-In math notation, this tug-of-war is written as a **minimax game** where $G$ tries to minimize the score while $D$ tries to maximize it:
-
-$$\min_G \max_D V(D, G) = \mathbb{E}_{\mathbf{x} \sim p_{\text{data}}}[\log D(\mathbf{x})] + \mathbb{E}_{\mathbf{z} \sim p_{\mathbf{z}}}[\log(1 - D(G(\mathbf{z})))]$$
-
-Let's read each piece in plain English:
-- $\mathbb{E}_{\mathbf{x} \sim p_{\text{data}}}[\log D(\mathbf{x})]$ is the average score when the Detective sees **real** images $\mathbf{x}$: $D$ wants $D(\mathbf{x}) \to 1$ so $\log(1) = 0$ (no penalty).
-- $\mathbb{E}_{\mathbf{z} \sim p_{\mathbf{z}}}[\log(1 - D(G(\mathbf{z})))]$ is the average score when the Detective sees **fake** images $G(\mathbf{z})$ made from random noise $\mathbf{z}$: $D$ wants $D(G(\mathbf{z})) \to 0$ (catching the fake), while $G$ wants $D(G(\mathbf{z})) \to 1$ (fooling the Detective).
-
-Training alternates in two steps:
-1. **Update Discriminator ($D$)**: Show $D$ real images (label $1$) and generated images $G(\mathbf{z})$ (label $0$), updating $D$ to tell them apart.
-2. **Update Generator ($G$)**: Freeze $D$'s weights, feed $G(\mathbf{z})$ into $D$, and update $G$ so $D$ outputs $1$ ("real").
-
-| Challenge in GAN Training | What Happens | Mitigation Strategy |
-| :--- | :--- | :--- |
-| **Mode Collapse** | $G$ discovers one single image that fools $D$ and outputs only that image. | Minibatch discrimination (penalizing identical batch outputs), Wasserstein loss (WGAN, measuring smooth Earth-Mover distance), or diverse noise. |
-| **Discriminator Dominance** | $D$ reaches 100% accuracy too quickly, leaving $G$ with zero gradient. | Tune separate learning rates ($lr_G, lr_D$) or skip $D$ updates when loss is near zero. |
-| **High-Resolution Artifacts** | Deep upsampling stacks introduce checkerboard patterns. | Progressive growing (ProGAN) or multi-scale gradient training. |
-
----
-
-## Neural Artistic Style Transfer
-
-GANs aren't the only way to synthesize art. **Neural Style Transfer** starts with a blank noise image $\mathbf{x}$ and directly tweaks its pixels via gradient descent against a frozen pre-trained VGG network to balance three scores:
-- **Content Loss**: How well $\mathbf{x}$ matches the shapes and objects of the content photo in deeper CNN layers.
-- **Style Loss**: How well $\mathbf{x}$ matches the texture and brushstrokes of the painting, measured using **Gram matrices** ($G_{ij}^l = \sum_k F_{ik}^l F_{jk}^l$). In plain English, multiplying feature channel $i$ by channel $j$ across all pixel positions $k$ measures *which textures appear together* (e.g., swirling blue + bright yellow) while throwing away *where* they sit on the canvas.
-- **Total Variation Loss**: Smooths neighboring pixel jumps to suppress high-frequency static.
-
-By tuning the relative weights of Content, Style, and Variation losses, you can blend the recognizable geometry of a photograph with the color palette and brushwork of Van Gogh or Monet. Unlike GANs, classical optimization-based Style Transfer doesn't train a generator network from scratch, it optimizes the pixels of a single canvas directly via backpropagation.
 
 <ColabButton
   course="ai-for-beginners"
@@ -55,66 +18,13 @@ By tuning the relative weights of Content, Style, and Variation losses, you can 
   runtime="Free Tier T4 GPU"
 />
 
----
+## What You'll Build & Learn
 
-## Hands-On: Gram Matrix Style Correlation & Minimax Loss
+- The Two-Player Minimax Game
+- Neural Artistic Style Transfer
+- Hands-On: Gram Matrix Style Correlation & Minimax Loss
 
-Let's compute the **Gram matrix** of a 2-channel feature map and evaluate the GAN Discriminator/Generator minimax objective in pure Python.
+## Running This Lesson in Google Colab
 
-**Gram Matrix & GAN Minimax Loss**
-
-```python
-import math
-
-# Two flattened feature channels (length 3 each)
-F = [
-    [1.0, 2.0, 3.0],
-    [1.0, 3.0, 4.0],
-]
-
-def gram_matrix(features):
-    c = len(features)
-    return [
-        [round(sum(features[i][k] * features[j][k] for k in range(len(features[0]))), 2) for j in range(c)]
-        for i in range(c)
-    ]
-
-G = gram_matrix(F)
-print("Gram Matrix (2x2 feature correlation):")
-print(f"  {G}")
-
-# GAN Loss evaluation: D(real)=0.8, D(fake)=0.2
-d_real, d_fake = 0.8, 0.2
-d_loss = -(math.log(d_real) + math.log(1.0 - d_fake))
-g_loss = -math.log(d_fake)  # non-saturating generator objective
-print(f"GAN Discriminator Loss: {d_loss:.4f}")
-print(f"GAN Generator Loss:     {g_loss:.4f}")
-```
-
-**Expected Output:**
-
-```text
-Gram Matrix (2x2 feature correlation):
-  [[14.0, 19.0], [19.0, 26.0]]
-GAN Discriminator Loss: 0.4463
-GAN Generator Loss:     1.6094
-```
-
----
-
-## Check Your Understanding
-
-<QuizCard
-  client:visible
-  question="In Neural Style Transfer, what does the Gram Matrix capture about an image's CNN feature map?"
-  options={[
-    "The exact (x, y) pixel coordinates of every object.",
-    "The pairwise correlations between feature channels, encoding texture and artistic style independent of spatial layout.",
-    "The number of parameters in the Generator network.",
-    "The bounding box Intersection over Union."
-  ]}
-  correctAnswer={1}
-  explanation="By taking inner products across channels (summing over spatial positions), the Gram matrix discards where objects sit and captures which visual textures co-occur."
-/>
-
-Next, let's move from generating images to locating multiple objects inside complex scenes in **Lesson 11: Object Detection**.
+- **Recommended Runtime**: Google Colab `Free Tier T4 GPU` (free tier)
+- **Everything in One Place**: All step-by-step explanations, formulas, reference tables, and runnable Python code live inside the interactive Colab notebook above. Click **Open with Google Colab** and run the cells from top to bottom.

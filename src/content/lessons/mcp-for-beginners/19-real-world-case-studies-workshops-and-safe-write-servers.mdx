@@ -4,12 +4,10 @@ track: "mcp-for-beginners"
 category: "Module 5: Best Practices, Case Studies & Zava Retail Database Capstone Labs"
 order: 19
 difficulty: "advanced"
-xp: 85
 description: "Explore 8 real-world MCP case studies (travel agents, study planners, MCP Registry) and build a write-capable social publishing server with playground dry-run targets."
 topic: "MCP Case Studies"
 prerequisites: ["mcp-for-beginners/18-community-early-adopters-best-practices-and-reliability-sidecars"]
 ---
-import QuizCard from '../../../components/islands/QuizCard';
 import ColabButton from '../../../components/static/ColabButton.astro';
 
 Reading data from an MCP server is forgiving. Taking an irreversible write action, like publishing a post to a company social account or closing a production issue, is not. Across the eight real-world case studies in this unit, the sharpest engineering lessons come from **write-capable remote MCP servers** that must stay safe even when an AI agent hallucinates an ID or retries on a timeout.
@@ -102,20 +100,3 @@ Instagram text-only -> Error: Instagram requires media - attach an image or vide
 Dry-run create_post(platforms=['playground'], key='idem-1') -> {'id': 'dry_1', 'status': 'discarded_noop'}
 Idempotent retry(key='idem-1') -> {'id': 'dry_1', 'status': 'discarded_noop'}
 ```
-
----
-
-## Check Your Understanding
-
-<QuizCard
-  client:visible
-  question="Why should a write-capable MCP server expose a documented no-op target (such as platforms: ['playground']) in its tool schema?"
-  options={[
-    "To let attackers bypass authentication.",
-    "So automated CI suites and connector reviewers can test the full write validation path end-to-end without triggering irreversible real-world publications.",
-    "To disable JSON Schema validation.",
-    "Because MCP tools cannot return JSON objects."
-  ]}
-  correctAnswer={1}
-  explanation="A documented no-op target exercises schema checks, auth, and validation end-to-end while safely discarding the side effect, making CI and directory reviews safe."
-/>

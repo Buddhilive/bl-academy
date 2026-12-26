@@ -4,44 +4,13 @@ track: "edge-ai-for-beginners"
 category: "Module 2: Small Language Model (SLM) Families & Architectures"
 order: 7
 difficulty: "intermediate"
-xp: 65
 description: "Master Google's Gemma 3 and mobile-first Gemma 3n architectures, MatFormer nested sub-networks, Per-Layer Embeddings (PLE), and 5:1 sliding-window attention."
 topic: "Gemma SLM Family"
 prerequisites: ["edge-ai-for-beginners/06-qwen-model-family-multilingual-and-thinking-modes"]
 ---
-import QuizCard from '../../../components/islands/QuizCard';
 import ColabButton from '../../../components/static/ColabButton.astro';
-import PythonRunner from '../../../components/islands/PythonRunner';
 
 Gemma model variants target different hardware. Gemma 3 supports text and image inputs, while Gemma 3n is designed for mobile use and supports additional audio tasks. The Gemma 3n E2B and E4B names refer to effective parameter counts, not the total number of parameters in the models. MatFormer and Per-Layer Embeddings (PLE) are part of how Gemma 3n manages model capacity and memory.
-
-The best variant depends on which inputs you need and how much memory your device can provide. Model size alone is not enough to predict actual runtime memory: context length, precision, and software implementation also matter.
-
----
-
-## Gemma 3 & Gemma 3n Architectural Innovations
-
-Gemma 3 and Gemma 3n have several design features relevant to edge deployment:
-
-1. **Local and global attention**: Gemma 3 uses a mix of local-window attention and global attention. Local attention looks at a limited span, while global attention can connect information across the full sequence. The model's exact cache use depends on the layer configuration and runtime.
-2. **MatFormer**: MatFormer uses nested model structures so a family of models can offer different compute and capacity trade-offs. The E2B and E4B variants are published configurations, not arbitrary width values that you can safely change on any checkpoint.
-3. **Per-Layer Embeddings (PLE)**: PLE adds learned embeddings associated with individual model layers. Gemma 3n combines this design with other memory-management choices to reduce the amount of model data that must be active at once. The result depends on the runtime; PLE does not mean every device automatically stores the embeddings in CPU memory.
-
-| Gemma Variant | Model characteristics | Inputs | Example target |
-| :--- | :--- | :--- | :--- |
-| **Gemma 3 1B** | Small text model | Text | Devices with limited memory |
-| **Gemma 3 4B / 12B / 27B** | Larger variants with image understanding | Text and images | Computers with more memory |
-| **Gemma 3n E2B / E4B** | 2B / 4B effective parameter variants; total parameter count is higher | Text, images, and audio tasks | Supported mobile and edge devices |
-
-Local attention limits how far a token can look in a layer, while global attention can connect positions across the whole sequence. This pattern can reduce cache use compared with using global attention at every layer, especially when the context is much longer than the local window. The estimate below counts token slots only. It leaves out head dimensions, numeric precision, model-specific layer choices, and runtime overhead, so it should not be read as a byte estimate.
-
-When choosing a Gemma variant, start with the task. Use text-only inputs if you only need text. Choose a multimodal variant when your application needs images or audio, then confirm that the inference library supports those inputs on the target device. More modalities and longer contexts can require more memory and computation.
-
----
-
-## Open the Companion Colab Notebook
-
-Launch the companion notebook to estimate the attention-cache effect of local windows and run a Gemma model in Google Colab. The actual accelerator assigned to a free session may vary.
 
 <ColabButton
   course="edge-ai-for-beginners"
@@ -49,49 +18,13 @@ Launch the companion notebook to estimate the attention-cache effect of local wi
   runtime="Colab free tier (GPU if available)"
 />
 
----
+## What You'll Build & Learn
 
-## Try It Yourself: Local and Global Attention Cache Estimator
+- Gemma 3 & Gemma 3n Architectural Innovations
+- Open the Companion Colab Notebook
+- Try It Yourself: Local and Global Attention Cache Estimator
 
-Run this pure-Python illustration to compare token slots in a simplified attention-cache model. It assumes five local-attention layers for each global-attention layer and ignores the details of specific checkpoints and runtimes.
+## Running This Lesson in Google Colab
 
-**Example Local and Global Attention Cache**
-
-<PythonRunner
-  client:visible
-  title="Estimate Local and Global Attention Cache Slots"
-  initialCode={`def hybrid_kv_pct(num_layers, ctx_len, window=1024):
-    global_layers = num_layers // 6
-    local_layers = num_layers - global_layers
-    full_tokens = num_layers * ctx_len
-    hybrid_tokens = global_layers * ctx_len + local_layers * min(ctx_len, window)
-    return (hybrid_tokens / full_tokens) * 100.0
-
-for ctx in (32768, 131072):
-    pct = hybrid_kv_pct(30, ctx)
-    print(f"Context={ctx} | Full Global KV=100.0% | Example Local/Global KV={pct:.1f}%")`}
-/>
-
-**Expected Output:**
-
-```text
-Context=32768 | Full Global KV=100.0% | Example Local/Global KV=19.3%
-Context=131072 | Full Global KV=100.0% | Example Local/Global KV=17.3%
-```
-
----
-
-## Check Your Understanding
-
-<QuizCard
-  client:visible
-  question="What role do Per-Layer Embeddings (PLE) play in Gemma 3n?"
-  options={[
-    "They delete the tokenizer vocabulary completely.",
-    "They provide learned embeddings associated with individual layers and work with the architecture's memory-management design.",
-    "They restrict the context window to 128 tokens.",
-    "They replace transformer layers with linear regression."
-  ]}
-  correctAnswer={1}
-  explanation="PLE supplies layer-specific learned embeddings. Gemma 3n combines this design with other techniques to manage memory, but the result depends on the supported runtime and device."
-/>
+- **Recommended Runtime**: Google Colab `Colab free tier (GPU if available)` (free tier)
+- **Everything in One Place**: All step-by-step explanations, formulas, reference tables, and runnable Python code live inside the interactive Colab notebook above. Click **Open with Google Colab** and run the cells from top to bottom.

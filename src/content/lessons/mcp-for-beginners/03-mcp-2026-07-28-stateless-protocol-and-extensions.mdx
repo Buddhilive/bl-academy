@@ -4,12 +4,10 @@ track: "mcp-for-beginners"
 category: "Module 1: MCP Foundations, Specification 2026-07-28 & Security"
 order: 3
 difficulty: "intermediate"
-xp: 70
 description: "Learn the MCP 2026-07-28 stateless protocol core, _meta capability propagation, Mcp-Method headers, ttlMs caching, InputRequiredResult elicitation, and Extensions."
 topic: "MCP 2026-07-28 Spec"
 prerequisites: ["mcp-for-beginners/02-core-concepts-primitives-and-json-rpc"]
 ---
-import QuizCard from '../../../components/islands/QuizCard';
 import ColabButton from '../../../components/static/ColabButton.astro';
 
 The **MCP `2026-07-28` specification** is the biggest architectural shift since the protocol launched. Earlier revisions (`2025-11-25`) required a stateful `initialize` / `initialized` handshake and an `Mcp-Session-Id` header that pinned every client to a single server instance. That forced horizontal deployments to maintain sticky load-balancer routing and shared session stores.
@@ -141,20 +139,3 @@ Replica-1 -> InputRequiredResult: Delete 3 files? (state_len=40)
 Replica-2 -> Resumed & executed: Deleted 3 files (confirmed=True)
 Cache hit valid (ttlMs=60000, scope=public)
 ```
-
----
-
-## Check Your Understanding
-
-<QuizCard
-  client:visible
-  question="How does MCP 2026-07-28 handle multi-step workflows (like a shopping cart or user confirmation) without protocol-level sessions or Mcp-Session-Id?"
-  options={[
-    "It forces clients to open a dedicated WebSocket connection per user.",
-    "It uses explicit domain handles (like basket_id) in tool arguments and opaque requestState tokens in InputRequiredResult retries.",
-    "It stores all conversation history inside HTTP cookies.",
-    "It requires sticky load balancing based on client IP address."
-  ]}
-  correctAnswer={1}
-  explanation="MCP 2026-07-28 removes transport-level sessions so any server replica can handle any request. Stateful workflows pass explicit handles as tool arguments or echo requestState in multi-round-trip elicitation."
-/>

@@ -4,73 +4,13 @@ track: "edge-ai-for-beginners"
 category: "Module 3: Local & Containerized SLM Deployment, Quantization & Runtimes"
 order: 11
 difficulty: "intermediate"
-xp: 75
 description: "Master 1-bit to 8-bit quantization boundaries, GGUF binary layout, llama.cpp K-quantization (Q4_0, Q4_K_M, Q8_0), and SQNR error analysis."
 topic: "Quantization & llama.cpp"
 prerequisites: ["edge-ai-for-beginners/10-containerized-slm-deployment-vllm-and-onnx-runtime"]
 ---
-import QuizCard from '../../../components/islands/QuizCard';
-import PythonRunner from '../../../components/islands/PythonRunner';
 import ColabButton from '../../../components/static/ColabButton.astro';
 
 You may know that downloading a model from Hugging Face gives you FP16 or BF16 weights where every parameter takes 16 bits. On a 7B model, that is 14 GB before you even type a single word. **Quantization** compresses those weights down to 8, 4, or even 2 bits, and **`llama.cpp`** with the **GGUF** format makes running those compressed weights on CPUs and edge GPUs fast and portable.
-
-Here is an overview of precision tiers, affine block quantization math, and how `llama.cpp` K-quants preserve accuracy.
-
----
-
-## Precision Tiers & GGUF K-Quants
-
-Practitioners group quantization into three precision bands:
-- **Ultra-Low Precision (1–2 bit)**: `Q2_K`, BitNet 1.58-bit; extreme compression for memory-starved hardware, higher perplexity trade-off.
-- **Low Precision (3–4 bit)**: `Q4_0`, `Q4_K_M`; smaller files with a greater risk of quality loss than higher-precision formats.
-- **Medium Precision (5–8 bit)**: `Q5_K_S`, `Q6_K`, `Q8_0`; larger files than lower-bit formats, with smaller quantization steps. Test quality on your task.
-
-| GGUF Format | Approximate Effective Bits/Weight | Approximate 7B Model Weight Size | Typical Starting Point |
-| :--- | :--- | :--- | :--- |
-| **`Q8_0`** | 8.5 bpw | About 7.4 GB | Higher-precision comparison |
-| **`Q5_K_M`** | About 5.7 bpw | About 5.0 GB | A quality-oriented compressed option |
-| **`Q4_K_M`** | About 4.8 bpw | About 4.2 GB | A common size and quality trade-off to test |
-| **`Q4_0`** | 4.5 bpw | About 3.9 GB | A simpler 4-bit comparison |
-| **`Q2_K`** | About 2.6 bpw | About 2.3 GB | A very small file where quality needs careful checking |
-
-These are rough weight-only estimates using seven billion parameters. Actual downloads differ because model parameter counts, tensor choices, metadata, and file-size units vary. Quantization also does not guarantee a particular level of answer quality. Test candidate files on the tasks and hardware you plan to use.
-
----
-
-## Block Quantization & Super-Block Overhead
-
-Think of quantization like measuring a room with a standard tape measure instead of a laser micrometer: you round each high-precision float $x$ to a whole-number integer tick $q$ on a smaller grid, and keep a single scale factor $s$ (the grid spacing) so you can convert back later.
-
-In uniform affine quantization, a floating-point weight block $x$ is mapped to $b$-bit integers using scale $s$ and zero-point $z$:
-
-$$
-q = \text{clamp}\!\left(\text{round}\!\left(\frac{x}{s}\right) + z,\; q_{\min},\; q_{\max}\right), \qquad \hat{x} = s \cdot (q - z)
-$$
-
-Here $q$ is the compressed integer stored on disk (clamped between $[q_{\min}, q_{\max}]$, such as $[-8, 7]$ for 4-bit), $z$ shifts the grid if the weights aren't centered at zero, and $\hat{x}$ is the approximate float reconstructed at runtime.
-
-Because storing one FP16 scale per 32 weights (`Q4_0`) adds $\frac{16}{32} = 0.5\text{ bpw}$ overhead, **K-quants** (`Q4_K_M`) group 256 weights into a **super-block** and quantize the sub-block scales themselves! The effective bits per weight is:
-
-$$
-\text{bpw} = b + \frac{b_{\text{scale}}}{B_{\text{block}}}
-$$
-
-In other words, each weight's true storage cost is its base bit-width $b$ plus the scale's bit size $b_{\text{scale}}$ divided across the $B_{\text{block}}$ weights sharing that scale.
-
-And the end-to-end `llama.cpp` conversion workflow takes three commands:
-
-```bash
-python convert_hf_to_gguf.py ./phi-4-mini --outtype f16 --outfile phi-4-mini-f16.gguf
-./build/bin/llama-quantize phi-4-mini-f16.gguf phi-4-mini-q4_k_m.gguf Q4_K_M
-./build/bin/llama-cli -m phi-4-mini-q4_k_m.gguf -p "Explain edge AI briefly." -n 128
-```
-
----
-
-## Open the Companion Colab Notebook
-
-Launch the companion notebook to download a real `Q4_K_M` GGUF model and run `llama-cpp-python` inference on Google Colab.
 
 <ColabButton
   course="edge-ai-for-beginners"
@@ -78,62 +18,14 @@ Launch the companion notebook to download a real `Q4_K_M` GGUF model and run `ll
   runtime="Colab Free T4 GPU"
 />
 
----
+## What You'll Build & Learn
 
-## Try It Yourself: Block Quantizer & SQNR Analyzer
+- Precision Tiers & GGUF K-Quants
+- Block Quantization & Super-Block Overhead
+- Open the Companion Colab Notebook
+- Try It Yourself: Block Quantizer & SQNR Analyzer
 
-Run this small symmetric block-quantization example to compare signal-to-quantization-noise ratio (SQNR) at three bit widths. It is an educational approximation, not an implementation of llama.cpp's GGUF quantizers.
+## Running This Lesson in Google Colab
 
-**Block Quantization & SQNR Comparison**
-
-<PythonRunner
-  client:visible
-  lessonSlug="11-quantization-foundations-and-llamacpp-gguf-pipelines"
-  title="Block Quantization and SQNR Comparison"
-  initialCode={`import math
-
-# Deterministic 32-element weight block
-weights = [math.sin(i * 0.45) * 0.8 + math.cos(i * 0.2) * 0.2 for i in range(32)]
-signal_power = sum(w * w for w in weights) / len(weights)
-
-def symmetric_block_quant(block, bits):
-    q_max = (1 << (bits - 1)) - 1
-    max_abs = max(abs(v) for v in block)
-    scale = max_abs / q_max if max_abs > 0 else 1.0
-    recon = [max(-q_max, min(q_max, round(v / scale))) * scale for v in block]
-    noise_power = sum((a - b) ** 2 for a, b in zip(block, recon)) / len(block)
-    sqnr_db = 10.0 * math.log10(signal_power / noise_power)
-    bpw = bits + (16.0 / len(block))  # 16-bit scale per 32 weights
-    reduction = (1.0 - bpw / 16.0) * 100.0
-    return bpw, sqnr_db, reduction
-
-for bits in (8, 4, 2):
-    bpw, sqnr, red = symmetric_block_quant(weights, bits)
-    print(f"Precision={bits}-bit | Effective bpw={bpw:.2f} | SQNR={sqnr:.2f} dB | Size Reduction={red:.1f}%")
-    `}
-    />
-
-**Expected Output:**
-
-```text
-Precision=8-bit | Effective bpw=8.50 | SQNR=47.79 dB | Size Reduction=46.9%
-Precision=4-bit | Effective bpw=4.50 | SQNR=23.75 dB | Size Reduction=71.9%
-Precision=2-bit | Effective bpw=2.50 | SQNR=6.26 dB | Size Reduction=84.4%
-```
-
----
-
-## Check Your Understanding
-
-<QuizCard
-  client:visible
-  question="Why does Q4_K_M generally outperform Q4_0 at nearly the same file size?"
-  options={[
-    "Q4_K_M uses 256-weight super-blocks with quantized sub-block scales and mixed-precision assignment (higher bits on critical attention/output tensors).",
-    "Q4_K_M stores every weight in 16-bit floating point.",
-    "Q4_K_M removes the feed-forward layers from the model.",
-    "Q4_K_M only works on cloud GPUs."
-  ]}
-  correctAnswer={0}
-  explanation="K-quants allocate slightly higher precision to sensitive tensors (like attention value and output projections) and use double-quantized super-block scales to minimize quantization noise."
-/>
+- **Recommended Runtime**: Google Colab `Colab Free T4 GPU` (free tier)
+- **Everything in One Place**: All step-by-step explanations, formulas, reference tables, and runnable Python code live inside the interactive Colab notebook above. Click **Open with Google Colab** and run the cells from top to bottom.

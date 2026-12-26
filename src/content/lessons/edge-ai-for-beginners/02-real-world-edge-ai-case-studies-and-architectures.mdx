@@ -4,13 +4,10 @@ track: "edge-ai-for-beginners"
 category: "Module 1: Edge AI Foundations, Case Studies & Hardware Platforms"
 order: 2
 difficulty: "intermediate"
-xp: 55
 description: "Analyze production Edge AI architectures including QuaRot 4-bit outlier rotation, 330M encoder-decoder Mu micro-models, and Japan Airlines offline cabin reporting."
 topic: "Edge AI Case Studies"
 prerequisites: ["edge-ai-for-beginners/01-introduction-to-edge-ai-and-paradigm-shift"]
 ---
-import PythonRunner from '../../../components/islands/PythonRunner';
-import QuizCard from '../../../components/islands/QuizCard';
 import ColabButton from '../../../components/static/ColabButton.astro';
 
 <ColabButton
@@ -77,10 +74,10 @@ Run this pure-Python simulation to compare quantization error before and after a
 
 **QuaRot Hadamard Rotation vs. Naive INT4 Quantization**
 
-<PythonRunner
-  client:visible
-  title="Compare INT4 Quantization Error With and Without Rotation"
-  initialCode={`def int4_quant_dequant(vec):
+**Compare INT4 Quantization Error With and Without Rotation**
+
+```python
+def int4_quant_dequant(vec):
     max_abs = max(abs(v) for v in vec)
     scale = max_abs / 7.0 if max_abs > 0 else 1.0
     recon = [round(v / scale) * scale for v in vec]
@@ -108,8 +105,8 @@ rot_max, quarot_mse = int4_quant_dequant(x_rot)
 
 print(f"Original max |x|: {orig_max:.4f} | Naive INT4 MSE: {naive_mse:.6f}")
 print(f"Rotated max |xH|: {rot_max:.4f} | Rotated INT4 MSE: {quarot_mse:.6f}")
-print(f"MSE Reduction Factor: {naive_mse / quarot_mse:.2f}x")`}
-/>
+print(f"MSE Reduction Factor: {naive_mse / quarot_mse:.2f}x")
+```
 
 **Expected Output:**
 
@@ -118,20 +115,3 @@ Original max |x|: 24.0000 | Naive INT4 MSE: 0.375000
 Rotated max |xH|: 12.5000 | Rotated INT4 MSE: 0.082908
 MSE Reduction Factor: 4.52x
 ```
-
----
-
-## Check Your Understanding
-
-<QuizCard
-  client:visible
-  question="Why does QuaRot apply an orthogonal Hadamard transformation to activations and weights before 4-bit quantization?"
-  options={[
-    "To double the number of parameters in the model for higher accuracy.",
-    "To preserve the exact linear product while spreading extreme channel outliers evenly, dramatically reducing INT4 quantization error.",
-    "To convert floating-point numbers into text tokens before inference.",
-    "To bypass the need for a tokenizer on mobile devices."
-  ]}
-  correctAnswer={1}
-  explanation="Because an orthogonal matrix satisfies H * H^T = I, (X H)(H^T W) equals X W exactly in full precision, while redistributing extreme activation outliers across channels so 4-bit quantization retains much higher fidelity."
-/>

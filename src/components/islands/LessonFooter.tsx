@@ -8,7 +8,6 @@ import {
 
 export const LessonFooter: React.FC<LessonFooterProps> = ({
   lessonSlug,
-  xp = 10,
   nextLessonUrl,
   nextLessonTitle,
   nextActionLabel,
@@ -52,7 +51,6 @@ export const LessonFooter: React.FC<LessonFooterProps> = ({
     if (lessonSlug) {
       await saveProgress(lessonSlug, {
         completed: true,
-        xp_earned: xp,
       });
     }
 
@@ -66,7 +64,7 @@ export const LessonFooter: React.FC<LessonFooterProps> = ({
         window.location.href = nextLessonUrl;
       }
     }
-  }, [lessonSlug, xp, nextLessonUrl, onComplete]);
+  }, [lessonSlug, nextLessonUrl, onComplete]);
 
   return (
     <footer
@@ -78,28 +76,21 @@ export const LessonFooter: React.FC<LessonFooterProps> = ({
       data-testid="lesson-footer"
     >
       <div className="max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-4">
-        {/* XP Reward Badge */}
-        <div className="flex items-center gap-2.5">
-          <div
-            role="status"
-            aria-label={`${xp} experience points reward`}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-amber-300 dark:border-amber-700/80 bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 text-xs sm:text-sm font-semibold tracking-wide shadow-sm"
-          >
-            {/* Sparkle Icon */}
-            <svg
-              className="w-4 h-4 text-amber-500 shrink-0"
-              viewBox="0 0 20 20"
-              fill="currentColor"
-              aria-hidden="true"
+        {/* Completion Status & Next Lesson Preview */}
+        <div className="flex items-center gap-2.5 min-w-0">
+          {completedState && (
+            <span
+              role="status"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-emerald-700/60 bg-emerald-950/40 text-emerald-300 text-xs font-semibold"
             >
-              <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-            </svg>
-            <span>+{xp} XP</span>
-          </div>
+              <span aria-hidden="true">✓</span>
+              <span>Completed</span>
+            </span>
+          )}
 
           {nextLessonTitle && (
             <span className="hidden sm:inline-block text-xs text-stone-500 dark:text-stone-400 font-medium truncate max-w-xs">
-              {nextLessonTitle}
+              Up next: {nextLessonTitle}
             </span>
           )}
         </div>
@@ -139,23 +130,25 @@ export const LessonFooter: React.FC<LessonFooterProps> = ({
               </>
             ) : completedState ? (
               <>
-                <span>Next Lesson</span>
-                <svg
-                  className="w-4 h-4 fill-current"
-                  viewBox="0 0 20 20"
-                  fill="currentColor"
-                  aria-hidden="true"
-                >
-                  <path
-                    fillRule="evenodd"
-                    d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z"
-                    clipRule="evenodd"
-                  />
-                </svg>
+                <span>{nextLessonUrl ? 'Next Lesson' : 'Completed'}</span>
+                {nextLessonUrl && (
+                  <svg
+                    className="w-4 h-4 fill-current"
+                    viewBox="0 0 20 20"
+                    fill="currentColor"
+                    aria-hidden="true"
+                  >
+                    <path
+                      fillRule="evenodd"
+                      d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z"
+                      clipRule="evenodd"
+                    />
+                  </svg>
+                )}
               </>
             ) : (
               <>
-                <span>{nextActionLabel || 'Complete & Next Lesson'}</span>
+                <span>{nextActionLabel || (nextLessonUrl ? 'Mark Complete & Next' : 'Mark as Complete')}</span>
                 <svg
                   className="w-4 h-4 fill-current"
                   viewBox="0 0 20 20"

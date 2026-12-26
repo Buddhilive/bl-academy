@@ -4,12 +4,10 @@ track: "data-science-for-beginners"
 category: "Module 4: Data Science Lifecycle & Cloud Alternatives"
 order: 18
 difficulty: "intermediate"
-xp: 80
 description: "Compare CPU vs GPU compute, understand Automated Machine Learning (AutoML) on the Heart Failure dataset, and deploy an interactive Gradio app on Google Colab."
 topic: "Low-Code AutoML & Gradio"
 prerequisites: ["data-science-for-beginners/17-data-science-in-the-cloud"]
 ---
-import QuizCard from '../../../components/islands/QuizCard';
 import ColabButton from '../../../components/static/ColabButton.astro';
 
 Building a proof-of-concept (POC) model doesn't always require writing hundreds of lines of boilerplate training loops. **Automated Machine Learning (AutoML)** and **low-code UIs** let you benchmark dozens of algorithms, tune hyperparameters, and publish an interactive web app in minutes, all on **Google Colab Free Tier** using open-source tools like **FLAML**, **Scikit-Learn**, and **Gradio**.
@@ -100,22 +98,5 @@ print(f"Patient 2 (age=60, EF=38, Cr=1.4, time=130): {{'result': {predict_heart_
 Patient 1 (baseline zeros): {'result': False}
 Patient 2 (age=60, EF=38, Cr=1.4, time=130): {'result': False}
 ```
-
----
-
-## Check Your Understanding
-
-<QuizCard
-  client:visible
-  question="When comparing Low-Code AutoML GUIs against programmatic ML SDKs, when is a Low-Code AutoML workflow most appropriate?"
-  options={[
-    "When you need rapid Proof-of-Concept (POC) experimentation and fast model benchmarking without writing boilerplate.",
-    "When you want to avoid tracking any evaluation metrics.",
-    "Only when training 100-billion-parameter language models.",
-    "When you want to prevent any team member from reproducing the experiment."
-  ]}
-  correctAnswer={0}
-  explanation="Low-code AutoML accelerates early Proof-of-Concept validation by automating algorithm selection and tuning, while programmatic SDKs take over for production CI/CD automation."
-/>
 
 Next, we'll rebuild this exact Heart Failure workflow using code-first **Scikit-Learn Pipelines**, **MLflow**, and a production JSON scoring script.

@@ -4,14 +4,10 @@ track: "python"
 category: "Python Tutorial"
 order: 1
 difficulty: "beginner"
-xp: 50
 description: "Master installing modern Python 3 on Windows, macOS, and Ubuntu Linux, configure system PATH, and navigate IDLE's interactive shell."
 topic: "Python Setup"
 prerequisites: []
 ---
-import PythonRunner from '../../../components/islands/PythonRunner';
-import QuizCard from '../../../components/islands/QuizCard';
-
 ## Setting Up Python
 
 Programming in Python requires two core components on your machine: an up-to-date Python 3 interpreter to parse and execute code instructions, and an environment to write, edit, and experiment with your programs. In this chapter, you will establish a clean, standard programming environment by installing official Python 3 and learning how to navigate Python's built-in development environment, **IDLE** (*Integrated Development and Learning Environment*).
@@ -136,10 +132,10 @@ When you type an expression and hit `Enter`, Python reads your statement, evalua
 
 Below is an interactive Python sandbox powered purely in your browser by Pyodide and Web Workers. Test inspecting your runtime's version metadata:
 
-<PythonRunner 
-  client:visible 
-  title="Example 1: Verify Python Interpreter Version"
-  initialCode={`import sys
+**Example 1: Verify Python Interpreter Version**
+
+```python
+import sys
 import platform
 
 # Verify the current runtime and supported major release
@@ -151,17 +147,16 @@ print(f"Python Version        : {platform.python_version()}")
 print(f"Version Tuple         : ({current_version.major}, {current_version.minor}, {current_version.micro})")
 print(f"Is Python 3             : {is_python_3}")
 print(f"Machine Architecture  : {platform.architecture()[0]}")
-`} 
-/>
+```
 
 ### Simulating the Interactive Prompt (`>>>`)
 
 In IDLE, typing expressions directly outputs their evaluated values. Notice how arithmetic evaluation and string operations behave:
 
-<PythonRunner 
-  client:visible 
-  title="Example 2: Interactive Shell Calculations"
-  initialCode={`# Arithmetic expressions as evaluated in IDLE's >>> prompt
+**Example 2: Interactive Shell Calculations**
+
+```python
+# Arithmetic expressions as evaluated in IDLE's >>> prompt
 result_power = 2 ** 8
 result_division = 42 / 5
 greeting = "Hello, Python 3!"
@@ -169,8 +164,7 @@ greeting = "Hello, Python 3!"
 print("2 ** 8       =", result_power)
 print("42 / 5       =", result_division)
 print("greeting.upper() =", greeting.upper())
-`} 
-/>
+```
 
 ---
 
@@ -183,23 +177,3 @@ The table below summarizes standard setup procedures, installation artifacts, an
 | **Windows 10/11** | `.exe` executable installer | Check `"Add Python 3.x to PATH"` | Start Menu $\rightarrow$ IDLE |
 | **macOS** | `.pkg` Universal2 package | Default standard install | Spotlight (`Cmd + Space`), type `idle` |
 | **Ubuntu Linux** | `apt-get` package manager | Install `idle-python3` GUI package | Terminal: `idle3` |
-
----
-
-## Quick Self-Check
-
-Test your understanding of the essential setup rules before continuing to programming fundamentals:
-
-<QuizCard
-  client:visible
-  question="Why is checking the 'Add Python 3.x to PATH' checkbox critical during Windows installation?"
-  options={[
-    "It grants administrator privileges to all Python scripts on the system.",
-    "It adds the Python binary directory to system environment variables so 'python' can be invoked from any command prompt.",
-    "It removes pre-existing versions of Python from the machine automatically.",
-    "It installs third-party scientific packages like NumPy and Pandas."
-  ]}
-  correctAnswer={1}
-  explanation="Checking 'Add Python 3.x to PATH' ensures that the Windows command interpreter knows where the python.exe binary lives. Without this setting enabled, attempting to run python from a command prompt results in a 'command not found' error."
-/>
-

@@ -4,12 +4,10 @@ track: "ml-for-beginners"
 category: "Module 2: Regression Models & Web App Deployment"
 order: 9
 difficulty: "intermediate"
-xp: 80
 description: "Train a Logistic Regression classifier on NUFORC UFO sightings, serialize it with pickle, and serve predictions through Flask, FastAPI, and interactive Gradio web apps."
 topic: "ML Web Deployment"
 prerequisites: ["ml-for-beginners/08-logistic-regression-and-roc-curves"]
 ---
-import QuizCard from '../../../components/islands/QuizCard';
 import ColabButton from '../../../components/static/ColabButton.astro';
 
 Training a model in a notebook is only half the job—eventually, real users need to interact with it through a web or mobile app. In this lesson, we train a multi-class classifier on **80,000 NUFORC UFO sightings** (`Seconds`, `Latitude`, `Longitude` $\rightarrow$ `Country`), serialize the fitted model with Python's `pickle` module, and wire it into both a classic **Flask** web server and an instant **Gradio / FastAPI** interface on Google Colab.
@@ -94,20 +92,3 @@ print(f"Reloaded model prediction for {query}: index={best_idx} -> Likely countr
 Serialized model size: 136 bytes
 Reloaded model prediction for [50, 44, -12]: index=3 -> Likely country: UK
 ```
-
----
-
-## Check Your Understanding
-
-<QuizCard
-  client:visible
-  question="What critical security precaution must you follow when working with Python pickle (.pkl) model files?"
-  options={[
-    "Pickle files can only store integers, not floating-point weights.",
-    "Never un-pickle a .pkl file from an untrusted source, because pickle deserialization can execute arbitrary code.",
-    "Pickle automatically encrypts all HTTP requests.",
-    "Flask blocks any .pkl file larger than 1 KB."
-  ]}
-  correctAnswer={1}
-  explanation="Python's pickle format is not secure against maliciously constructed data—unpickling untrusted files can execute arbitrary Python code. Only load .pkl artifacts you trained or verified yourself."
-/>

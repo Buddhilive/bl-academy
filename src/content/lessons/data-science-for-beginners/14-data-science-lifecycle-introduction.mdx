@@ -4,12 +4,10 @@ track: "data-science-for-beginners"
 category: "Module 4: Data Science Lifecycle & Cloud Alternatives"
 order: 14
 difficulty: "beginner"
-xp: 65
 description: "Master the 5-stage Data Science Lifecycle (Capturing, Processing, Analyzing, Communicating, Maintaining), hot vs. cold storage, data security, and TDSP vs. CRISP-DM."
 topic: "Data Science Lifecycle"
 prerequisites: ["data-science-for-beginners/13-meaningful-visualizations"]
 ---
-import QuizCard from '../../../components/islands/QuizCard';
 import ColabButton from '../../../components/static/ColabButton.astro';
 
 By now you've seen that data science is never just calling a single library function, it is an iterative engineering process. Across industry, that process is organized into five connected stages: **Capturing**, **Processing**, **Analyzing**, **Communicating**, and **Maintaining**. In this lesson, we'll unpack Capturing, Processing, and Maintaining, and compare standard lifecycle frameworks like **CRISP-DM** and **TDSP**.
@@ -92,22 +90,5 @@ Tiered (20% Hot / 80% Cold): $78.00/mo (66.1% savings)
 === Lifecycle Readiness Audit ===
 Score: 4/5 checks passed -> Ready with minor remediation (add encryption)
 ```
-
----
-
-## Check Your Understanding
-
-<QuizCard
-  client:visible
-  question="Why do data engineering teams separate 'hot data' from 'cold data' during the Maintaining stage of the Data Science Lifecycle?"
-  options={[
-    "Cold data cannot be read by Python or Pandas.",
-    "Frequently accessed hot data stays on fast storage for low latency, while rarely accessed cold data moves to cheaper archival storage to cut costs.",
-    "Hot data is always unstructured while cold data is always relational.",
-    "Cold data is automatically deleted every 24 hours."
-  ]}
-  correctAnswer={1}
-  explanation="Tiering data into hot (frequent access) and cold (infrequent archival) storage optimizes both query latency and cloud storage bills."
-/>
 
 Next, we'll dive into the **Analyzing** stage with Exploratory Data Analysis (EDA) on an email spam dataset.

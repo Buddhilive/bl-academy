@@ -4,61 +4,13 @@ track: "edge-ai-for-beginners"
 category: "Module 4: SLMOps, Knowledge Distillation, LoRA Fine-Tuning & Edge Agents"
 order: 13
 difficulty: "advanced"
-xp: 75
 description: "Implement SLMOps lifecycle workflows and two-stage knowledge distillation using Google AI Studio Gemini as a teacher model to train compact edge student SLMs."
 topic: "SLMOps & Distillation"
 prerequisites: ["edge-ai-for-beginners/12-hardware-aware-optimization-onnx-openvino-mlx-and-qnn"]
 ---
-import QuizCard from '../../../components/islands/QuizCard';
-import PythonRunner from '../../../components/islands/PythonRunner';
 import ColabButton from '../../../components/static/ColabButton.astro';
 
 You may know that traditional MLOps assumes your model lives in a centralized cloud cluster with elastic GPUs and instant rollbacks. **SLMOps (Small Language Model Operations)** flips that assumption: models are shipped to thousands of heterogeneous edge devices with intermittent connectivity, strict privacy boundaries, and tight memory ceilings.
-
-This lesson maps the SLMOps lifecycle and shows how to use **response distillation** to build training examples with a teacher model selected in Google AI Studio, then fine-tune a smaller student model. Availability and free-tier quotas can change, so check the current AI Studio model list and terms before generating data.
-
----
-
-## SLMOps vs. Traditional MLOps
-
-| Operational Dimension | Traditional Cloud MLOps | Edge SLMOps |
-| :--- | :--- | :--- |
-| **Deployment Target** | Homogeneous data center GPU clusters | Heterogeneous CPUs, NPUs, phones, and IoT gateways |
-| **Cost Structure** | API or GPU charges depend on provider and usage | Device, deployment, and model-update costs depend on the fleet |
-| **Rollout Strategy** | Blue-green API traffic shifting | Staged canary OTA updates with hardware validation gates |
-| **Privacy Boundary** | Data may be processed by a hosted service | Local processing can keep prompts on-device if telemetry and updates are designed accordingly |
-| **Optimization Loop** | Scale up replicas on load spikes | Distill, quantize, prune, and re-benchmark |
-
----
-
-## Two-Stage Knowledge Distillation with Gemini
-
-Knowledge distillation trains a compact **student model** to reproduce selected behavior from a larger **teacher model**. Results depend on the dataset, student, training setup, and evaluation task, so this process does not guarantee a fixed reduction in latency or memory, or a particular accuracy level.
-
-```mermaid
-flowchart LR
-    T["Teacher Model (Gemini 2.5 Flash)"] -->|"Stage 1: Synthetic CoT Dataset"| D["Curated Reasoning Corpus"]
-    D -->|"Stage 2: KD Training"| S["Compact Student SLM (0.5B-3.8B)"]
-    S -->|"Quantize & Benchmark"| E["Edge Fleet OTA Rollout"]
-```
-
-Mathematically, **soft-target distillation** uses a temperature $T > 1$ to soften logits $z_T$ and $z_S$ so the student learns the teacher's "dark knowledge" (relative probabilities across runner-up classes):
-
-$$
-\mathcal{L}_{\text{KD}} = (1 - \alpha)\,\mathcal{L}_{\text{CE}}\big(y, \sigma(z_S)\big) + \alpha \, T^2 \, D_{\text{KL}}\!\left(\sigma\!\left(\frac{z_T}{T}\right) \;\middle\|\; \sigma\!\left(\frac{z_S}{T}\right)\right)
-$$
-
-This equation describes **logit-based distillation** when the teacher and student provide compatible probability distributions. It combines the ground-truth label with the teacher's softened distribution:
-- **Hard-Label Term $(1-\alpha)\,\mathcal{L}_{\text{CE}}$**: Checks whether the student's predictions $\sigma(z_S)$ match the true ground-truth answer $y$.
-- **Soft-Teacher Term $\alpha\,T^2\,D_{\text{KL}}$**: Measures how closely the student's softened probability curve matches the teacher's softened curve $\sigma(z_T/T)$, where $\alpha \in [0, 1]$ balances how much weight to give the teacher vs. the ground truth. Multiplying the KL term by $T^2$ compensates for temperature-related changes in gradient scale; it does not make the gradients identical in every model or setup.
-
-The Google AI Studio API is useful for generating teacher responses, but a text response is not a set of teacher logits. A beginner-friendly workflow is to review those responses, save input-and-response examples, and fine-tune the student with a supervised objective. Use the KL equation when you have access to aligned teacher and student logits, such as with compatible local models.
-
----
-
-## Open the Companion Colab Notebook
-
-Launch the companion notebook to generate synthetic reasoning traces using **Google AI Studio Free Tier** (`gemini-2.5-flash`, with offline fallback) and compute the PyTorch KL-divergence distillation loss.
 
 <ColabButton
   course="edge-ai-for-beginners"
@@ -66,69 +18,15 @@ Launch the companion notebook to generate synthetic reasoning traces using **Goo
   runtime="Colab Free T4 GPU"
 />
 
----
+## What You'll Build & Learn
 
-## Try It Yourself: Temperature-Scaled KL Distillation Loss Calculator
+- SLMOps vs. Traditional MLOps
+- Two-Stage Knowledge Distillation with Gemini
+- Open the Companion Colab Notebook
+- Try It Yourself: Temperature-Scaled KL Distillation Loss Calculator
 
-This pure-Python example illustrates temperature-scaled softmax, cross-entropy, and Kullback-Leibler divergence for sample logits. The logits are made-up values for learning the calculation, not outputs from Gemini or another API.
+## Running This Lesson in Google Colab
 
-**Knowledge Distillation Soft-Target KL Loss**
-
-<PythonRunner
-  client:visible
-  lessonSlug="13-slmops-lifecycle-and-knowledge-distillation-with-gemini"
-  title="Temperature-Scaled Distillation Loss Calculator"
-  initialCode={`import math
-
-def softmax(logits, temp=1.0):
-    scaled = [z / temp for z in logits]
-    m = max(scaled)
-    exps = [math.exp(z - m) for z in scaled]
-    s = sum(exps)
-    return [e / s for e in exps]
-
-teacher_logits = [4.0, 0.9, -1.3]
-student_logits = [2.1, 1.4, -0.1]
-true_idx = 0
-T = 2.0
-alpha = 0.7
-
-p_s_hard = softmax(student_logits, 1.0)
-ce_loss = -math.log(p_s_hard[true_idx])
-
-p_t_soft = softmax(teacher_logits, T)
-p_s_soft = softmax(student_logits, T)
-kl_div = sum(pt * math.log(pt / ps) for pt, ps in zip(p_t_soft, p_s_soft))
-scaled_kl = (T ** 2) * kl_div
-total_kd = (1.0 - alpha) * ce_loss + alpha * scaled_kl
-
-print("Teacher Soft Probs (T=2.0):", [round(x, 4) for x in p_t_soft])
-print("Student Soft Probs (T=2.0):", [round(x, 4) for x in p_s_soft])
-print(f"Hard CE Loss: {ce_loss:.4f} | Scaled KL Loss: {scaled_kl:.4f} | Combined KD Loss (alpha={alpha}): {total_kd:.4f}")
-`}
-/>
-
-**Expected Output:**
-
-```text
-Teacher Soft Probs (T=2.0): [0.7795, 0.1654, 0.0551]
-Student Soft Probs (T=2.0): [0.4908, 0.3458, 0.1634]
-Hard CE Loss: 0.4746 | Scaled KL Loss: 0.7149 | Combined KD Loss (alpha=0.7): 0.6428
-```
-
----
-
-## Check Your Understanding
-
-<QuizCard
-  client:visible
-  question="Why does knowledge distillation apply a temperature T > 1 to teacher and student logits inside the KL-divergence term?"
-  options={[
-    "To make the teacher output completely random tokens.",
-    "To soften the probability distribution so the student learns relative similarities across non-target classes ('dark knowledge'), not just the single argmax label.",
-    "To double the number of layers in the student model.",
-    "To convert floating-point logits into ASCII strings."
-  ]}
-  correctAnswer={1}
-  explanation="At T = 1, a confident teacher puts ~99% probability on the top class and near-zero on others. Raising T > 1 exposes the relative ranking of runner-up classes, giving the student richer gradient signal."
-/>
+- **Recommended Runtime**: Google Colab `Colab Free T4 GPU` (free tier)
+- **API Key**: Uses the **Google AI Studio Free Tier** (`GEMINI_API_KEY` stored in Colab Secrets)
+- **Everything in One Place**: All step-by-step explanations, formulas, reference tables, and runnable Python code live inside the interactive Colab notebook above. Click **Open with Google Colab** and run the cells from top to bottom.

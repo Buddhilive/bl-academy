@@ -4,12 +4,10 @@ track: "ai-agents-for-beginners"
 category: "Module 5: Computer Use, Scalable Deployment, Local SLM Agents & Cryptographic Security"
 order: 18
 difficulty: "advanced"
-xp: 90
 description: "Run private, zero-cost, offline AI agents locally using Ollama, Qwen2.5 function calling, sandboxed file tools, local ChromaDB RAG, and hybrid routing."
 topic: "Production, Local & Security"
 prerequisites: ["ai-agents-for-beginners/17-deploying-scalable-agents-in-production"]
 ---
-import QuizCard from '../../../components/islands/QuizCard';
 import ColabButton from '../../../components/static/ColabButton.astro';
 
 In Lesson 17, we scaled agents *up* into the cloud. Now we bring them *down* onto a single machine—with **zero cloud inference calls**. Three real-world drivers make local agents indispensable: **Privacy** (source code never leaves your device), **Cost** (zero per-token API bill), and **Offline Resilience** (works on a plane or inside air-gapped networks).
@@ -100,20 +98,3 @@ print(f"[HybridRouter] sensitive=False, complex=True -> {hybrid_route(False, Tru
 [HybridRouter] sensitive=True -> Local Ollama (qwen2.5:7b)
 [HybridRouter] sensitive=False, complex=True -> Cloud Gemini (gemini-2.5-flash)
 ```
-
----
-
-## Check Your Understanding
-
-<QuizCard
-  client:visible
-  question="What is the recommended division of labor when building a local agent with a Small Language Model (SLM) like Qwen2.5?"
-  options={[
-    "Expect the SLM to memorize your entire codebase without any tools.",
-    "Let the SLM orchestrate tool selection and arguments, while deterministic local tools (read_file, ChromaDB RAG, find_todos) do the heavy lifting.",
-    "Disable all path sandboxing so the SLM can read `/etc/passwd`.",
-    "Always send sensitive proprietary code to a public cloud API."
-  ]}
-  correctAnswer={1}
-  explanation="SLMs excel at bounded tool-calling decisions. Letting deterministic local tools handle file reads, code scanning, and ChromaDB retrieval plays directly to an SLM's strengths."
-/>

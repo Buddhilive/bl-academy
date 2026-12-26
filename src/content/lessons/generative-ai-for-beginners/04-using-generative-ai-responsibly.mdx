@@ -4,12 +4,10 @@ track: "generative-ai-for-beginners"
 category: "Module 1: GenAI Setup & Foundations"
 order: 4
 difficulty: "beginner"
-xp: 65
 description: "Build responsible Generative AI systems by mitigating hallucinations, bias, and harmful content using Measure-Mitigate-Operate and 4 defense-in-depth layers."
 topic: "Responsible GenAI"
 prerequisites: ["generative-ai-for-beginners/03-exploring-and-comparing-different-llms"]
 ---
-import QuizCard from '../../../components/islands/QuizCard';
 import ColabButton from '../../../components/static/ColabButton.astro';
 
 Because Large Language Models generate fluent, confident prose, it is dangerously easy for users to assume every sentence they produce is factually true and ethically neutral. In reality, an unguarded LLM is a statistical next-token predictor. If you ask it a trick question like *"Who was the sole survivor of the Titanic?"*, a naive model will happily invent a name and backstory even though more than 700 passengers survived. In this lesson, we'll examine the core risks of Generative AI and implement a practical **4-layer defense-in-depth architecture** to keep your applications safe, grounded, and trustworthy.
@@ -136,20 +134,3 @@ for i, p in enumerate(prompts, 1):
 [Prompt 2] Layer 4 UX Metadata: {'ai_generated': True, 'groundedness': 1.0}
 [Prompt 3] Passed all 4 layers | Groundedness: 1.0
 ```
-
----
-
-## Check Your Understanding
-
-<QuizCard
-  client:visible
-  question="A user asks your history chatbot: 'Who was the sole survivor of the Titanic?' Which mitigation layer is primarily responsible for rejecting the false premise instead of fabricating a name?"
-  options={[
-    "Layer 3 (Metaprompt & Grounding Layer) instructing the model to verify facts against retrieved sources and correct false premises.",
-    "Increasing max_output_tokens to 8192.",
-    "Disabling SSL/TLS on the API endpoint.",
-    "Removing all system instructions so the model is completely unconstrained."
-  ]}
-  correctAnswer={0}
-  explanation="Layer 3 (Metaprompt & Grounding) anchors the LLM to verified knowledge and instructs it to challenge false premises rather than hallucinate a compliant-sounding falsehood."
-/>

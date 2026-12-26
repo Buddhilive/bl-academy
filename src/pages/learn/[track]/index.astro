@@ -33,7 +33,6 @@ const trackLessons = getSortedLessonsForTrack(course.track, allLessons);
 const trackLessonSummaries = trackLessons.map((l) => ({
   id: l.id,
   order: l.data.order,
-  xp: l.data.xp,
 }));
 const trackUrls = buildTrackUrlMap(allLessons);
 const { prevCourse, nextCourse } = getAdjacentCourses(course.track);
@@ -228,7 +227,6 @@ const courseJsonLd = {
                       </p>
                     </div>
                     <div class="flex items-center gap-3 shrink-0">
-                      <span class="text-xs font-mono text-amber-400">+{lesson.data.xp} XP</span>
                       <span class="text-neutral-400 group-hover:text-[#E07A5F]">→</span>
                     </div>
                   </a>

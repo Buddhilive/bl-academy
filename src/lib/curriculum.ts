@@ -1,7 +1,6 @@
 import type { CollectionEntry } from 'astro:content';
 
 export type RuntimeBadge =
-  | 'In-Browser Pyodide'
   | 'Colab Free CPU'
   | 'Colab Free T4 GPU'
   | 'Google AI Studio Free Tier';
@@ -38,14 +37,15 @@ export const CURRICULUM_COURSES: CourseMeta[] = [
     shortLabel: '00 Python',
     title: 'Python Zero to Hero',
     folder: 'python-zero-to-hero',
+    notebookFolder: 'python-zero-to-hero',
     plannedLessonCount: 12,
     difficulty: 'Beginner',
-    runtimeBadges: ['In-Browser Pyodide'],
+    runtimeBadges: ['Colab Free CPU'],
     usesGeminiApi: false,
     prerequisiteTrack: null,
     nextTrack: 'ai-for-beginners',
     summary:
-      'Master Python syntax, control flow, data structures, functions, OOP, file I/O, and package management directly in your browser.',
+      'Master Python syntax, control flow, data structures, functions, OOP, file I/O, and package management with interactive Google Colab notebooks.',
     pedagogyFocus: 'Core programming fluency before touching matrices, models, or APIs.',
     syllabusModules: [
       {

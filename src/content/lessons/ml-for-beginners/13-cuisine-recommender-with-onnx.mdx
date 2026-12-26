@@ -4,12 +4,10 @@ track: "ml-for-beginners"
 category: "Module 3: Classification & Unsupervised Clustering"
 order: 13
 difficulty: "intermediate"
-xp: 85
 description: "Convert a 380-feature Scikit-Learn SVC cuisine classifier into portable ONNX format with skl2onnx and run offline inference via ONNX Runtime in the browser and Colab."
 topic: "ONNX Model Export"
 prerequisites: ["ml-for-beginners/12-comparing-classifiers-svc-knn-ensembles"]
 ---
-import QuizCard from '../../../components/islands/QuizCard';
 import ColabButton from '../../../components/static/ColabButton.astro';
 
 Earlier we pickled a Python model and served it from a Flask backend. What if your app needs to run **100% client-side in JavaScript**—even offline—without spinning up a Python server? That is exactly what **ONNX (Open Neural Network Exchange)** solves. By converting our Scikit-Learn `SVC` model to `model.onnx` with `skl2onnx`, we can inspect its graph in **Netron** and run it directly in any browser via `onnxruntime-web` or in Colab via `onnxruntime`.
@@ -98,20 +96,3 @@ Recommended Cuisine: indian (score=3.80)
 Tensor shape: (1, 380) | Active indices: [302, 327]
 Recommended Cuisine: japanese (score=3.50)
 ```
-
----
-
-## Check Your Understanding
-
-<QuizCard
-  client:visible
-  question="Why do we pass options={id(model): {'nocl': True, 'zipmap': False}} when converting a Scikit-Learn classifier with skl2onnx for browser inference?"
-  options={[
-    "To convert the model into a Python pickle file.",
-    "To shrink model.onnx file size and return flat tensors instead of Python-style dictionary lists.",
-    "To automatically train the model for 100 more epochs.",
-    "To enable GPU CUDA acceleration in HTML."
-  ]}
-  correctAnswer={1}
-  explanation="Setting zipmap=False avoids wrapping probabilities in a ZipMap dictionary operator, and nocl=True omits extra class metadata, keeping model.onnx compact and easy to consume in onnxruntime-web."
-/>

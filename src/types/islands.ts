@@ -2,92 +2,11 @@
  * Island component props and state contracts for BuddhiAI Academy interactive components.
  */
 
-export interface PythonRunnerProps {
-  /**
-   * Optional lesson slug for persisting saved code in IndexedDB.
-   */
-  lessonSlug?: string;
-
-  /**
-   * Initial Python code preloaded into the editor.
-   */
-  initialCode?: string;
-
-  /**
-   * Optional expected stdout string.
-   * If provided, trimmed stdout will be compared against trimmed expectedOutput,
-   * triggering a Pass/Try Again state and celebratory confetti on success.
-   */
-  expectedOutput?: string;
-
-  /**
-   * Optional list of Pyodide/micropip packages to preload (e.g. ['numpy', 'sympy']).
-   */
-  packages?: string[];
-
-  /**
-   * Optional visual label or exercise title (e.g. "Exercise: Fibonacci").
-   */
-  title?: string;
-
-  /**
-   * Minimum editor height in lines or min-height. Defaults to 6.
-   */
-  minLines?: number;
-
-  /**
-   * Additional container CSS classes.
-   */
-  className?: string;
-}
-
-export interface QuizCardProps {
-  /**
-   * Optional lesson slug for associating quiz state.
-   */
-  lessonSlug?: string;
-
-  /**
-   * The question prompt text (can include inline mathematical notation).
-   */
-  question: string;
-
-  /**
-   * 2 to 6 multiple choice options.
-   */
-  options: string[];
-
-  /**
-   * 0-indexed position of the correct answer.
-   */
-  correctAnswer: number;
-
-  /**
-   * Conceptual explanation revealed once an answer is chosen.
-   */
-  explanation?: string;
-
-  /**
-   * Event callback emitted when an answer is selected.
-   */
-  onAnswer?: (correct: boolean) => void;
-
-  /**
-   * Additional container CSS classes.
-   */
-  className?: string;
-}
-
 export interface LessonFooterProps {
   /**
-   * Lesson slug used to persist completion state and XP in IndexedDB.
+   * Lesson slug used to persist completion state in IndexedDB.
    */
   lessonSlug?: string;
-
-  /**
-   * Experience points reward for completing this lesson (default: 10).
-   */
-  xp?: number;
 
   /**
    * Relative or absolute URL to the next lesson in the curriculum.
@@ -124,39 +43,3 @@ export interface LessonFooterProps {
    */
   className?: string;
 }
-
-export type NarrationSegmentKind = 'heading' | 'prose' | 'cue';
-
-export interface NarrationSegment {
-  id: string;
-  text: string;
-  kind: NarrationSegmentKind;
-  sectionTitle?: string;
-  element?: unknown;
-}
-
-export type PlaybackStatus = 'idle' | 'playing' | 'paused' | 'unsupported';
-
-export interface ReaderPreferences {
-  rate: number;
-  voiceURI: string | null;
-}
-
-export interface LessonVoiceReaderProps {
-  /**
-   * CSS selector for the lesson article container. Defaults to 'main article'.
-   */
-  articleSelector?: string;
-
-  /**
-   * Layout variant: compact icon controls for the sticky header, or inline bar.
-   */
-  variant?: 'header' | 'inline';
-
-  /**
-   * Optional additional container CSS classes.
-   */
-  className?: string;
-}
-
-

@@ -4,12 +4,10 @@ track: "mcp-for-beginners"
 category: "Module 5: Best Practices, Case Studies & Zava Retail Database Capstone Labs"
 order: 18
 difficulty: "advanced"
-xp: 90
 description: "Contribute to MCP via SEPs, study early adopter enterprise architectures, and build a SQLite Reliability Sidecar for idempotent, crash-safe MCP tool retries."
 topic: "Best Practices & Reliability Sidecars"
 prerequisites: ["mcp-for-beginners/17-routing-scaling-custom-transports-and-adversarial-agents"]
 ---
-import QuizCard from '../../../components/islands/QuizCard';
 import ColabButton from '../../../components/static/ColabButton.astro';
 
 When a read-only search tool times out, retrying is harmless. When a write tool like `create_support_ticket` or `charge_invoice` times out, a blind retry is dangerous: the downstream ticket `T-0001` may have already committed before the network dropped, so retrying blindly creates duplicate ticket `T-0002`.
@@ -121,20 +119,3 @@ Attempt 2 (retry op-login-ticket-0001): {'ticket_id': 'T-0001', 'status': 'verif
 Total tickets in DB: 1 (no duplicate T-0002)
 Mutated title with same key -> Rejected: Input hash mismatch
 ```
-
----
-
-## Check Your Understanding
-
-<QuizCard
-  client:visible
-  question="In the Reliability Sidecar pattern, what should happen if a client retries an existing operation_key with a different title parameter?"
-  options={[
-    "Silently return the old ticket from the previous title.",
-    "Reject the call because the normalized input hash does not match the stored claim.",
-    "Create a second ticket with the same operation_key.",
-    "Delete the first ticket automatically."
-  ]}
-  correctAnswer={1}
-  explanation="Scoping each operation_key to a SHA-256 hash of normalized inputs catches contract errors: reusing an operation key for a different intended action must be rejected."
-/>

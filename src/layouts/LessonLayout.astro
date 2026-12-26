@@ -33,7 +33,6 @@ const trackLessons = getSortedLessonsForTrack(entry.data.track, allLessons);
 const trackLessonSummaries = trackLessons.map((l) => ({
   id: l.id,
   order: l.data.order,
-  xp: l.data.xp,
 }));
 
 // Previous and Next topics (with cross-course boundary handoff)
@@ -161,10 +160,6 @@ const lessonJsonLd = {
               <span class="text-xs font-medium text-neutral-300">
                 {entry.data.category}
               </span>
-              <span>•</span>
-              <span class="text-xs font-medium text-amber-400">
-                +{entry.data.xp} XP
-              </span>
             </div>
             <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white mb-2">
               {entry.data.title}
@@ -206,12 +201,11 @@ const lessonJsonLd = {
           <slot />
         </article>
 
-        {/* Bottom Navigation with Pathfinder XP & Complete */}
+        {/* Bottom Navigation with Mark Complete */}
         <div class="mt-12 not-prose">
           <LessonFooter
             client:load
             lessonSlug={entry.id}
-            xp={entry.data.xp}
             nextLessonUrl={nextUrl || undefined}
             nextLessonTitle={nextTitle}
             nextActionLabel={nextFooterActionLabel}
@@ -239,12 +233,5 @@ const lessonJsonLd = {
   .prose pre {
     max-width: 100%;
     overflow-x: auto;
-  }
-  [data-voice-reading="true"] {
-    scroll-margin-top: 5.5rem;
-    outline: 2px solid #E07A5F;
-    outline-offset: 4px;
-    border-radius: 0.375rem;
-    background-color: rgba(224, 122, 95, 0.08);
   }
 </style>

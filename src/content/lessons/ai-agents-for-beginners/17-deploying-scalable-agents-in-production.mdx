@@ -4,12 +4,10 @@ track: "ai-agents-for-beginners"
 category: "Module 5: Computer Use, Scalable Deployment, Local SLM Agents & Cryptographic Security"
 order: 17
 difficulty: "advanced"
-xp: 90
 description: "Bridge prototype to production with stateless hosting, complexity model routing, response caching, $50 HITL gates, eval gates, and smoke tests."
 topic: "Production, Local & Security"
 prerequisites: ["ai-agents-for-beginners/16-building-computer-use-agents"]
 ---
-import QuizCard from '../../../components/islands/QuizCard';
 import ColabButton from '../../../components/static/ColabButton.astro';
 
 Up to now, we have built agents that run inside a single notebook. When thousands of users depend on your agent at 3 a.m., the LLM reasoning loop is only **20%** of the system—the other **80%** is the **operational skeleton** wrapped around it: stateless hosting, identity, externalized state, failure handling, cost control, evaluation gates, and observability.
@@ -96,20 +94,3 @@ print("[SmokeTest] ContosoSupportAgent 2/2 assertions PASS")
 [EvalGate] Pass rate: 4/4 (100%) >= 80% threshold -> DEPLOY APPROVED
 [SmokeTest] ContosoSupportAgent 2/2 assertions PASS
 ```
-
----
-
-## Check Your Understanding
-
-<QuizCard
-  client:visible
-  question="Why must a horizontally scalable production agent remain stateless in its own process memory?"
-  options={[
-    "So any server instance can handle any incoming request without sticky sessions, relying on externalized thread/memory stores.",
-    "Because Python processes cannot allocate dictionaries in production.",
-    "To prevent response caching from working.",
-    "So that offline evaluation gates are skipped."
-  ]}
-  correctAnswer={0}
-  explanation="Externalizing conversation threads and memory allows load balancers to route requests to any stateless container instance and prevents state loss during restarts or autoscaling."
-/>

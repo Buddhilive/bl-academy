@@ -4,12 +4,10 @@ track: "harness-engineering"
 category: "Module 5: Loop, Graph & Frontier Harness Engineering"
 order: 24
 difficulty: "advanced"
-xp: 70
 description: "Compare how Google Antigravity, Claude Code, OpenAI Codex, DeepSeek Harness (dsh), and Pi implement the 5 harness subsystems,and bridge to Course 08: Edge AI."
 topic: "Frontier Harnesses"
 prerequisites: ["harness-engineering/23-google-antigravity-harness-architecture-deep-dive"]
 ---
-import QuizCard from '../../../components/islands/QuizCard';
 import ColabButton from '../../../components/static/ColabButton.astro';
 
 Now that you have built a complete harness from scratch and dissected Google Antigravity's architecture, let's examine how four other leading agent products implement the exact same **5-Subsystem Framework**: **Claude Code**, **OpenAI Codex**, **DeepSeek Harness (`dsh`)**, and **Pi (`@earendil-works/pi-coding-agent`)**.
@@ -78,20 +76,3 @@ DeepSeek Invariant Check: 3/3 model-visible items logged -> PASS
 Pi Session Tree Branches: main=['turn1', 'turn2a'] | alt=['turn1', 'turn2b']
 Course 07 Complete! Next Stop: Course 08 (Edge AI for Beginners)
 ```
-
----
-
-## Check Your Understanding
-
-<QuizCard
-  client:visible
-  question="What core architectural invariant does DeepSeek Harness (`dsh`) enforce in its Session Event Log?"
-  options={[
-    "Only errors are written to disk.",
-    "'Model-visible means logged',anything that enters a model request must be reconstructable from the append-only Session Event Log.",
-    "The agent loop is hardcoded and cannot be replaced.",
-    "Instructions must exceed 1,000 lines."
-  ]}
-  correctAnswer={1}
-  explanation="DeepSeek Harness makes observability a first-principles runtime invariant: every token visible to the model is recorded in the append-only session log so runs are fully replayable."
-/>

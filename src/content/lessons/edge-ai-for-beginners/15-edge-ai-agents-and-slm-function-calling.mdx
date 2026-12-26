@@ -4,67 +4,13 @@ track: "edge-ai-for-beginners"
 category: "Module 4: SLMOps, Knowledge Distillation, LoRA Fine-Tuning & Edge Agents"
 order: 15
 difficulty: "advanced"
-xp: 75
 description: "Build reliable edge AI agents powered by SLMs using the 6-step function calling lifecycle, strict JSON schema validation, rate limiting, and audit logging."
 topic: "Edge Agents & Function Calling"
 prerequisites: ["edge-ai-for-beginners/14-peft-lora-qlora-fine-tuning-and-edge-export"]
 ---
-import QuizCard from '../../../components/islands/QuizCard';
-import PythonRunner from '../../../components/islands/PythonRunner';
 import ColabButton from '../../../components/static/ColabButton.astro';
 
 On its own, a Small Language Model generates text. It cannot read a live temperature sensor, query a local SQLite log, or toggle a relay. **Function calling** lets the application ask the model for a structured tool request, validate that request, run an approved function, and return the result. The application, not the model, controls access to the tools.
-
-This lesson introduces common agent patterns, a six-step tool-calling loop, and checks that reduce the chance of an invalid request triggering an unsafe action.
-
----
-
-## Edge Agent Taxonomy & The 6-Step Function Calling Loop
-
-Edge agents span four operational tiers:
-- **Simple Reflex Agents**: Stateless rule/intent triggers (thermostats, voice commands).
-- **Model-Based Agents**: Track local state across turns (autonomous vacuums, local robotics).
-- **Goal-Based Agents**: Plan multi-step tool sequences to reach an objective.
-- **Learning Agents**: Adapt routing or tool selection from local feedback.
-
-An application can implement a six-step function-calling cycle:
-
-```mermaid
-flowchart LR
-    U["1. User Intent"] --> M["2. SLM + Tool Schemas"]
-    M -->|"3. Emit JSON Tool Call"| V["4. Schema & Bounds Validator"]
-    V -->|"Valid"| E["5. Execute Local Tool + Audit Log"]
-    V -->|"Invalid"| R["Retry / Safe Rejection"]
-    E -->|"Tool Result"| M
-    M -->|"6. Final Natural Response"| U
-```
-
-If each of $K$ steps has independent schema accuracy $p_{\text{schema}}$ and argument accuracy $p_{\text{args}}$, then this simplified model estimates the probability that every step succeeds:
-
-$$
-R_{\text{chain}} = \big(p_{\text{schema}} \cdot p_{\text{args}}\big)^K
-$$
-
-Grammar-constrained decoding can help a compatible model produce structured output, but it does not replace parsing, schema checks, bounds checks, or an explicit approval policy. Tool arguments are untrusted input even when they parse as valid JSON.
-
-The equation assumes the same success probability at each step and independent failures. Real workflows may have dependent errors, so measure their end-to-end results. Before a tool runs, check its name, exact argument fields, value ranges, and the user's permissions. Ask for human confirmation before actions that are difficult to reverse, and stop after a fixed number of tool calls.
-
-## Production Guardrails for Local Tool Loops
-
-Running function-calling SLMs close to physical hardware or local databases requires defensive engineering beyond schema syntax:
-
-| Guardrail Layer | Failure Mode Prevented | Edge Implementation |
-| :--- | :--- | :--- |
-| **Schema & Bounds Validation** | Hallucinated types or extreme numeric values | Pydantic `Field(ge=..., le=...)` before execution |
-| **Rate Limiting & Circuit Breakers** | Infinite retry loops draining battery | Per-minute tool call quota + max step cap |
-| **Audit Records** | Missing history when reviewing a tool action | Record validated tool names, arguments, outcomes, and timestamps in storage protected by the application |
-| **Platform Tool Formats** | Prompt template mismatch across SLMs | OpenAI `tools` JSON (`Phi-4-mini`, `Ollama`) or `<tool_call>` tags (`Qwen3`) |
-
----
-
-## Open the Companion Colab Notebook
-
-Launch the companion notebook to implement typed Pydantic tool guardrails and run local SLM tool dispatch on Google Colab.
 
 <ColabButton
   course="edge-ai-for-beginners"
@@ -72,88 +18,14 @@ Launch the companion notebook to implement typed Pydantic tool guardrails and ru
   runtime="Colab Free CPU"
 />
 
----
+## What You'll Build & Learn
 
-## Try It Yourself: 6-Stage SLM Function Calling Dispatcher & Guardrail
+- Edge Agent Taxonomy & The 6-Step Function Calling Loop
+- Production Guardrails for Local Tool Loops
+- Open the Companion Colab Notebook
+- Try It Yourself: 6-Stage SLM Function Calling Dispatcher & Guardrail
 
-Run this pure-Python dispatcher to reject malformed or unknown tool requests, block out-of-range fan commands, and record accepted dispatch attempts in a small in-memory list. That list is only a teaching example, not durable or tamper-proof audit storage.
+## Running This Lesson in Google Colab
 
-**Edge SLM Function Calling Dispatcher**
-
-<PythonRunner
-  client:visible
-  lessonSlug="15-edge-ai-agents-and-slm-function-calling"
-  title="Function-Calling Dispatcher and Guardrails"
-  initialCode={`import json
-
-audit_log = []
-
-def read_sensor(sensor_id):
-    readings = {"turbine_01": 68.4, "compressor_02": 54.1}
-    if sensor_id not in readings:
-        return {"status": "error", "reason": "unknown sensor"}
-    return {"status": "ok", "sensor": sensor_id, "temp_c": readings[sensor_id]}
-
-def set_fan_rpm(rpm):
-    if type(rpm) is not int or not (500 <= rpm <= 4500):
-        return {"status": "blocked", "reason": f"rpm {rpm} exceeds safe limit [500, 4500]"}
-    return {"status": "ok", "rpm": rpm}
-
-TOOLS = {"read_sensor": read_sensor, "set_fan_rpm": set_fan_rpm}
-REQUIRED_ARGS = {
-    "read_sensor": {"sensor_id"},
-    "set_fan_rpm": {"rpm"},
-}
-
-def execute_slm_tool_call(raw_json):
-    try:
-        call = json.loads(raw_json)
-    except json.JSONDecodeError:
-        return {"status": "error", "reason": "invalid JSON"}
-    if not isinstance(call, dict) or set(call) != {"name", "arguments"}:
-        return {"status": "error", "reason": "expected name and arguments"}
-
-    fn_name = call["name"]
-    args = call["arguments"]
-    if not isinstance(fn_name, str) or fn_name not in TOOLS:
-        return {"status": "error", "reason": "unknown tool"}
-    if not isinstance(args, dict) or set(args) != REQUIRED_ARGS[fn_name]:
-        return {"status": "error", "reason": "invalid arguments"}
-
-    result = TOOLS[fn_name](**args)
-    audit_log.append({"tool": fn_name, "args": args, "status": result["status"]})
-    return result
-
-r1 = execute_slm_tool_call('{"name": "read_sensor", "arguments": {"sensor_id": "turbine_01"}}')
-r2 = execute_slm_tool_call('{"name": "set_fan_rpm", "arguments": {"rpm": 9500}}')
-
-print("Dispatch 1:", r1)
-print("Dispatch 2:", r2)
-print("Audit Log Entries:", len(audit_log))
-`}
-/>
-
-**Expected Output:**
-
-```text
-Dispatch 1: {'status': 'ok', 'sensor': 'turbine_01', 'temp_c': 68.4}
-Dispatch 2: {'status': 'blocked', 'reason': 'rpm 9500 exceeds safe limit [500, 4500]'}
-Audit Log Entries: 2
-```
-
----
-
-## Check Your Understanding
-
-<QuizCard
-  client:visible
-  question="In a 5-step edge agent workflow, why should developers enforce both grammar-constrained JSON output and server-side bounds validation?"
-  options={[
-    "Because multi-step reliability compounds as (p_schema * p_args)^K, so malformed JSON or unsafe out-of-range arguments can derail the workflow or damage edge hardware.",
-    "Because JSON schemas automatically compress model weights to 4 bits.",
-    "Because SLMs cannot output numbers without a cloud connection.",
-    "Because bounds validation replaces the need for unit tests."
-  ]}
-  correctAnswer={0}
-  explanation="A schema can help format a request, while bounds checks reject values outside approved limits. These checks reduce risk, but hardware interlocks and other safety controls still matter."
-/>
+- **Recommended Runtime**: Google Colab `Colab Free CPU` (free tier)
+- **Everything in One Place**: All step-by-step explanations, formulas, reference tables, and runnable Python code live inside the interactive Colab notebook above. Click **Open with Google Colab** and run the cells from top to bottom.
