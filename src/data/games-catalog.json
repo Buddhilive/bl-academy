@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-26T02:17:52.169Z",
-  "totalPlayable": 9,
+  "generatedAt": "2026-12-26T02:33:22.657Z",
+  "totalPlayable": 13,
   "byCourse": {
     "ai-for-beginners": 1,
-    "python-zero-to-hero": 8
+    "python-zero-to-hero": 12
   },
   "games": [
     {
@@ -103,6 +103,50 @@
       "path": "/games/python-zero-to-hero/08-tuples-lists-and-dictionaries/index.html",
       "cover": "/games/python-zero-to-hero/08-tuples-lists-and-dictionaries/cover.svg",
       "sizeBytes": 24466,
+      "verified": false
+    },
+    {
+      "id": "py-09-object-oriented-programming",
+      "course": "python-zero-to-hero",
+      "slug": "09-object-oriented-programming",
+      "title": "Class Blueprint Factory",
+      "version": "1.0.0",
+      "path": "/games/python-zero-to-hero/09-object-oriented-programming/index.html",
+      "cover": "/games/python-zero-to-hero/09-object-oriented-programming/cover.svg",
+      "sizeBytes": 24880,
+      "verified": false
+    },
+    {
+      "id": "py-10-modules-and-packages",
+      "course": "python-zero-to-hero",
+      "slug": "10-modules-and-packages",
+      "title": "Namespace Import Graph",
+      "version": "1.0.0",
+      "path": "/games/python-zero-to-hero/10-modules-and-packages/index.html",
+      "cover": "/games/python-zero-to-hero/10-modules-and-packages/cover.svg",
+      "sizeBytes": 24815,
+      "verified": false
+    },
+    {
+      "id": "py-11-file-input-and-output",
+      "course": "python-zero-to-hero",
+      "slug": "11-file-input-and-output",
+      "title": "Pathlib & Stream Vault",
+      "version": "1.0.0",
+      "path": "/games/python-zero-to-hero/11-file-input-and-output/index.html",
+      "cover": "/games/python-zero-to-hero/11-file-input-and-output/cover.svg",
+      "sizeBytes": 23377,
+      "verified": false
+    },
+    {
+      "id": "py-12-installing-third-party-packages-with-pip",
+      "course": "python-zero-to-hero",
+      "slug": "12-installing-third-party-packages-with-pip",
+      "title": "PyPI Dependency Resolver",
+      "version": "1.0.0",
+      "path": "/games/python-zero-to-hero/12-installing-third-party-packages-with-pip/index.html",
+      "cover": "/games/python-zero-to-hero/12-installing-third-party-packages-with-pip/cover.svg",
+      "sizeBytes": 24119,
       "verified": false
     }
   ]

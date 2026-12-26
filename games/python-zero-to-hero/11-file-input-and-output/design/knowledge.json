@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "topic": "Python File I/O: pathlib.Path Cross-Platform Joining, File Modes (r/w/a), UTF-8 Context Managers, and csv.DictReader",
+  "rules": [
+    {
+      "id": "pathlib-cross-platform-and-parts",
+      "statement": "pathlib.Path joins path segments portably with / and exposes .name, .stem, .suffix, and .parent without OS-specific string concatenation bugs.",
+      "source": "Python Standard Library — pathlib",
+      "accuracyBoundary": "Exact across POSIX and Windows platforms.",
+      "decides": "Portable path composition and metadata extraction."
+    },
+    {
+      "id": "context-manager-and-modes",
+      "statement": "Opening files with `with open(..., encoding='utf-8') as f:` guarantees deterministic closure; mode 'w' truncates existing content while mode 'a' appends.",
+      "source": "Python Built-in Functions — open()",
+      "accuracyBoundary": "Exact for all Python 3 text I/O streams.",
+      "decides": "Whether existing log records are preserved and file descriptors closed."
+    },
+    {
+      "id": "csv-structured-parsing",
+      "statement": "csv.DictReader parses RFC 4180 CSV rows (including quoted commas) into header-keyed dicts, unlike naive line.split(',').",
+      "source": "Python Standard Library — csv",
+      "accuracyBoundary": "Exact for standard quoted CSV datasets.",
+      "decides": "Accurate field parsing when values contain embedded commas."
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "id": "py-09-object-oriented-programming",
+  "title": "Class Blueprint Factory",
+  "version": "1.0.0",
+  "entry": "game/index.html",
+  "platforms": ["desktop", "phone"],
+  "orientation": "any",
+  "i18n": {
+    "default": "en",
+    "locales": ["en"]
+  },
+  "claims": {
+    "knowledge": true,
+    "agents": false
+  },
+  "catalogue": {
+    "setting": "terminal-workbench-oop-factory",
+    "era": "modern-developer-desk",
+    "coreVerb": "instantiate-inherit-and-dispatch-objects",
+    "layout": "blueprint-and-instance-inspector",
+    "paletteFamily": "terracotta-craft-grid"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "py-10-modules-and-packages",
+  "title": "Namespace Import Graph",
+  "version": "1.0.0",
+  "entry": "game/index.html",
+  "platforms": ["desktop", "phone"],
+  "orientation": "any",
+  "i18n": {
+    "default": "en",
+    "locales": ["en"]
+  },
+  "claims": {
+    "knowledge": true,
+    "agents": false
+  },
+  "catalogue": {
+    "setting": "terminal-workbench-import-graph",
+    "era": "modern-developer-desk",
+    "coreVerb": "resolve-modules-namespaces-and-packages",
+    "layout": "tree-and-namespace-resolver",
+    "paletteFamily": "terracotta-craft-grid"
+  }
+}

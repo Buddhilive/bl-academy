@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Class Blueprint Factory</title>
+  <style>
+    :root {
+      --bg: #12100f;
+      --grid: rgba(255, 255, 255, 0.04);
+      --panel: #1b1816;
+      --panel-2: #241f1c;
+      --border: #3a312c;
+      --text: #f5f2ed;
+      --muted: #a89f97;
+      --accent: #e07a5f;
+      --accent-strong: #a7452a;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --err: #ef4444;
+    }
+    [data-theme="light"] {
+      --bg: #f6f3ee;
+      --grid: rgba(40, 30, 20, 0.06);
+      --panel: #ffffff;
+      --panel-2: #f1ece4;
+      --border: #d6cdc2;
+      --text: #1c1917;
+      --muted: #57534e;
+      --accent: #a7452a;
+      --accent-strong: #8c361f;
+      --ok: #047857;
+      --warn: #b45309;
+      --err: #b91c1c;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; min-height: 100%;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(to right, var(--grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: var(--text);
+    }
+    .app { max-width: 1020px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 12px 16px; border-radius: 12px; background: var(--panel); border: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .badge {
+      font-family: ui-monospace, monospace; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px;
+      background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent);
+      border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+    }
+    h1 { margin: 0; font-size: 17px; }
+    .hud { display: flex; gap: 8px; font-family: ui-monospace, monospace; font-size: 12px; }
+    .pill { padding: 4px 10px; border-radius: 8px; background: var(--panel-2); border: 1px solid var(--border); }
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .spec-bar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 12px 14px; border-radius: 10px; background: var(--panel-2); border: 1px solid var(--border);
+    }
+    .spec-title { font-family: ui-monospace, monospace; font-size: 12px; color: var(--accent); text-transform: uppercase; font-weight: 700; }
+    .target-pill {
+      padding: 6px 12px; border-radius: 8px; background: rgba(16, 185, 129, 0.14);
+      border: 1px solid var(--ok); color: var(--ok); font-family: ui-monospace, monospace; font-weight: 800; font-size: 13px;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1.15fr 1fr; gap: 14px; }
+    @media (max-width: 780px) { .grid-2 { grid-template-columns: 1fr; } }
+    .code-box {
+      padding: 14px; border-radius: 12px; background: #0c0b0a; border: 1px solid var(--border);
+      font-family: ui-monospace, monospace; font-size: 13px; line-height: 1.6; color: #f5f2ed; white-space: pre-wrap;
+    }
+    .code-box .hl { color: #fde68a; font-weight: 700; background: rgba(224, 122, 95, 0.24); padding: 1px 5px; border-radius: 4px; }
+    .inspector {
+      display: flex; flex-direction: column; gap: 8px;
+      padding: 12px; border-radius: 12px; background: var(--panel-2); border: 1px solid var(--border);
+      font-family: ui-monospace, monospace; font-size: 12px;
+    }
+    .inst-card {
+      padding: 9px 11px; border-radius: 8px; background: var(--panel); border: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 3px;
+    }
+    .inst-card.ok { border-color: var(--ok); }
+    .inst-card.err { border-color: var(--err); }
+    .inst-head { font-size: 10px; color: var(--accent); font-weight: 700; }
+    .seg { display: flex; flex-wrap: wrap; gap: 8px; }
+    .seg button {
+      font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 700;
+      padding: 9px 13px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--panel-2); color: var(--text); cursor: pointer;
+    }
+    .seg button:hover { border-color: var(--accent); }
+    .seg button.active { background: var(--accent-strong); border-color: var(--accent); color: #fff; }
+    .primary-btn {
+      padding: 12px 18px; font-size: 14px; font-weight: 700; border: none; border-radius: 10px;
+      background: var(--accent-strong); color: #fff; cursor: pointer;
+    }
+    .primary-btn:hover { filter: brightness(1.1); }
+    .status { padding: 10px 12px; border-radius: 9px; font-size: 13px; font-weight: 600; display: none; }
+    .status.show { display: block; }
+    .status.ok { background: rgba(16, 185, 129, 0.16); border: 1px solid var(--ok); color: var(--ok); }
+    .status.err { background: rgba(239, 68, 68, 0.14); border: 1px solid var(--err); color: var(--err); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">
+        <span class="badge">LAB 09</span>
+        <h1>Class Blueprint Factory</h1>
+      </div>
+      <div class="hud">
+        <span class="pill" id="hud-stage">Blueprint 1 / 6</span>
+        <span class="pill" id="hud-score">Score: 100</span>
+      </div>
+    </div>
+
+    <section class="card">
+      <div class="spec-bar">
+        <div>
+          <div class="spec-title" id="bp-title">Blueprint</div>
+          <p id="bp-desc" style="margin:4px 0 0;font-size:13px;color:var(--muted);"></p>
+        </div>
+        <div class="target-pill" id="bp-target">Target</div>
+      </div>
+
+      <div class="grid-2">
+        <div class="code-box" id="code-box"></div>
+        <div class="inspector" id="inspector"></div>
+      </div>
+
+      <div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:600;">Select Class Implementation</div>
+        <div class="seg" id="ctrl-seg"></div>
+      </div>
+
+      <div class="status" id="status" role="status" aria-live="polite"></div>
+      <button class="primary-btn" id="btn-build" type="button">Instantiate &amp; Inspect (Enter)</button>
+    </section>
+  </div>
+
+  <script>
+    (() => {
+      const params = new URLSearchParams(window.location.search);
+      const startMs = Date.now();
+      function applyTheme(t) {
+        document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
+      }
+      applyTheme(params.get('theme') || 'dark');
+      window.addEventListener('message', (e) => {
+        if (!e.data || typeof e.data !== 'object') return;
+        if (e.data.type === 'bl:theme') applyTheme(e.data.theme);
+        if (e.data.type === 'bl:restart') restartGame();
+      });
+
+      function beep(freq, dur, type = 'triangle') {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          const ctx = new AC();
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = type;
+          osc.frequency.value = freq;
+          g.gain.setValueAtTime(0.05, ctx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+          osc.connect(g); g.connect(ctx.destination);
+          osc.start(); osc.stop(ctx.currentTime + dur);
+        } catch {}
+      }
+
+      const BLUEPRINTS = [
+        {
+          title: 'Blueprint 1 — Instance Isolation vs Shared Class List',
+          desc: 'We create two Robot instances and add "lidar" to bot_a.sensors. Keep bot_b.sensors empty!',
+          target: 'bot_a.sensors == ["lidar"], bot_b.sensors == []',
+          defaultChoice: 'class-attr',
+          options: [
+            { id: 'class-attr', label: 'sensors = []  (class attribute)' },
+            { id: 'inst-attr', label: 'self.sensors = []  (inside __init__)' },
+          ],
+          eval(ch) {
+            if (ch === 'inst-attr') return {
+              code: `class Robot:\n    def __init__(self, name):\n        self.name = name\n        <span class="hl">self.sensors = []</span>`,
+              cards: [
+                { head: 'bot_a.__dict__', body: "{'name': 'A1', 'sensors': ['lidar']}", state: 'ok' },
+                { head: 'bot_b.__dict__', body: "{'name': 'B2', 'sensors': []}", state: 'ok' },
+              ],
+              ok: true,
+              msg: 'Initializing self.sensors = [] in __init__ gives every instance its own list in __dict__.'
+            };
+            return {
+              code: `class Robot:\n    <span class="hl">sensors = []  # shared on class!</span>\n    def __init__(self, name):\n        self.name = name`,
+              cards: [
+                { head: 'Robot.__dict__ (SHARED)', body: "sensors = ['lidar']  ◀ BOTH BOTS SEE THIS!", state: 'err' },
+                { head: 'bot_b.sensors', body: "['lidar']  (LEAKED FROM bot_a!)", state: 'err' },
+              ],
+              ok: false,
+              msg: 'A mutable class attribute is shared by every instance — mutating bot_a.sensors polluted bot_b!'
+            };
+          },
+        },
+        {
+          title: 'Blueprint 2 — The self Parameter in Methods',
+          desc: 'Calling car.drive(50) should increase car.miles from 100 to 150 without TypeError.',
+          target: 'car.miles == 150',
+          defaultChoice: 'no-self',
+          options: [
+            { id: 'no-self', label: 'def drive(km): miles += km' },
+            { id: 'with-self', label: 'def drive(self, km): self.miles += km' },
+            { id: 'cls', label: 'def drive(self, km): miles = km' },
+          ],
+          eval(ch) {
+            if (ch === 'with-self') return {
+              code: `class Car:\n    def __init__(self, miles):\n        self.miles = miles\n    <span class="hl">def drive(self, km):\n        self.miles += km</span>`,
+              cards: [
+                { head: 'car.drive(50) → Car.drive(car, 50)', body: 'self.miles updated: 100 → 150', state: 'ok' },
+              ],
+              ok: true,
+              msg: 'Python automatically passes the instance as the first argument (self) to instance methods.'
+            };
+            if (ch === 'no-self') return {
+              code: `class Car:\n    <span class="hl">def drive(km):\n        miles += km</span>`,
+              cards: [
+                { head: 'RUNTIME ERROR', body: 'TypeError: drive() takes 1 positional argument but 2 were given', state: 'err' },
+              ],
+              ok: false,
+              msg: 'Python implicitly passes car as argument #1, so omitting self causes a TypeError!'
+            };
+            return {
+              code: `class Car:\n    <span class="hl">def drive(self, km):\n        miles = km  # local variable!</span>`,
+              cards: [
+                { head: 'car.miles', body: '100  (unchanged — wrote to local miles instead of self.miles)', state: 'err' },
+              ],
+              ok: false,
+              msg: 'Without self., assigning miles = km creates a temporary local variable and leaves self.miles untouched.'
+            };
+          },
+        },
+        {
+          title: 'Blueprint 3 — Human-Readable __str__()',
+          desc: 'print(Dog("Miles", 4)) should display "Miles is 4 years old" instead of a memory address.',
+          target: 'str(dog) == "Miles is 4 years old"',
+          defaultChoice: 'none',
+          options: [
+            { id: 'none', label: 'No __str__ method' },
+            { id: 'print', label: 'def __str__(self): print(f"{self.name} is {self.age} years old")' },
+            { id: 'return', label: 'def __str__(self): return f"{self.name} is {self.age} years old"' },
+          ],
+          eval(ch) {
+            if (ch === 'return') return {
+              code: `class Dog:\n    <span class="hl">def __str__(self):\n        return f"{self.name} is {self.age} years old"</span>`,
+              cards: [
+                { head: 'print(Dog("Miles", 4))', body: '"Miles is 4 years old"', state: 'ok' },
+              ],
+              ok: true,
+              msg: '__str__ must return a str; print() calls str(obj) under the hood.'
+            };
+            if (ch === 'print') return {
+              code: `class Dog:\n    <span class="hl">def __str__(self):\n        print(f"{self.name} is {self.age} years old")</span>`,
+              cards: [
+                { head: 'RUNTIME ERROR', body: 'TypeError: __str__ returned non-string (type NoneType)', state: 'err' },
+              ],
+              ok: false,
+              msg: '__str__ must RETURN a string, not print() (which returns None)!'
+            };
+            return {
+              code: `class Dog:\n    def __init__(self, name, age):\n        self.name, self.age = name, age`,
+              cards: [
+                { head: 'print(Dog("Miles", 4))', body: '<__main__.Dog object at 0x000001A4F>', state: 'err' },
+              ],
+              ok: false,
+              msg: 'Default object.__str__ only prints the class name and memory address.'
+            };
+          },
+        },
+        {
+          title: 'Blueprint 4 — Inheritance & isinstance()',
+          desc: 'Make ElectricCar inherit from Car so ev.brand works and isinstance(ev, Car) is True.',
+          target: 'isinstance(ev, Car) == True',
+          defaultChoice: 'plain',
+          options: [
+            { id: 'plain', label: 'class ElectricCar:' },
+            { id: 'inherit', label: 'class ElectricCar(Car):' },
+            { id: 'call', label: 'class ElectricCar = Car()' },
+          ],
+          eval(ch) {
+            if (ch === 'inherit') return {
+              code: `class Car:\n    wheels = 4\n<span class="hl">class ElectricCar(Car):</span>\n    pass`,
+              cards: [
+                { head: 'MRO Chain', body: 'ElectricCar → Car → object', state: 'ok' },
+                { head: 'isinstance(ev, Car)', body: 'True  (wheels == 4 inherited)', state: 'ok' },
+              ],
+              ok: true,
+              msg: 'Listing the parent class in parentheses establishes inheritance and the Method Resolution Order.'
+            };
+            return {
+              code: `<span class="hl">${ch === 'plain' ? 'class ElectricCar:' : 'class ElectricCar = Car()'}</span>`,
+              cards: [
+                { head: ch === 'plain' ? 'isinstance(ev, Car)' : 'SYNTAX ERROR', body: ch === 'plain' ? 'False (not a subclass of Car)' : 'SyntaxError: invalid syntax', state: 'err' },
+              ],
+              ok: false,
+              msg: 'Pass the parent class name in parentheses: class ElectricCar(Car):.'
+            };
+          },
+        },
+        {
+          title: 'Blueprint 5 — Extending Parent __init__ with super()',
+          desc: 'ElectricCar adds battery_kwh while preserving Car.__init__(brand). Avoid losing self.brand!',
+          target: 'ev.brand == "Rivian" & ev.battery_kwh == 135',
+          defaultChoice: 'overwrite',
+          options: [
+            { id: 'overwrite', label: 'def __init__(self, brand, kwh): self.battery_kwh = kwh' },
+            { id: 'super', label: 'def __init__(self, brand, kwh): super().__init__(brand); self.battery_kwh = kwh' },
+          ],
+          eval(ch) {
+            if (ch === 'super') return {
+              code: `class ElectricCar(Car):\n    def __init__(self, brand, kwh):\n        <span class="hl">super().__init__(brand)</span>\n        self.battery_kwh = kwh`,
+              cards: [
+                { head: 'ev.__dict__', body: "{'brand': 'Rivian', 'battery_kwh': 135}", state: 'ok' },
+              ],
+              ok: true,
+              msg: 'super().__init__(brand) delegates parent setup cleanly before adding subclass attributes.'
+            };
+            return {
+              code: `class ElectricCar(Car):\n    def __init__(self, brand, kwh):\n        <span class="hl">self.battery_kwh = kwh  # Car.__init__ skipped!</span>`,
+              cards: [
+                { head: 'ev.brand', body: "AttributeError: 'ElectricCar' object has no attribute 'brand'", state: 'err' },
+              ],
+              ok: false,
+              msg: 'Overriding __init__ without calling super().__init__() skips initializing self.brand!'
+            };
+          },
+        },
+        {
+          title: 'Blueprint 6 — Polymorphic Fleet Dispatch',
+          desc: 'Loop [Dog(), Cat()] and call pet.speak() to get ["Woof!", "Meow!"] with zero if/elif type checks.',
+          target: '[p.speak() for p in pets] == ["Woof!", "Meow!"]',
+          defaultChoice: 'override',
+          options: [
+            { id: 'inherited', label: 'Keep Animal.speak() ("...") on both' },
+            { id: 'override', label: 'Override speak() in Dog ("Woof!") & Cat ("Meow!")' },
+            { id: 'rename', label: 'Use dog.bark() and cat.meow() separately' },
+          ],
+          eval(ch) {
+            if (ch === 'override') return {
+              code: `<span class="hl">[p.speak() for p in [Dog(), Cat()]]</span>`,
+              cards: [
+                { head: 'Dynamic Dispatch', body: 'Dog.speak() → "Woof!", Cat.speak() → "Meow!"', state: 'ok' },
+              ],
+              ok: true,
+              msg: 'Polymorphism lets uniform caller code invoke each subclass’s overridden speak() automatically.'
+            };
+            return {
+              code: `<span class="hl">[p.speak() for p in [Dog(), Cat()]]</span>`,
+              cards: [
+                { head: 'Output', body: ch === 'inherited' ? '["...", "..."]  (not specialized)' : "AttributeError: 'Dog' has no attribute 'speak'", state: 'err' },
+              ],
+              ok: false,
+              msg: 'Polymorphism relies on subclasses sharing the same method interface (speak) with specialized implementations.'
+            };
+          },
+        },
+      ];
+
+      let idx = 0;
+      let score = 100;
+      let passed = false;
+      let choice = '';
+
+      const elStage = document.getElementById('hud-stage');
+      const elScore = document.getElementById('hud-score');
+      const elTitle = document.getElementById('bp-title');
+      const elDesc = document.getElementById('bp-desc');
+      const elTarget = document.getElementById('bp-target');
+      const elCode = document.getElementById('code-box');
+      const elInsp = document.getElementById('inspector');
+      const elSeg = document.getElementById('ctrl-seg');
+      const elStatus = document.getElementById('status');
+      const elBtn = document.getElementById('btn-build');
+
+      function loadBp(i) {
+        idx = i;
+        passed = false;
+        choice = BLUEPRINTS[idx].defaultChoice;
+        if (idx === 5) choice = 'inherited';
+        elStatus.className = 'status';
+        elStatus.textContent = '';
+        elBtn.textContent = 'Instantiate & Inspect (Enter)';
+        render();
+      }
+
+      function render() {
+        const b = BLUEPRINTS[idx];
+        const res = b.eval(choice);
+        elStage.textContent = `Blueprint ${idx + 1} / ${BLUEPRINTS.length}`;
+        elScore.textContent = `Score: ${score}`;
+        elTitle.textContent = b.title;
+        elDesc.textContent = b.desc;
+        elTarget.textContent = b.target;
+        elCode.innerHTML = res.code;
+        elInsp.innerHTML = res.cards.map((c) => `
+          <div class="inst-card ${c.state}">
+            <span class="inst-head">${c.head}</span>
+            <strong>${c.body}</strong>
+          </div>
+        `).join('');
+
+        elSeg.innerHTML = '';
+        b.options.forEach((o) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = o.label;
+          if (choice === o.id) btn.classList.add('active');
+          btn.onclick = () => { beep(560, 0.04); choice = o.id; render(); };
+          elSeg.appendChild(btn);
+        });
+      }
+
+      function verify() {
+        if (passed) {
+          if (idx < BLUEPRINTS.length - 1) loadBp(idx + 1);
+          else restartGame();
+          return;
+        }
+        const res = BLUEPRINTS[idx].eval(choice);
+        if (res.ok) {
+          beep(880, 0.14);
+          passed = true;
+          const isFinal = idx === BLUEPRINTS.length - 1;
+          elStatus.textContent = res.msg;
+          elStatus.className = 'status show ok';
+          elBtn.textContent = isFinal ? 'Play Again' : 'Next Blueprint →';
+          if (isFinal && window.parent && window.parent !== window) {
+            const stars = score >= 85 ? 3 : score >= 55 ? 2 : 1;
+            window.parent.postMessage({
+              type: 'ga:win',
+              score,
+              maxScore: 100,
+              stars,
+              durationMs: Date.now() - startMs,
+              summary: 'Built Python classes with isolated instance state, self binding, __str__, inheritance, super(), and polymorphism.',
+            }, '*');
+          }
+        } else {
+          beep(190, 0.16, 'sawtooth');
+          score = Math.max(0, score - 12);
+          elScore.textContent = `Score: ${score}`;
+          elStatus.textContent = res.msg;
+          elStatus.className = 'status show err';
+        }
+      }
+
+      function restartGame() {
+        score = 100;
+        loadBp(0);
+      }
+
+      elBtn.addEventListener('click', verify);
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && document.activeElement?.tagName !== 'BUTTON') verify();
+      });
+
+      loadBp(0);
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'ga:ready', buildId: '1.0.0', version: '1.0.0' }, '*');
+      }
+    })();
+  </script>
+</body>
+</html>

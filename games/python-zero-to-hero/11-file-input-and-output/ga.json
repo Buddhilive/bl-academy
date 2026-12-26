@@ -1,0 +1,23 @@
+{
+  "id": "py-11-file-input-and-output",
+  "title": "Pathlib & Stream Vault",
+  "version": "1.0.0",
+  "entry": "game/index.html",
+  "platforms": ["desktop", "phone"],
+  "orientation": "any",
+  "i18n": {
+    "default": "en",
+    "locales": ["en"]
+  },
+  "claims": {
+    "knowledge": true,
+    "agents": false
+  },
+  "catalogue": {
+    "setting": "terminal-workbench-io-vault",
+    "era": "modern-developer-desk",
+    "coreVerb": "compose-paths-manage-streams-and-parse-csv",
+    "layout": "vfs-and-stream-workbench",
+    "paletteFamily": "terracotta-craft-grid"
+  }
+}

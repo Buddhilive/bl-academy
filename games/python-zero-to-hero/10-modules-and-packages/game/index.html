@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Namespace Import Graph</title>
+  <style>
+    :root {
+      --bg: #12100f;
+      --grid: rgba(255, 255, 255, 0.04);
+      --panel: #1b1816;
+      --panel-2: #241f1c;
+      --border: #3a312c;
+      --text: #f5f2ed;
+      --muted: #a89f97;
+      --accent: #e07a5f;
+      --accent-strong: #a7452a;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --err: #ef4444;
+    }
+    [data-theme="light"] {
+      --bg: #f6f3ee;
+      --grid: rgba(40, 30, 20, 0.06);
+      --panel: #ffffff;
+      --panel-2: #f1ece4;
+      --border: #d6cdc2;
+      --text: #1c1917;
+      --muted: #57534e;
+      --accent: #a7452a;
+      --accent-strong: #8c361f;
+      --ok: #047857;
+      --warn: #b45309;
+      --err: #b91c1c;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; min-height: 100%;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(to right, var(--grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: var(--text);
+    }
+    .app { max-width: 1020px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 12px 16px; border-radius: 12px; background: var(--panel); border: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .badge {
+      font-family: ui-monospace, monospace; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px;
+      background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent);
+      border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+    }
+    h1 { margin: 0; font-size: 17px; }
+    .hud { display: flex; gap: 8px; font-family: ui-monospace, monospace; font-size: 12px; }
+    .pill { padding: 4px 10px; border-radius: 8px; background: var(--panel-2); border: 1px solid var(--border); }
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .spec-bar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 12px 14px; border-radius: 10px; background: var(--panel-2); border: 1px solid var(--border);
+    }
+    .spec-title { font-family: ui-monospace, monospace; font-size: 12px; color: var(--accent); text-transform: uppercase; font-weight: 700; }
+    .target-pill {
+      padding: 6px 12px; border-radius: 8px; background: rgba(16, 185, 129, 0.14);
+      border: 1px solid var(--ok); color: var(--ok); font-family: ui-monospace, monospace; font-weight: 800; font-size: 13px;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1.15fr 1fr; gap: 14px; }
+    @media (max-width: 780px) { .grid-2 { grid-template-columns: 1fr; } }
+    .code-box {
+      padding: 14px; border-radius: 12px; background: #0c0b0a; border: 1px solid var(--border);
+      font-family: ui-monospace, monospace; font-size: 13px; line-height: 1.6; color: #f5f2ed; white-space: pre-wrap;
+    }
+    .code-box .hl { color: #fde68a; font-weight: 700; background: rgba(224, 122, 95, 0.24); padding: 1px 5px; border-radius: 4px; }
+    .resolver {
+      display: flex; flex-direction: column; gap: 8px;
+      padding: 12px; border-radius: 12px; background: var(--panel-2); border: 1px solid var(--border);
+      font-family: ui-monospace, monospace; font-size: 12px;
+    }
+    .res-node {
+      padding: 9px 11px; border-radius: 8px; background: var(--panel); border: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 3px;
+    }
+    .res-node.ok { border-color: var(--ok); }
+    .res-node.err { border-color: var(--err); }
+    .res-head { font-size: 10px; color: var(--accent); font-weight: 700; }
+    .seg { display: flex; flex-wrap: wrap; gap: 8px; }
+    .seg button {
+      font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 700;
+      padding: 9px 13px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--panel-2); color: var(--text); cursor: pointer;
+    }
+    .seg button:hover { border-color: var(--accent); }
+    .seg button.active { background: var(--accent-strong); border-color: var(--accent); color: #fff; }
+    .primary-btn {
+      padding: 12px 18px; font-size: 14px; font-weight: 700; border: none; border-radius: 10px;
+      background: var(--accent-strong); color: #fff; cursor: pointer;
+    }
+    .primary-btn:hover { filter: brightness(1.1); }
+    .status { padding: 10px 12px; border-radius: 9px; font-size: 13px; font-weight: 600; display: none; }
+    .status.show { display: block; }
+    .status.ok { background: rgba(16, 185, 129, 0.16); border: 1px solid var(--ok); color: var(--ok); }
+    .status.err { background: rgba(239, 68, 68, 0.14); border: 1px solid var(--err); color: var(--err); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">
+        <span class="badge">LAB 10</span>
+        <h1>Namespace Import Graph</h1>
+      </div>
+      <div class="hud">
+        <span class="pill" id="hud-stage">Graph 1 / 6</span>
+        <span class="pill" id="hud-score">Score: 100</span>
+      </div>
+    </div>
+
+    <section class="card">
+      <div class="spec-bar">
+        <div>
+          <div class="spec-title" id="g-title">Graph</div>
+          <p id="g-desc" style="margin:4px 0 0;font-size:13px;color:var(--muted);"></p>
+        </div>
+        <div class="target-pill" id="g-target">Target</div>
+      </div>
+
+      <div class="grid-2">
+        <div class="code-box" id="code-box"></div>
+        <div class="resolver" id="resolver"></div>
+      </div>
+
+      <div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:600;">Choose Module / Import Fix</div>
+        <div class="seg" id="ctrl-seg"></div>
+      </div>
+
+      <div class="status" id="status" role="status" aria-live="polite"></div>
+      <button class="primary-btn" id="btn-resolve" type="button">Resolve Import Graph (Enter)</button>
+    </section>
+  </div>
+
+  <script>
+    (() => {
+      const params = new URLSearchParams(window.location.search);
+      const startMs = Date.now();
+      function applyTheme(t) {
+        document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
+      }
+      applyTheme(params.get('theme') || 'dark');
+      window.addEventListener('message', (e) => {
+        if (!e.data || typeof e.data !== 'object') return;
+        if (e.data.type === 'bl:theme') applyTheme(e.data.theme);
+        if (e.data.type === 'bl:restart') restartGame();
+      });
+
+      function beep(freq, dur, type = 'triangle') {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          const ctx = new AC();
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = type;
+          osc.frequency.value = freq;
+          g.gain.setValueAtTime(0.05, ctx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+          osc.connect(g); g.connect(ctx.destination);
+          osc.start(); osc.stop(ctx.currentTime + dur);
+        } catch {}
+      }
+
+      const GRAPHS = [
+        {
+          title: 'Graph 1 — Standard Library Shadowing Trap',
+          desc: 'main.py runs import math; math.sqrt(9) but crashes with AttributeError because of a local file in sys.path[0]!',
+          target: 'math.sqrt(9) == 3.0',
+          defaultChoice: 'math.py',
+          options: [
+            { id: 'math.py', label: 'Keep local file named math.py' },
+            { id: 'geometry_math.py', label: 'Rename local file to geometry_math.py' },
+            { id: '3d_math.py', label: 'Rename local file to 3d_math.py' },
+          ],
+          eval(ch) {
+            if (ch === 'geometry_math.py') return {
+              code: `project/\n  ├── main.py  (import math)\n  └── <span class="hl">geometry_math.py</span>`,
+              nodes: [
+                { head: 'sys.path[0] (project/)', body: 'No local math.py → falls through to stdlib', state: 'ok' },
+                { head: 'stdlib/math', body: 'math.sqrt(9) == 3.0 ✓', state: 'ok' },
+              ],
+              ok: true,
+              msg: 'Renaming your local module avoids shadowing Python’s standard library math module!'
+            };
+            if (ch === 'math.py') return {
+              code: `project/\n  ├── main.py  (import math)\n  └── <span class="hl">math.py  # shadows stdlib!</span>`,
+              nodes: [
+                { head: 'sys.path[0] HIT', body: 'Loaded local math.py instead of stdlib!', state: 'err' },
+                { head: 'RUNTIME ERROR', body: "AttributeError: module 'math' has no attribute 'sqrt'", state: 'err' },
+              ],
+              ok: false,
+              msg: 'Python checks the current directory before stdlib, so local math.py shadowed built-in math.'
+            };
+            return {
+              code: `project/\n  └── <span class="hl">3d_math.py</span>\n# import 3d_math → SyntaxError!`,
+              nodes: [
+                { head: 'IDENTIFIER RULE', body: 'Module filenames cannot begin with a digit (3d_math).', state: 'err' },
+              ],
+              ok: false,
+              msg: 'Python module names must be valid identifiers and cannot start with a number.'
+            };
+          },
+        },
+        {
+          title: 'Graph 2 — Qualified Module Namespace',
+          desc: 'main.py runs import adder. Call the add(10, 5) function inside adder’s namespace.',
+          target: 'result == 15',
+          defaultChoice: 'bare',
+          options: [
+            { id: 'bare', label: 'result = add(10, 5)' },
+            { id: 'dot', label: 'result = adder.add(10, 5)' },
+            { id: 'file', label: 'result = adder.py.add(10, 5)' },
+          ],
+          eval(ch) {
+            if (ch === 'dot') return {
+              code: `import adder\n<span class="hl">result = adder.add(10, 5)</span>`,
+              nodes: [
+                { head: 'CALLER NAMESPACE', body: "{'adder': <module 'adder'>}", state: 'ok' },
+                { head: 'EVALUATION', body: 'adder.add(10, 5) == 15 ✓', state: 'ok' },
+              ],
+              ok: true,
+              msg: 'Plain import binds the module object; dot notation accesses symbols inside its private namespace.'
+            };
+            return {
+              code: `import adder\n<span class="hl">${ch === 'bare' ? 'result = add(10, 5)' : 'result = adder.py.add(10, 5)'}</span>`,
+              nodes: [
+                { head: 'RUNTIME ERROR', body: ch === 'bare' ? "NameError: name 'add' is not defined" : "AttributeError: module 'adder' has no attribute 'py'", state: 'err' },
+              ],
+              ok: false,
+              msg: ch === 'bare' ? 'import adder does not copy add into global scope — qualify it as adder.add.' : 'Never include .py when accessing module attributes.'
+            };
+          },
+        },
+        {
+          title: 'Graph 3 — Disambiguating Colliding Imports with Aliases',
+          desc: 'Both csv_io and json_io define a load() function. Import both without overwriting either!',
+          target: 'Both csv_load() and json_load() callable',
+          defaultChoice: 'overwrite',
+          options: [
+            { id: 'overwrite', label: 'from csv_io import load; from json_io import load' },
+            { id: 'alias', label: 'from csv_io import load as csv_load; from json_io import load as json_load' },
+            { id: 'star', label: 'from csv_io import *; from json_io import *' },
+          ],
+          eval(ch) {
+            if (ch === 'alias') return {
+              code: `<span class="hl">from csv_io import load as csv_load\nfrom json_io import load as json_load</span>`,
+              nodes: [
+                { head: 'CALLER NAMESPACE', body: 'csv_load → csv_io.load | json_load → json_io.load', state: 'ok' },
+              ],
+              ok: true,
+              msg: 'Using as aliases preserves both functions cleanly with zero namespace collision!'
+            };
+            return {
+              code: `<span class="hl">${ch === 'overwrite' ? 'from csv_io import load\nfrom json_io import load' : 'from csv_io import *\nfrom json_io import *'}</span>`,
+              nodes: [
+                { head: 'NAMESPACE COLLISION', body: 'json_io.load silently overwrote csv_io.load!', state: 'err' },
+              ],
+              ok: false,
+              msg: 'Importing two identical symbol names into the same namespace causes the second to overwrite the first.'
+            };
+          },
+        },
+        {
+          title: 'Graph 4 — Multi-Level Package Structure',
+          desc: 'We have analytics/stats/mean.py with __init__.py files. Import avg from analytics.stats.mean.',
+          target: 'avg([2, 4, 6]) == 4.0',
+          defaultChoice: 'flat',
+          options: [
+            { id: 'flat', label: 'import mean' },
+            { id: 'dotted', label: 'from analytics.stats.mean import avg' },
+            { id: 'slash', label: 'from analytics/stats/mean import avg' },
+          ],
+          eval(ch) {
+            if (ch === 'dotted') return {
+              code: `analytics/\n  ├── __init__.py\n  └── stats/\n      ├── __init__.py\n      └── mean.py\n\n<span class="hl">from analytics.stats.mean import avg</span>`,
+              nodes: [
+                { head: 'PACKAGE RESOLUTION', body: 'analytics → stats → mean → avg ✓', state: 'ok' },
+              ],
+              ok: true,
+              msg: 'Python traverses nested packages using dot-separated module paths.'
+            };
+            return {
+              code: `<span class="hl">${ch === 'flat' ? 'import mean' : 'from analytics/stats/mean import avg'}</span>`,
+              nodes: [
+                { head: 'IMPORT ERROR', body: ch === 'flat' ? "ModuleNotFoundError: No module named 'mean'" : 'SyntaxError: invalid syntax (use dots, not slashes)', state: 'err' },
+              ],
+              ok: false,
+              msg: ch === 'flat' ? 'mean.py lives inside analytics.stats, not at the project root.' : 'Import paths use dots (.), never filesystem slashes (/).'
+            };
+          },
+        },
+        {
+          title: 'Graph 5 — Preventing Import-Time Side Effects',
+          desc: 'Importing helper.py accidentally runs its demo code! Guard the demo so it runs ONLY when executed directly.',
+          target: 'import helper stays silent; python helper.py runs demo',
+          defaultChoice: 'unguarded',
+          options: [
+            { id: 'unguarded', label: 'run_demo()  # top-level call' },
+            { id: 'main-guard', label: 'if __name__ == "__main__": run_demo()' },
+            { id: 'always-false', label: 'if __name__ == "helper": run_demo()' },
+          ],
+          eval(ch) {
+            if (ch === 'main-guard') return {
+              code: `def run_demo(): print("Demo!")\n\n<span class="hl">if __name__ == "__main__":\n    run_demo()</span>`,
+              nodes: [
+                { head: 'import helper', body: '__name__ == "helper" → demo skipped ✓', state: 'ok' },
+                { head: 'python helper.py', body: '__name__ == "__main__" → demo runs ✓', state: 'ok' },
+              ],
+              ok: true,
+              msg: 'When imported, __name__ is the module name; when executed directly, __name__ is "__main__".'
+            };
+            return {
+              code: `<span class="hl">${ch === 'unguarded' ? 'run_demo()' : 'if __name__ == "helper": run_demo()'}</span>`,
+              nodes: [
+                { head: 'SIDE EFFECT BUG', body: 'import helper triggered run_demo() unexpectedly!', state: 'err' },
+              ],
+              ok: false,
+              msg: 'Use if __name__ == "__main__": so script entry code never executes during an import.'
+            };
+          },
+        },
+        {
+          title: 'Graph 6 — Package Re-Export in __init__.py',
+          desc: 'Expose format_usd from billing/currency.py directly at package level so users can write from billing import format_usd.',
+          target: 'from billing import format_usd works',
+          defaultChoice: 'empty',
+          options: [
+            { id: 'empty', label: 'Leave billing/__init__.py empty' },
+            { id: 'reexport', label: 'In billing/__init__.py: from .currency import format_usd' },
+            { id: 'wrong', label: 'In billing/__init__.py: import format_usd' },
+          ],
+          eval(ch) {
+            if (ch === 'reexport') return {
+              code: `# billing/__init__.py\n<span class="hl">from .currency import format_usd</span>\n\n# caller.py\nfrom billing import format_usd`,
+              nodes: [
+                { head: 'billing.__dict__', body: "{'format_usd': <function format_usd>} ✓", state: 'ok' },
+              ],
+              ok: true,
+              msg: 'Relative re-exports in __init__.py create a clean public API at the package boundary!'
+            };
+            return {
+              code: `# billing/__init__.py\n<span class="hl">${ch === 'empty' ? '# (empty)' : 'import format_usd'}</span>`,
+              nodes: [
+                { head: 'IMPORT ERROR', body: ch === 'empty' ? "ImportError: cannot import name 'format_usd' from 'billing'" : "ModuleNotFoundError: No module named 'format_usd'", state: 'err' },
+              ],
+              ok: false,
+              msg: 'Use relative import from .currency import format_usd inside billing/__init__.py.'
+            };
+          },
+        },
+      ];
+
+      let idx = 0;
+      let score = 100;
+      let passed = false;
+      let choice = '';
+
+      const elStage = document.getElementById('hud-stage');
+      const elScore = document.getElementById('hud-score');
+      const elTitle = document.getElementById('g-title');
+      const elDesc = document.getElementById('g-desc');
+      const elTarget = document.getElementById('g-target');
+      const elCode = document.getElementById('code-box');
+      const elRes = document.getElementById('resolver');
+      const elSeg = document.getElementById('ctrl-seg');
+      const elStatus = document.getElementById('status');
+      const elBtn = document.getElementById('btn-resolve');
+
+      function loadGraph(i) {
+        idx = i;
+        passed = false;
+        choice = GRAPHS[idx].defaultChoice;
+        elStatus.className = 'status';
+        elStatus.textContent = '';
+        elBtn.textContent = 'Resolve Import Graph (Enter)';
+        render();
+      }
+
+      function render() {
+        const g = GRAPHS[idx];
+        const res = g.eval(choice);
+        elStage.textContent = `Graph ${idx + 1} / ${GRAPHS.length}`;
+        elScore.textContent = `Score: ${score}`;
+        elTitle.textContent = g.title;
+        elDesc.textContent = g.desc;
+        elTarget.textContent = g.target;
+        elCode.innerHTML = res.code;
+        elRes.innerHTML = res.nodes.map((n) => `
+          <div class="res-node ${n.state}">
+            <span class="res-head">${n.head}</span>
+            <strong>${n.body}</strong>
+          </div>
+        `).join('');
+
+        elSeg.innerHTML = '';
+        g.options.forEach((o) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = o.label;
+          if (choice === o.id) btn.classList.add('active');
+          btn.onclick = () => { beep(560, 0.04); choice = o.id; render(); };
+          elSeg.appendChild(btn);
+        });
+      }
+
+      function verify() {
+        if (passed) {
+          if (idx < GRAPHS.length - 1) loadGraph(idx + 1);
+          else restartGame();
+          return;
+        }
+        const res = GRAPHS[idx].eval(choice);
+        if (res.ok) {
+          beep(880, 0.14);
+          passed = true;
+          const isFinal = idx === GRAPHS.length - 1;
+          elStatus.textContent = res.msg;
+          elStatus.className = 'status show ok';
+          elBtn.textContent = isFinal ? 'Play Again' : 'Next Import Graph →';
+          if (isFinal && window.parent && window.parent !== window) {
+            const stars = score >= 85 ? 3 : score >= 55 ? 2 : 1;
+            window.parent.postMessage({
+              type: 'ga:win',
+              score,
+              maxScore: 100,
+              stars,
+              durationMs: Date.now() - startMs,
+              summary: 'Resolved stdlib shadowing, qualified namespaces, alias collisions, nested packages, __main__ guards, and __init__.py re-exports.',
+            }, '*');
+          }
+        } else {
+          beep(190, 0.16, 'sawtooth');
+          score = Math.max(0, score - 12);
+          elScore.textContent = `Score: ${score}`;
+          elStatus.textContent = res.msg;
+          elStatus.className = 'status show err';
+        }
+      }
+
+      function restartGame() {
+        score = 100;
+        loadGraph(0);
+      }
+
+      elBtn.addEventListener('click', verify);
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && document.activeElement?.tagName !== 'BUTTON') verify();
+      });
+
+      loadGraph(0);
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'ga:ready', buildId: '1.0.0', version: '1.0.0' }, '*');
+      }
+    })();
+  </script>
+</body>
+</html>

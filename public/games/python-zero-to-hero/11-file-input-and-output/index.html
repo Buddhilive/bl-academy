@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pathlib &amp; Stream Vault</title>
+  <style>
+    :root {
+      --bg: #12100f;
+      --grid: rgba(255, 255, 255, 0.04);
+      --panel: #1b1816;
+      --panel-2: #241f1c;
+      --border: #3a312c;
+      --text: #f5f2ed;
+      --muted: #a89f97;
+      --accent: #e07a5f;
+      --accent-strong: #a7452a;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --err: #ef4444;
+    }
+    [data-theme="light"] {
+      --bg: #f6f3ee;
+      --grid: rgba(40, 30, 20, 0.06);
+      --panel: #ffffff;
+      --panel-2: #f1ece4;
+      --border: #d6cdc2;
+      --text: #1c1917;
+      --muted: #57534e;
+      --accent: #a7452a;
+      --accent-strong: #8c361f;
+      --ok: #047857;
+      --warn: #b45309;
+      --err: #b91c1c;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; min-height: 100%;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(to right, var(--grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: var(--text);
+    }
+    .app { max-width: 1020px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 12px 16px; border-radius: 12px; background: var(--panel); border: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .badge {
+      font-family: ui-monospace, monospace; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px;
+      background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent);
+      border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+    }
+    h1 { margin: 0; font-size: 17px; }
+    .hud { display: flex; gap: 8px; font-family: ui-monospace, monospace; font-size: 12px; }
+    .pill { padding: 4px 10px; border-radius: 8px; background: var(--panel-2); border: 1px solid var(--border); }
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .spec-bar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 12px 14px; border-radius: 10px; background: var(--panel-2); border: 1px solid var(--border);
+    }
+    .spec-title { font-family: ui-monospace, monospace; font-size: 12px; color: var(--accent); text-transform: uppercase; font-weight: 700; }
+    .target-pill {
+      padding: 6px 12px; border-radius: 8px; background: rgba(16, 185, 129, 0.14);
+      border: 1px solid var(--ok); color: var(--ok); font-family: ui-monospace, monospace; font-weight: 800; font-size: 13px;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1.15fr 1fr; gap: 14px; }
+    @media (max-width: 780px) { .grid-2 { grid-template-columns: 1fr; } }
+    .code-box {
+      padding: 14px; border-radius: 12px; background: #0c0b0a; border: 1px solid var(--border);
+      font-family: ui-monospace, monospace; font-size: 13px; line-height: 1.6; color: #f5f2ed; white-space: pre-wrap;
+    }
+    .code-box .hl { color: #fde68a; font-weight: 700; background: rgba(224, 122, 95, 0.24); padding: 1px 5px; border-radius: 4px; }
+    .disk {
+      display: flex; flex-direction: column; gap: 8px;
+      padding: 12px; border-radius: 12px; background: var(--panel-2); border: 1px solid var(--border);
+      font-family: ui-monospace, monospace; font-size: 12px;
+    }
+    .disk-node {
+      padding: 9px 11px; border-radius: 8px; background: var(--panel); border: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 3px;
+    }
+    .disk-node.ok { border-color: var(--ok); }
+    .disk-node.err { border-color: var(--err); }
+    .disk-head { font-size: 10px; color: var(--accent); font-weight: 700; }
+    .seg { display: flex; flex-wrap: wrap; gap: 8px; }
+    .seg button {
+      font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 700;
+      padding: 9px 13px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--panel-2); color: var(--text); cursor: pointer;
+    }
+    .seg button:hover { border-color: var(--accent); }
+    .seg button.active { background: var(--accent-strong); border-color: var(--accent); color: #fff; }
+    .primary-btn {
+      padding: 12px 18px; font-size: 14px; font-weight: 700; border: none; border-radius: 10px;
+      background: var(--accent-strong); color: #fff; cursor: pointer;
+    }
+    .primary-btn:hover { filter: brightness(1.1); }
+    .status { padding: 10px 12px; border-radius: 9px; font-size: 13px; font-weight: 600; display: none; }
+    .status.show { display: block; }
+    .status.ok { background: rgba(16, 185, 129, 0.16); border: 1px solid var(--ok); color: var(--ok); }
+    .status.err { background: rgba(239, 68, 68, 0.14); border: 1px solid var(--err); color: var(--err); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">
+        <span class="badge">LAB 11</span>
+        <h1>Pathlib &amp; Stream Vault</h1>
+      </div>
+      <div class="hud">
+        <span class="pill" id="hud-stage">Vault 1 / 6</span>
+        <span class="pill" id="hud-score">Score: 100</span>
+      </div>
+    </div>
+
+    <section class="card">
+      <div class="spec-bar">
+        <div>
+          <div class="spec-title" id="v-title">Vault</div>
+          <p id="v-desc" style="margin:4px 0 0;font-size:13px;color:var(--muted);"></p>
+        </div>
+        <div class="target-pill" id="v-target">Target</div>
+      </div>
+
+      <div class="grid-2">
+        <div class="code-box" id="code-box"></div>
+        <div class="disk" id="disk-box"></div>
+      </div>
+
+      <div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:600;">Choose File I/O Operation</div>
+        <div class="seg" id="ctrl-seg"></div>
+      </div>
+
+      <div class="status" id="status" role="status" aria-live="polite"></div>
+      <button class="primary-btn" id="btn-flush" type="button">Flush to Disk &amp; Verify (Enter)</button>
+    </section>
+  </div>
+
+  <script>
+    (() => {
+      const params = new URLSearchParams(window.location.search);
+      const startMs = Date.now();
+      function applyTheme(t) {
+        document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
+      }
+      applyTheme(params.get('theme') || 'dark');
+      window.addEventListener('message', (e) => {
+        if (!e.data || typeof e.data !== 'object') return;
+        if (e.data.type === 'bl:theme') applyTheme(e.data.theme);
+        if (e.data.type === 'bl:restart') restartGame();
+      });
+
+      function beep(freq, dur, type = 'triangle') {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          const ctx = new AC();
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = type;
+          osc.frequency.value = freq;
+          g.gain.setValueAtTime(0.05, ctx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+          osc.connect(g); g.connect(ctx.destination);
+          osc.start(); osc.stop(ctx.currentTime + dur);
+        } catch {}
+      }
+
+      const VAULTS = [
+        {
+          title: 'Vault 1 — Cross-Platform Path Joining',
+          desc: 'Build a portable path to ~/analytics/metrics.csv that works cleanly on both Linux/macOS and Windows.',
+          target: 'Portable Path object (zero escape bugs)',
+          defaultChoice: 'backslash',
+          options: [
+            { id: 'backslash', label: '"C:\\new\\analytics\\metrics.csv"  # unescaped \\n!' },
+            { id: 'pathlib', label: 'Path.home() / "analytics" / "metrics.csv"' },
+            { id: 'plus', label: 'Path.home() + "/analytics/metrics.csv"' },
+          ],
+          eval(ch) {
+            if (ch === 'pathlib') return {
+              code: `from pathlib import Path\n<span class="hl">p = Path.home() / "analytics" / "metrics.csv"</span>`,
+              nodes: [
+                { head: 'POSIX', body: '/home/user/analytics/metrics.csv ✓', state: 'ok' },
+                { head: 'WINDOWS', body: 'C:\\Users\\user\\analytics\\metrics.csv ✓', state: 'ok' },
+              ],
+              ok: true,
+              msg: 'pathlib’s / operator automatically handles OS separators without backslash escape bugs.'
+            };
+            return {
+              code: `<span class="hl">${ch === 'backslash' ? 'p = "C:\\new\\analytics\\metrics.csv"' : 'p = Path.home() + "/analytics/metrics.csv"'}</span>`,
+              nodes: [
+                { head: ch === 'backslash' ? 'ESCAPE CORRUPTION' : 'RUNTIME ERROR', body: ch === 'backslash' ? '\\n became a newline character inside the path!' : "TypeError: unsupported operand type(s) for +: 'PosixPath' and 'str'", state: 'err' },
+              ],
+              ok: false,
+              msg: ch === 'backslash' ? 'Unescaped \\n in a string literal inserts a newline! Use Path /.' : 'Path objects join with /, not +.'
+            };
+          },
+        },
+        {
+          title: 'Vault 2 — Extracting Path Metadata',
+          desc: 'Given p = Path("/data/report_2026.csv"), extract ONLY the base filename without extension ("report_2026").',
+          target: '"report_2026"',
+          defaultChoice: 'name',
+          options: [
+            { id: 'name', label: 'p.name' },
+            { id: 'stem', label: 'p.stem' },
+            { id: 'suffix', label: 'p.suffix' },
+          ],
+          eval(ch) {
+            const val = ch === 'name' ? '"report_2026.csv"' : ch === 'stem' ? '"report_2026"' : '".csv"';
+            const ok = ch === 'stem';
+            return {
+              code: `p = Path("/data/report_2026.csv")\n<span class="hl">base = p.${ch}</span>`,
+              nodes: [
+                { head: `p.${ch}`, body: `${val} ${ok ? '✓' : '(not the bare stem)'}`, state: ok ? 'ok' : 'err' },
+              ],
+              ok,
+              msg: ok ? '.stem strips the suffix cleanly; .name keeps it and .suffix returns only ".csv".' : `p.${ch} returned ${val} instead of "report_2026".`
+            };
+          },
+        },
+        {
+          title: 'Vault 3 — Append vs Overwrite File Mode',
+          desc: 'audit.log already holds "BOOT OK\\n". Add "LOGIN ADA\\n" WITHOUT erasing existing log lines!',
+          target: 'audit.log contains BOTH lines',
+          defaultChoice: 'w',
+          options: [
+            { id: 'w', label: 'with p.open("w", encoding="utf-8") as f:' },
+            { id: 'a', label: 'with p.open("a", encoding="utf-8") as f:' },
+            { id: 'r', label: 'with p.open("r", encoding="utf-8") as f:' },
+          ],
+          eval(ch) {
+            if (ch === 'a') return {
+              code: `<span class="hl">with p.open("a", encoding="utf-8") as f:</span>\n    f.write("LOGIN ADA\\n")`,
+              nodes: [
+                { head: 'audit.log ON DISK', body: 'BOOT OK\\nLOGIN ADA\\n  (preserved & closed ✓)', state: 'ok' },
+              ],
+              ok: true,
+              msg: 'Mode "a" appends to the end of the file, and the with block closes the handle automatically.'
+            };
+            return {
+              code: `<span class="hl">with p.open("${ch}", encoding="utf-8") as f:</span>\n    f.write("LOGIN ADA\\n")`,
+              nodes: [
+                { head: ch === 'w' ? 'DATA LOSS!' : 'RUNTIME ERROR', body: ch === 'w' ? 'Mode "w" truncated audit.log — "BOOT OK" WIPED!' : 'io.UnsupportedOperation: not writable', state: 'err' },
+              ],
+              ok: false,
+              msg: ch === 'w' ? 'Mode "w" truncates (wipes) existing file contents on open!' : 'Mode "r" is read-only and raises UnsupportedOperation on .write().'
+            };
+          },
+        },
+        {
+          title: 'Vault 4 — Safe Nested Directory Creation',
+          desc: 'Create nested output/2026/q4 directories without crashing if output/ already exists.',
+          target: 'Directory tree ready, zero FileExistsError',
+          defaultChoice: 'bare',
+          options: [
+            { id: 'bare', label: 'Path("output/2026/q4").mkdir()' },
+            { id: 'safe', label: 'Path("output/2026/q4").mkdir(parents=True, exist_ok=True)' },
+            { id: 'touch', label: 'Path("output/2026/q4").touch()' },
+          ],
+          eval(ch) {
+            if (ch === 'safe') return {
+              code: `<span class="hl">Path("output/2026/q4").mkdir(parents=True, exist_ok=True)</span>`,
+              nodes: [
+                { head: 'FILESYSTEM', body: 'Created missing parents & ignored existing folders ✓', state: 'ok' },
+              ],
+              ok: true,
+              msg: 'parents=True creates intermediate folders and exist_ok=True makes the call idempotent.'
+            };
+            return {
+              code: `<span class="hl">${ch === 'bare' ? 'Path("output/2026/q4").mkdir()' : 'Path("output/2026/q4").touch()'}</span>`,
+              nodes: [
+                { head: 'RUNTIME ERROR', body: 'FileNotFoundError: parent folder output/2026 does not exist', state: 'err' },
+              ],
+              ok: false,
+              msg: 'Without parents=True, mkdir() fails if any intermediate parent directory is missing.'
+            };
+          },
+        },
+        {
+          title: 'Vault 5 — Quoted CSV Parsing',
+          desc: 'Row is: "Doe, Jane",98.5,AI. Parse name == "Doe, Jane" and score == "98.5" accurately.',
+          target: 'row["name"] == "Doe, Jane"',
+          defaultChoice: 'split',
+          options: [
+            { id: 'split', label: 'line.split(",")  # naive string split' },
+            { id: 'dictreader', label: 'csv.DictReader(f)  # RFC 4180 parser' },
+          ],
+          eval(ch) {
+            if (ch === 'dictreader') return {
+              code: `import csv\nwith p.open("r", encoding="utf-8", newline="") as f:\n    <span class="hl">rows = list(csv.DictReader(f))</span>`,
+              nodes: [
+                { head: 'PARSED RECORD', body: "{'name': 'Doe, Jane', 'score': '98.5', 'track': 'AI'} ✓", state: 'ok' },
+              ],
+              ok: true,
+              msg: 'csv.DictReader respects quoted commas and maps columns directly by header name!'
+            };
+            return {
+              code: `<span class="hl">cols = line.split(",")</span>`,
+              nodes: [
+                { head: 'BROKEN COLUMNS', body: '[\'"Doe\', \' Jane"\', \'98.5\', \'AI\']  (4 cols instead of 3!)', state: 'err' },
+              ],
+              ok: false,
+              msg: 'Naive .split(",") splits right through the comma inside "Doe, Jane", shifting every column!'
+            };
+          },
+        },
+        {
+          title: 'Vault 6 — Preventing File Descriptor Leaks',
+          desc: 'If an exception happens mid-write, guarantee the OS file handle is always flushed and closed.',
+          target: 'Zero leaked file handles on exception',
+          defaultChoice: 'manual',
+          options: [
+            { id: 'manual', label: 'f = open("out.txt", "w"); write_data(f); f.close()' },
+            { id: 'with', label: 'with open("out.txt", "w", encoding="utf-8") as f: write_data(f)' },
+          ],
+          eval(ch) {
+            if (ch === 'with') return {
+              code: `<span class="hl">with open("out.txt", "w", encoding="utf-8") as f:</span>\n    write_data(f)`,
+              nodes: [
+                { head: 'CONTEXT EXIT (__exit__)', body: 'f.closed == True even if write_data() raises! ✓', state: 'ok' },
+              ],
+              ok: true,
+              msg: 'The with context manager guarantees f.close() runs on normal exit AND on exceptions.'
+            };
+            return {
+              code: `<span class="hl">f = open("out.txt", "w")\nwrite_data(f)  # raises!\nf.close()      # NEVER REACHED</span>`,
+              nodes: [
+                { head: 'RESOURCE LEAK', body: 'f.closed == False — OS file handle leaked!', state: 'err' },
+              ],
+              ok: false,
+              msg: 'Manual f.close() is skipped whenever an exception occurs before that line!'
+            };
+          },
+        },
+      ];
+
+      let idx = 0;
+      let score = 100;
+      let passed = false;
+      let choice = '';
+
+      const elStage = document.getElementById('hud-stage');
+      const elScore = document.getElementById('hud-score');
+      const elTitle = document.getElementById('v-title');
+      const elDesc = document.getElementById('v-desc');
+      const elTarget = document.getElementById('v-target');
+      const elCode = document.getElementById('code-box');
+      const elDisk = document.getElementById('disk-box');
+      const elSeg = document.getElementById('ctrl-seg');
+      const elStatus = document.getElementById('status');
+      const elBtn = document.getElementById('btn-flush');
+
+      function loadVault(i) {
+        idx = i;
+        passed = false;
+        choice = VAULTS[idx].defaultChoice;
+        elStatus.className = 'status';
+        elStatus.textContent = '';
+        elBtn.textContent = 'Flush to Disk & Verify (Enter)';
+        render();
+      }
+
+      function render() {
+        const v = VAULTS[idx];
+        const res = v.eval(choice);
+        elStage.textContent = `Vault ${idx + 1} / ${VAULTS.length}`;
+        elScore.textContent = `Score: ${score}`;
+        elTitle.textContent = v.title;
+        elDesc.textContent = v.desc;
+        elTarget.textContent = v.target;
+        elCode.innerHTML = res.code;
+        elDisk.innerHTML = res.nodes.map((n) => `
+          <div class="disk-node ${n.state}">
+            <span class="disk-head">${n.head}</span>
+            <strong>${n.body}</strong>
+          </div>
+        `).join('');
+
+        elSeg.innerHTML = '';
+        v.options.forEach((o) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = o.label;
+          if (choice === o.id) btn.classList.add('active');
+          btn.onclick = () => { beep(560, 0.04); choice = o.id; render(); };
+          elSeg.appendChild(btn);
+        });
+      }
+
+      function verify() {
+        if (passed) {
+          if (idx < VAULTS.length - 1) loadVault(idx + 1);
+          else restartGame();
+          return;
+        }
+        const res = VAULTS[idx].eval(choice);
+        if (res.ok) {
+          beep(880, 0.14);
+          passed = true;
+          const isFinal = idx === VAULTS.length - 1;
+          elStatus.textContent = res.msg;
+          elStatus.className = 'status show ok';
+          elBtn.textContent = isFinal ? 'Play Again' : 'Next Vault →';
+          if (isFinal && window.parent && window.parent !== window) {
+            const stars = score >= 85 ? 3 : score >= 55 ? 2 : 1;
+            window.parent.postMessage({
+              type: 'ga:win',
+              score,
+              maxScore: 100,
+              stars,
+              durationMs: Date.now() - startMs,
+              summary: 'Mastered cross-platform pathlib joining, .stem/.suffix metadata, append vs overwrite modes, UTF-8 context managers, and csv.DictReader.',
+            }, '*');
+          }
+        } else {
+          beep(190, 0.16, 'sawtooth');
+          score = Math.max(0, score - 12);
+          elScore.textContent = `Score: ${score}`;
+          elStatus.textContent = res.msg;
+          elStatus.className = 'status show err';
+        }
+      }
+
+      function restartGame() {
+        score = 100;
+        loadVault(0);
+      }
+
+      elBtn.addEventListener('click', verify);
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && document.activeElement?.tagName !== 'BUTTON') verify();
+      });
+
+      loadVault(0);
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'ga:ready', buildId: '1.0.0', version: '1.0.0' }, '*');
+      }
+    })();
+  </script>
+</body>
+</html>
