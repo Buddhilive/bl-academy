@@ -7,10 +7,18 @@
   },
   "scripts": {
     "dev": "astro dev",
+    "prebuild": "node scripts/sync-games.mjs",
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
     "test": "node --test \"tests/**/*.test.ts\"",
+    "ga": "node node_modules/game-anything/harness/cli/ga.mjs",
+    "ga:doctor": "node node_modules/game-anything/harness/cli/ga.mjs doctor --host agy",
+    "ga:install-harness": "node scripts/install-ga-harness.mjs",
+    "games:sync": "node scripts/sync-games.mjs",
+    "games:verify": "node scripts/verify-games.mjs",
+    "notebooks:migrate": "node scripts/migrate-mdx-to-colab.mjs",
+    "notebooks:check": "node scripts/check-notebooks.mjs",
     "animate:setup": "node .agents/skills/animate/tools/setup.mjs --install --test",
     "animate:test": "node .agents/skills/animate/tools/setup.mjs --test"
   },

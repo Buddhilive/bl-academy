@@ -1,0 +1,23 @@
+{
+  "id": "ai-03-the-perceptron",
+  "title": "Mark I: Signal Gatekeeper",
+  "version": "1.0.0",
+  "entry": "game/index.html",
+  "platforms": ["desktop", "phone"],
+  "orientation": "any",
+  "i18n": {
+    "default": "en",
+    "locales": ["en"]
+  },
+  "claims": {
+    "knowledge": true,
+    "agents": false
+  },
+  "catalogue": {
+    "setting": "vintage-1957-perceptron-lab",
+    "era": "1957-analog-computing",
+    "coreVerb": "calibrate-hyperplane",
+    "layout": "split-oscilloscope-workbench",
+    "paletteFamily": "warm-phosphor-terracotta"
+  }
+}

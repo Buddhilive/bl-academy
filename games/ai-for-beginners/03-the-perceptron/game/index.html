@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mark I: Signal Gatekeeper</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app" class="app">
+    <header class="hud">
+      <div class="hud-left">
+        <span id="shift-badge" class="badge">Shift 1 / 3</span>
+        <span id="shift-name" class="shift-name">Photocell Basics</span>
+      </div>
+      <div class="hud-stats">
+        <span id="battery-pill" class="stat-pill" aria-live="polite">Battery: 100%</span>
+        <span id="progress-pill" class="stat-pill" aria-live="polite">0 / 4</span>
+      </div>
+      <div class="hud-actions">
+        <button id="btn-mute" type="button" class="btn-icon" aria-label="Toggle sound" title="Toggle sound">🔊</button>
+        <button id="btn-pause" type="button" class="btn-icon" aria-label="Pause game" title="Pause" disabled>⏸</button>
+      </div>
+    </header>
+
+    <main class="main-grid">
+      <section class="world-panel" aria-label="Mark I Radar Scope and Conveyor">
+        <canvas id="stage" aria-label="Mark I Perceptron sorting floor and decision boundary scope"></canvas>
+        <div id="toast" class="toast" aria-live="polite" hidden></div>
+
+        <!-- Ready / Pause / Settlement Overlay -->
+        <div id="overlay" class="overlay">
+          <div class="overlay-card">
+            <span id="overlay-kicker" class="badge">1957 • Mark I Lab</span>
+            <h2 id="overlay-title">Mark I: Signal Gatekeeper</h2>
+            <p id="overlay-desc">
+              Calibrate Rosenblatt's Perceptron dials so incoming photocell cards are routed to PASS (+1) or REJECT (−1) without draining the lab battery.
+            </p>
+            <ul id="overlay-stats" class="result-list" hidden></ul>
+            <div class="overlay-btns">
+              <button id="btn-primary-overlay" type="button" class="btn-primary">Start Shift</button>
+              <button id="btn-secondary-overlay" type="button" class="btn-secondary" hidden>Restart Shift</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="console" aria-label="Motorized Potentiometer Console">
+        <div class="console-readout" id="eq-readout">
+          <code>z = 0.5x₁ − 0.5x₂ + 0.0</code>
+        </div>
+
+        <div class="dials">
+          <div class="dial-row">
+            <span class="dial-name">w₁ <small>(Q/A)</small></span>
+            <div class="dial-ctrl">
+              <button type="button" class="btn-step" data-param="w1" data-delta="-0.2" aria-label="Decrease w1">−</button>
+              <output id="out-w1" class="dial-val">0.5</output>
+              <button type="button" class="btn-step" data-param="w1" data-delta="0.2" aria-label="Increase w1">+</button>
+            </div>
+          </div>
+          <div class="dial-row">
+            <span class="dial-name">w₂ <small>(W/S)</small></span>
+            <div class="dial-ctrl">
+              <button type="button" class="btn-step" data-param="w2" data-delta="-0.2" aria-label="Decrease w2">−</button>
+              <output id="out-w2" class="dial-val">-0.5</output>
+              <button type="button" class="btn-step" data-param="w2" data-delta="0.2" aria-label="Increase w2">+</button>
+            </div>
+          </div>
+          <div class="dial-row">
+            <span class="dial-name">b <small>(E/D)</small></span>
+            <div class="dial-ctrl">
+              <button type="button" class="btn-step" data-param="b" data-delta="-0.2" aria-label="Decrease bias b">−</button>
+              <output id="out-b" class="dial-val">0.0</output>
+              <button type="button" class="btn-step" data-param="b" data-delta="0.2" aria-label="Increase bias b">+</button>
+            </div>
+          </div>
+        </div>
+
+        <button id="btn-train" type="button" class="btn-train" disabled>
+          Apply Update Rule (Space)
+        </button>
+
+        <p id="goal-line" class="goal-line">
+          Route +1 signals to PASS and −1 noise to REJECT.
+        </p>
+      </aside>
+    </main>
+  </div>
+  <script src="rules.js"></script>
+  <script src="audio.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>

@@ -2,17 +2,24 @@
   const { SHIFTS, clamp, scoreCard, applyUpdateRule } = window.MARK1_RULES;
   const AUDIO = window.MARK1_AUDIO;
 
-  // Theme sync
+  // Theme sync & host bridge
   const params = new URLSearchParams(window.location.search);
+  const sessionStartMs = Date.now();
   function applyTheme(t) {
     document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
   }
   applyTheme(params.get('theme') || 'dark');
   window.addEventListener('message', (e) => {
-    if (e.data && e.data.type === 'bl:theme') {
+    if (!e.data || typeof e.data !== 'object') return;
+    if (e.data.type === 'bl:theme') {
       applyTheme(e.data.theme);
+    } else if (e.data.type === 'bl:restart') {
+      startShift(0);
     }
   });
+  if (window.parent && window.parent !== window) {
+    window.parent.postMessage({ type: 'ga:ready', buildId: '1.0.0', version: '1.0.0' }, '*');
+  }
 
   const canvas = document.getElementById('stage');
   const ctx = canvas.getContext('2d');
@@ -148,8 +155,19 @@
       btnSecondaryOverlay.textContent = 'Replay Shift';
       btnSecondaryOverlay.onclick = () => startShift(shiftIdx);
 
-      if (isFinal) {
-        window.parent.postMessage({ type: 'ga:win', score: battery }, '*');
+      if (isFinal && window.parent && window.parent !== window) {
+        const stars = battery >= 75 ? 3 : battery >= 40 ? 2 : 1;
+        window.parent.postMessage(
+          {
+            type: 'ga:win',
+            score: battery,
+            maxScore: 100,
+            stars,
+            durationMs: Math.max(0, Date.now() - sessionStartMs),
+            summary: `Calibrated Rosenblatt's Mark I hyperplane across all shifts with ${battery}% battery remaining.`,
+          },
+          '*'
+        );
       }
     } else {
       overlayKicker.textContent = 'Battery Depleted';
@@ -162,6 +180,18 @@
       btnPrimaryOverlay.textContent = 'Retry Shift';
       btnPrimaryOverlay.onclick = () => startShift(shiftIdx);
       btnSecondaryOverlay.hidden = true;
+
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage(
+          {
+            type: 'ga:loss',
+            score: Math.round((sortedCards.length / Math.max(1, shift.cards.length)) * 100),
+            durationMs: Math.max(0, Date.now() - sessionStartMs),
+            reason: 'Battery depleted before all photocell cards were routed.',
+          },
+          '*'
+        );
+      }
     }
   }
 

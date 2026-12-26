@@ -16,8 +16,18 @@ const lessons = defineCollection({
     prerequisites: z.array(z.string()).optional(),
     game: z
       .object({
+        id: z.string().optional(),
         title: z.string(),
+        pitch: z.string().max(180).optional(),
         path: z.string(),
+        cover: z.string().optional(),
+        genre: z.string().optional(),
+        stylePack: z.string().optional(),
+        estimatedMinutes: z.number().int().min(1).max(30).default(5),
+        status: z.enum(['playable', 'coming-soon']).default('playable'),
+        controls: z.array(z.string()).default(['Mouse', 'Keyboard']),
+        colabNotebook: z.string().optional(),
+        learningGoal: z.string().optional(),
         summary: z.string().optional(),
         height: z.number().int().min(320).max(760).default(460),
       })

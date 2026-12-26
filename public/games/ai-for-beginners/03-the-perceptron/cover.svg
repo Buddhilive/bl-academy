@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1A1614"/>
+      <stop offset="100%" stop-color="#0D0B0A"/>
+    </linearGradient>
+    <linearGradient id="beam" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#E07A5F"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#2D2622" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="640" height="360" fill="url(#bg)"/>
+  <rect width="640" height="360" fill="url(#grid)" opacity="0.65"/>
+  <!-- Oscilloscope frame -->
+  <rect x="36" y="32" width="340" height="296" rx="16" fill="#12100E" stroke="#3D322C" stroke-width="2"/>
+  <!-- Separating hyperplane -->
+  <line x1="60" y1="286" x2="352" y2="74" stroke="url(#beam)" stroke-width="4" stroke-dasharray="10 6"/>
+  <!-- +1 class dots -->
+  <circle cx="132" cy="116" r="10" fill="#34D399"/>
+  <circle cx="188" cy="96" r="10" fill="#34D399"/>
+  <circle cx="114" cy="168" r="10" fill="#34D399"/>
+  <circle cx="226" cy="126" r="10" fill="#34D399"/>
+  <!-- -1 class dots -->
+  <circle cx="268" cy="244" r="10" fill="#E07A5F"/>
+  <circle cx="316" cy="196" r="10" fill="#E07A5F"/>
+  <circle cx="218" cy="274" r="10" fill="#E07A5F"/>
+  <circle cx="308" cy="264" r="10" fill="#E07A5F"/>
+  <!-- Control Dials Panel -->
+  <rect x="404" y="32" width="200" height="296" rx="16" fill="#181412" stroke="#3D322C" stroke-width="2"/>
+  <text x="424" y="68" fill="#F59E0B" font-family="monospace" font-size="13" font-weight="bold">MARK I • 1957</text>
+  <text x="424" y="96" fill="#F5F5F4" font-family="sans-serif" font-size="22" font-weight="bold">Signal</text>
+  <text x="424" y="122" fill="#F5F5F4" font-family="sans-serif" font-size="22" font-weight="bold">Gatekeeper</text>
+  <text x="424" y="148" fill="#A8A29E" font-family="monospace" font-size="12">w·x + b = 0</text>
+  <!-- 3 analog knobs -->
+  <circle cx="448" cy="212" r="24" fill="#26201D" stroke="#E07A5F" stroke-width="2.5"/>
+  <line x1="448" y1="212" x2="462" y2="196" stroke="#E07A5F" stroke-width="3" stroke-linecap="round"/>
+  <text x="438" y="254" fill="#D6D3D1" font-family="monospace" font-size="12">w₁</text>
+  <circle cx="506" cy="212" r="24" fill="#26201D" stroke="#F59E0B" stroke-width="2.5"/>
+  <line x1="506" y1="212" x2="492" y2="195" stroke="#F59E0B" stroke-width="3" stroke-linecap="round"/>
+  <text x="496" y="254" fill="#D6D3D1" font-family="monospace" font-size="12">w₂</text>
+  <circle cx="564" cy="212" r="24" fill="#26201D" stroke="#34D399" stroke-width="2.5"/>
+  <line x1="564" y1="212" x2="564" y2="190" stroke="#34D399" stroke-width="3" stroke-linecap="round"/>
+  <text x="559" y="254" fill="#D6D3D1" font-family="monospace" font-size="12">b</text>
+  <rect x="424" y="276" width="160" height="30" rx="8" fill="#A7452A"/>
+  <text x="454" y="296" fill="#FFFFFF" font-family="sans-serif" font-size="13" font-weight="bold">PLAY LAB ▶</text>
+</svg>
