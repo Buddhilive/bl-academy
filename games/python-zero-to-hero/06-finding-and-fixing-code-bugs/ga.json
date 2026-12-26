@@ -1,0 +1,23 @@
+{
+  "id": "py-06-finding-and-fixing-code-bugs",
+  "title": "Debugger Breakpoint Bench",
+  "version": "1.0.0",
+  "entry": "game/index.html",
+  "platforms": ["desktop", "phone"],
+  "orientation": "any",
+  "i18n": {
+    "default": "en",
+    "locales": ["en"]
+  },
+  "claims": {
+    "knowledge": true,
+    "agents": false
+  },
+  "catalogue": {
+    "setting": "terminal-workbench-debugger",
+    "era": "modern-developer-desk",
+    "coreVerb": "step-inspect-and-patch-bugs",
+    "layout": "debugger-locals-and-code",
+    "paletteFamily": "terracotta-craft-grid"
+  }
+}

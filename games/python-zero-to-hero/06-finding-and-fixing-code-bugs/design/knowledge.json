@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "topic": "Python Error Classification (Syntax, Runtime, Logic), Breakpoints, Step Inspection of Locals, and Targeted Bug Patching",
+  "rules": [
+    {
+      "id": "error-classification",
+      "statement": "Syntax errors fail at parse time before execution; runtime errors raise tracebacks mid-execution; logic errors finish cleanly but compute the wrong output.",
+      "source": "Python Documentation — Errors and Exceptions",
+      "accuracyBoundary": "Exact across all Python 3 programs.",
+      "decides": "Correct diagnostic tier for each failing script."
+    },
+    {
+      "id": "step-locals-inspection",
+      "statement": "Stepping through lines in a debugger exposes live Locals variable bindings so you can pinpoint the exact line where state diverges from intent.",
+      "source": "Python IDLE Debugger Architecture",
+      "accuracyBoundary": "Exact for deterministic single-threaded execution.",
+      "decides": "Root-cause line identification before patching."
+    },
+    {
+      "id": "targeted-patch-verification",
+      "statement": "Fixing a bug requires modifying the root-cause statement and re-running test assertions to confirm expected output without introducing regressions.",
+      "source": "Structured 4-Step Debugging Cycle",
+      "accuracyBoundary": "Exact for deterministic test suites.",
+      "decides": "Whether the patched script passes verification."
+    }
+  ]
+}

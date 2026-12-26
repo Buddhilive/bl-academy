@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#191614"/>
+      <stop offset="100%" stop-color="#0E0D0C"/>
+    </linearGradient>
+    <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse">
+      <path d="M 28 0 L 0 0 0 28" fill="none" stroke="#292421" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="640" height="360" fill="url(#bg)"/>
+  <rect width="640" height="360" fill="url(#grid)" opacity="0.7"/>
+  <rect x="34" y="34" width="332" height="292" rx="14" fill="#141210" stroke="#3B312B" stroke-width="2"/>
+  <text x="56" y="68" fill="#E07A5F" font-family="monospace" font-size="13" font-weight="bold">IDLE :: READ → EVAL → PRINT</text>
+  <rect x="56" y="88" width="90" height="34" rx="8" fill="#1B2A22" stroke="#10B981" stroke-width="2"/>
+  <text x="78" y="110" fill="#6EE7B7" font-family="monospace" font-size="12" font-weight="bold">READ</text>
+  <rect x="158" y="88" width="90" height="34" rx="8" fill="#2A1F1B" stroke="#E07A5F" stroke-width="2"/>
+  <text x="182" y="110" fill="#F2B5A4" font-family="monospace" font-size="12" font-weight="bold">EVAL</text>
+  <rect x="260" y="88" width="86" height="34" rx="8" fill="#1F1D1B" stroke="#443832" stroke-width="1.5"/>
+  <text x="280" y="110" fill="#A8A29E" font-family="monospace" font-size="12" font-weight="bold">PRINT</text>
+  <rect x="56" y="140" width="290" height="162" rx="10" fill="#0B0A09" stroke="#2D2622"/>
+  <text x="72" y="172" fill="#A8A29E" font-family="monospace" font-size="13">1  greeting = "Hello"</text>
+  <text x="72" y="200" fill="#F87171" font-family="monospace" font-size="13">2  print(greting)</text>
+  <text x="72" y="236" fill="#F59E0B" font-family="monospace" font-size="12">NameError: 'greting'</text>
+  <text x="72" y="258" fill="#6EE7B7" font-family="monospace" font-size="12">→ Patch token &amp; execute</text>
+  <rect x="392" y="34" width="214" height="292" rx="14" fill="#171412" stroke="#3B312B" stroke-width="2"/>
+  <text x="414" y="72" fill="#E07A5F" font-family="monospace" font-size="12" font-weight="bold">COURSE 00 • LAB 02</text>
+  <text x="414" y="106" fill="#FFFFFF" font-family="sans-serif" font-size="22" font-weight="bold">REPL &amp; Traceback</text>
+  <text x="414" y="132" fill="#FFFFFF" font-family="sans-serif" font-size="22" font-weight="bold">Repair Bench</text>
+  <text x="414" y="168" fill="#A8A29E" font-family="sans-serif" font-size="13">Diagnose SyntaxError,</text>
+  <text x="414" y="188" fill="#A8A29E" font-family="sans-serif" font-size="13">NameError, and print()</text>
+  <text x="414" y="208" fill="#A8A29E" font-family="sans-serif" font-size="13">side effects live.</text>
+  <rect x="414" y="268" width="170" height="36" rx="8" fill="#A7452A"/>
+  <text x="448" y="291" fill="#FFFFFF" font-family="sans-serif" font-size="13" font-weight="bold">OPEN BENCH ▶</text>
+</svg>

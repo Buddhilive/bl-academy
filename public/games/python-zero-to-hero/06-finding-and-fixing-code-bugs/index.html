@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Debugger Breakpoint Bench</title>
+  <style>
+    :root {
+      --bg: #12100f;
+      --grid: rgba(255, 255, 255, 0.04);
+      --panel: #1b1816;
+      --panel-2: #241f1c;
+      --border: #3a312c;
+      --text: #f5f2ed;
+      --muted: #a89f97;
+      --accent: #e07a5f;
+      --accent-strong: #a7452a;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --err: #ef4444;
+    }
+    [data-theme="light"] {
+      --bg: #f6f3ee;
+      --grid: rgba(40, 30, 20, 0.06);
+      --panel: #ffffff;
+      --panel-2: #f1ece4;
+      --border: #d6cdc2;
+      --text: #1c1917;
+      --muted: #57534e;
+      --accent: #a7452a;
+      --accent-strong: #8c361f;
+      --ok: #047857;
+      --warn: #b45309;
+      --err: #b91c1c;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; min-height: 100%;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(to right, var(--grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: var(--text);
+    }
+    .app { max-width: 1020px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 12px 16px; border-radius: 12px; background: var(--panel); border: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .badge {
+      font-family: ui-monospace, monospace; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px;
+      background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent);
+      border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+    }
+    h1 { margin: 0; font-size: 17px; }
+    .hud { display: flex; gap: 8px; font-family: ui-monospace, monospace; font-size: 12px; }
+    .pill { padding: 4px 10px; border-radius: 8px; background: var(--panel-2); border: 1px solid var(--border); }
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .spec-bar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 12px 14px; border-radius: 10px; background: var(--panel-2); border: 1px solid var(--border);
+    }
+    .spec-title { font-family: ui-monospace, monospace; font-size: 12px; color: var(--accent); text-transform: uppercase; font-weight: 700; }
+    .grid-2 { display: grid; grid-template-columns: 1.25fr 1fr; gap: 14px; }
+    @media (max-width: 780px) { .grid-2 { grid-template-columns: 1fr; } }
+    .editor {
+      border-radius: 12px; background: #0c0b0a; border: 1px solid var(--border); overflow: hidden;
+      font-family: ui-monospace, monospace; font-size: 13px; color: #f5f2ed;
+    }
+    .editor-head {
+      display: flex; justify-content: space-between; align-items: center; padding: 8px 12px;
+      background: #171412; border-bottom: 1px solid #2e2723; font-size: 11px; color: #a89f97;
+    }
+    .code-line {
+      display: flex; align-items: center; gap: 10px; padding: 7px 12px; cursor: pointer;
+      border-left: 3px solid transparent;
+    }
+    .code-line:hover { background: rgba(255,255,255,0.04); }
+    .code-line.active-step { background: rgba(245, 158, 11, 0.16); border-left-color: var(--warn); }
+    .code-line.selected-bug { background: rgba(224, 122, 95, 0.2); border-left-color: var(--accent); }
+    .ln { width: 22px; color: #78716c; text-align: right; user-select: none; }
+    .bp { width: 10px; height: 10px; border-radius: 999px; border: 1px solid #57534e; flex-shrink: 0; }
+    .code-line.selected-bug .bp { background: #ef4444; border-color: #ef4444; }
+    .debug-pane {
+      display: flex; flex-direction: column; gap: 10px;
+      padding: 12px; border-radius: 12px; background: var(--panel-2); border: 1px solid var(--border);
+      font-family: ui-monospace, monospace; font-size: 12px;
+    }
+    .step-bar { display: flex; gap: 8px; }
+    .step-btn {
+      flex: 1; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--panel); color: var(--text); font-family: ui-monospace, monospace; font-weight: 700; cursor: pointer;
+    }
+    .step-btn:hover { border-color: var(--accent); }
+    .watch-box {
+      padding: 10px; border-radius: 8px; background: var(--panel); border: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 5px;
+    }
+    .watch-title { font-size: 10px; color: var(--accent); font-weight: 700; text-transform: uppercase; }
+    .console-box {
+      padding: 10px; border-radius: 8px; background: #0c0b0a; border: 1px solid #3a312c;
+      color: #fca5a5; white-space: pre-wrap; font-size: 12px; line-height: 1.45;
+    }
+    .console-box.neutral { color: #fde68a; }
+    .seg { display: flex; flex-wrap: wrap; gap: 8px; }
+    .seg button {
+      font-family: ui-monospace, monospace; font-size: 12px; font-weight: 700;
+      padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--panel-2); color: var(--text); cursor: pointer; text-align: left;
+    }
+    .seg button:hover { border-color: var(--accent); }
+    .seg button.active { background: var(--accent-strong); border-color: var(--accent); color: #fff; }
+    .primary-btn {
+      padding: 12px 18px; font-size: 14px; font-weight: 700; border: none; border-radius: 10px;
+      background: var(--accent-strong); color: #fff; cursor: pointer;
+    }
+    .primary-btn:hover { filter: brightness(1.1); }
+    .status { padding: 10px 12px; border-radius: 9px; font-size: 13px; font-weight: 600; display: none; }
+    .status.show { display: block; }
+    .status.ok { background: rgba(16, 185, 129, 0.16); border: 1px solid var(--ok); color: var(--ok); }
+    .status.err { background: rgba(239, 68, 68, 0.14); border: 1px solid var(--err); color: var(--err); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">
+        <span class="badge">LAB 06</span>
+        <h1>Debugger Breakpoint Bench</h1>
+      </div>
+      <div class="hud">
+        <span class="pill" id="hud-case">Case 1 / 5</span>
+        <span class="pill" id="hud-score">Score: 100</span>
+      </div>
+    </div>
+
+    <section class="card">
+      <div class="spec-bar">
+        <div>
+          <div class="spec-title" id="case-title">Case</div>
+          <p id="case-desc" style="margin:4px 0 0;font-size:13px;color:var(--muted);"></p>
+        </div>
+        <span class="pill" id="case-hint" style="font-family:ui-monospace,monospace;font-size:12px;">Click a code line to set breakpoint</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="editor">
+          <div class="editor-head">
+            <span id="file-name">script.py</span>
+            <span>Click faulty line (●)</span>
+          </div>
+          <div id="code-lines"></div>
+        </div>
+
+        <div class="debug-pane">
+          <div class="step-bar">
+            <button class="step-btn" id="btn-step" type="button">Step ▶</button>
+            <button class="step-btn" id="btn-reset-step" type="button">Reset Step ↺</button>
+          </div>
+          <div class="watch-box">
+            <div class="watch-title">Locals Watch</div>
+            <div id="locals-view"></div>
+          </div>
+          <div class="watch-box">
+            <div class="watch-title">Shell / Traceback Output</div>
+            <div class="console-box" id="console-view"></div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:600;">1. Classify Error Category</div>
+        <div class="seg" id="tier-seg"></div>
+      </div>
+
+      <div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:600;">2. Apply Targeted Patch</div>
+        <div class="seg" id="patch-seg"></div>
+      </div>
+
+      <div class="status" id="status" role="status" aria-live="polite"></div>
+      <button class="primary-btn" id="btn-apply" type="button">Verify Diagnosis &amp; Patch (Enter)</button>
+    </section>
+  </div>
+
+  <script>
+    (() => {
+      const params = new URLSearchParams(window.location.search);
+      const startMs = Date.now();
+      function applyTheme(t) {
+        document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
+      }
+      applyTheme(params.get('theme') || 'dark');
+      window.addEventListener('message', (e) => {
+        if (!e.data || typeof e.data !== 'object') return;
+        if (e.data.type === 'bl:theme') applyTheme(e.data.theme);
+        if (e.data.type === 'bl:restart') restartGame();
+      });
+
+      function beep(freq, dur, type = 'triangle') {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          const ctx = new AC();
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = type;
+          osc.frequency.value = freq;
+          g.gain.setValueAtTime(0.05, ctx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+          osc.connect(g); g.connect(ctx.destination);
+          osc.start(); osc.stop(ctx.currentTime + dur);
+        } catch {}
+      }
+
+      const TIERS = ['Syntax Error', 'Runtime Error', 'Logic Error'];
+
+      const CASES = [
+        {
+          file: 'greet.py',
+          title: 'Case 1 — Parse-Time Block Header',
+          desc: 'Expected output: "Hello, Ada". Script fails before line 1 even executes.',
+          lines: [
+            'def greet(name)',
+            '    return "Hello, " + name',
+            'print(greet("Ada"))',
+          ],
+          steps: [
+            { line: 1, locals: '(parser halted before execution)', out: 'SyntaxError: expected ":" on line 1', neutral: false },
+          ],
+          bugLine: 1,
+          tier: 'Syntax Error',
+          patches: [
+            { id: 'colon', label: 'Line 1: def greet(name):' },
+            { id: 'str', label: 'Line 2: return str(name)' },
+            { id: 'parens', label: 'Line 3: print(greet)' },
+          ],
+          correctPatch: 'colon',
+          explanation: 'Missing trailing colon on def is caught at parse time (Syntax Error) before any line executes.',
+        },
+        {
+          file: 'average.py',
+          title: 'Case 2 — Empty Batch Crash',
+          desc: 'avg([]) should return 0.0 safely, but crashes with a traceback.',
+          lines: [
+            'def avg(scores):',
+            '    total = sum(scores)',
+            '    return total / len(scores)',
+            'print(avg([]))',
+          ],
+          steps: [
+            { line: 1, locals: 'scores = []', out: '[DEBUG ON] Entered avg([])', neutral: true },
+            { line: 2, locals: 'scores = [], total = 0', out: 'sum([]) -> 0', neutral: true },
+            { line: 3, locals: 'scores = [], total = 0, len(scores) = 0', out: 'Traceback (line 3):\nZeroDivisionError: division by zero', neutral: false },
+          ],
+          bugLine: 3,
+          tier: 'Runtime Error',
+          patches: [
+            { id: 'guard', label: 'Line 3: return 0.0 if not scores else total / len(scores)' },
+            { id: 'floor', label: 'Line 3: return total // len(scores)' },
+            { id: 'colon', label: 'Line 1: def avg(scores)' },
+          ],
+          correctPatch: 'guard',
+          explanation: 'Syntactically valid code that divides by 0 at runtime raises ZeroDivisionError; guarding empty input fixes it.',
+        },
+        {
+          file: 'sum_scores.py',
+          title: 'Case 3 — The Overwritten Accumulator',
+          desc: 'sum_all([10, 20, 30]) runs cleanly with no crash, yet returns 30 instead of 60!',
+          lines: [
+            'def sum_all(nums):',
+            '    total = 0',
+            '    for n in nums:',
+            '        total = n',
+            '    return total',
+          ],
+          steps: [
+            { line: 2, locals: 'nums = [10, 20, 30], total = 0', out: 'Initialized total = 0', neutral: true },
+            { line: 4, locals: 'n = 10, total = 10', out: 'Iteration 1: total became 10', neutral: true },
+            { line: 4, locals: 'n = 20, total = 20  (10 LOST!)', out: 'Iteration 2: total overwritten with 20', neutral: true },
+            { line: 5, locals: 'n = 30, total = 30', out: 'Output: 30  (Expected: 60 — no crash!)', neutral: false },
+          ],
+          bugLine: 4,
+          tier: 'Logic Error',
+          patches: [
+            { id: 'acc', label: 'Line 4: total += n' },
+            { id: 'init', label: 'Line 2: total = 1' },
+            { id: 'ret', label: 'Line 5: return n' },
+          ],
+          correctPatch: 'acc',
+          explanation: 'No crash occurs, so it is a Logic Error: line 4 overwrote total instead of accumulating with total += n.',
+        },
+        {
+          file: 'last_item.py',
+          title: 'Case 4 — Off-by-One Sequence Index',
+          desc: 'last_char("code") should return "e", but halts mid-run.',
+          lines: [
+            'def last_char(word):',
+            '    size = len(word)',
+            '    return word[size]',
+            'print(last_char("code"))',
+          ],
+          steps: [
+            { line: 2, locals: 'word = "code", size = 4', out: 'len("code") == 4 (valid indices: 0..3)', neutral: true },
+            { line: 3, locals: 'word = "code", size = 4', out: 'Traceback (line 3):\nIndexError: string index out of range', neutral: false },
+          ],
+          bugLine: 3,
+          tier: 'Runtime Error',
+          patches: [
+            { id: 'idx', label: 'Line 3: return word[size - 1]' },
+            { id: 'len', label: 'Line 2: size = len(word) + 1' },
+            { id: 'print', label: 'Line 3: print(word[size])' },
+          ],
+          correctPatch: 'idx',
+          explanation: '0-based indexing means the last element is at len(word) - 1 (or word[-1]); word[4] triggers IndexError at runtime.',
+        },
+        {
+          file: 'celsius.py',
+          title: 'Case 5 — Silent Precedence Bug',
+          desc: 'to_celsius(212) should return 100.0, but prints 194.2222... without any error.',
+          lines: [
+            'def to_celsius(f):',
+            '    c = f - 32 * 5 / 9',
+            '    return round(c, 1)',
+            'print(to_celsius(212))',
+          ],
+          steps: [
+            { line: 1, locals: 'f = 212', out: 'Called to_celsius(212)', neutral: true },
+            { line: 2, locals: 'f = 212, 32*5/9 = 17.777...', out: 'Multiplication ran before subtraction!', neutral: true },
+            { line: 3, locals: 'c = 194.222...', out: 'Output: 194.2  (Expected: 100.0)', neutral: false },
+          ],
+          bugLine: 2,
+          tier: 'Logic Error',
+          patches: [
+            { id: 'parens', label: 'Line 2: c = (f - 32) * 5 / 9' },
+            { id: 'floor', label: 'Line 2: c = f - 32 * 5 // 9' },
+            { id: 'int', label: 'Line 3: return int(c)' },
+          ],
+          correctPatch: 'parens',
+          explanation: 'Operator precedence ran 32 * 5 / 9 first — a classic Logic Error fixed by grouping (f - 32).',
+        },
+      ];
+
+      let idx = 0;
+      let score = 100;
+      let passed = false;
+      let stepIdx = 0;
+      let selectedLine = null;
+      let selectedTier = null;
+      let selectedPatch = null;
+
+      const elCase = document.getElementById('hud-case');
+      const elScore = document.getElementById('hud-score');
+      const elTitle = document.getElementById('case-title');
+      const elDesc = document.getElementById('case-desc');
+      const elFile = document.getElementById('file-name');
+      const elLines = document.getElementById('code-lines');
+      const elLocals = document.getElementById('locals-view');
+      const elConsole = document.getElementById('console-view');
+      const elTiers = document.getElementById('tier-seg');
+      const elPatches = document.getElementById('patch-seg');
+      const elStatus = document.getElementById('status');
+      const elBtn = document.getElementById('btn-apply');
+
+      function loadCase(i) {
+        idx = i;
+        passed = false;
+        stepIdx = 0;
+        selectedLine = null;
+        selectedTier = null;
+        selectedPatch = null;
+        elStatus.className = 'status';
+        elStatus.textContent = '';
+        elBtn.textContent = 'Verify Diagnosis & Patch (Enter)';
+        render();
+      }
+
+      function render() {
+        const c = CASES[idx];
+        const st = c.steps[stepIdx];
+        elCase.textContent = `Case ${idx + 1} / ${CASES.length}`;
+        elScore.textContent = `Score: ${score}`;
+        elTitle.textContent = c.title;
+        elDesc.textContent = c.desc;
+        elFile.textContent = c.file;
+
+        elLines.innerHTML = '';
+        c.lines.forEach((txt, i) => {
+          const ln = i + 1;
+          const row = document.createElement('div');
+          row.className = 'code-line';
+          if (st.line === ln) row.classList.add('active-step');
+          if (selectedLine === ln) row.classList.add('selected-bug');
+          row.innerHTML = `<span class="bp"></span><span class="ln">${ln}</span><span>${txt.replace(/</g, '&lt;')}</span>`;
+          row.onclick = () => { beep(520, 0.04); selectedLine = ln; render(); };
+          elLines.appendChild(row);
+        });
+
+        elLocals.textContent = st.locals;
+        elConsole.textContent = st.out;
+        elConsole.className = 'console-box' + (st.neutral ? ' neutral' : '');
+
+        elTiers.innerHTML = '';
+        TIERS.forEach((t) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = t;
+          if (selectedTier === t) b.classList.add('active');
+          b.onclick = () => { beep(560, 0.04); selectedTier = t; render(); };
+          elTiers.appendChild(b);
+        });
+
+        elPatches.innerHTML = '';
+        c.patches.forEach((p) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = p.label;
+          if (selectedPatch === p.id) b.classList.add('active');
+          b.onclick = () => { beep(640, 0.04); selectedPatch = p.id; render(); };
+          elPatches.appendChild(b);
+        });
+      }
+
+      document.getElementById('btn-step').addEventListener('click', () => {
+        const c = CASES[idx];
+        stepIdx = Math.min(c.steps.length - 1, stepIdx + 1);
+        beep(680, 0.04);
+        render();
+      });
+      document.getElementById('btn-reset-step').addEventListener('click', () => {
+        stepIdx = 0;
+        beep(440, 0.04);
+        render();
+      });
+
+      function verify() {
+        if (passed) {
+          if (idx < CASES.length - 1) loadCase(idx + 1);
+          else restartGame();
+          return;
+        }
+        const c = CASES[idx];
+        if (!selectedLine || !selectedTier || !selectedPatch) {
+          elStatus.textContent = 'Select the faulty code line, error category, and patch before verifying.';
+          elStatus.className = 'status show err';
+          return;
+        }
+        const lineOk = selectedLine === c.bugLine;
+        const tierOk = selectedTier === c.tier;
+        const patchOk = selectedPatch === c.correctPatch;
+
+        if (lineOk && tierOk && patchOk) {
+          beep(880, 0.14);
+          passed = true;
+          const isFinal = idx === CASES.length - 1;
+          elStatus.textContent = `Patched & verified! ${c.explanation}`;
+          elStatus.className = 'status show ok';
+          elBtn.textContent = isFinal ? 'Play Again' : 'Next Bug Case →';
+          if (isFinal && window.parent && window.parent !== window) {
+            const stars = score >= 85 ? 3 : score >= 55 ? 2 : 1;
+            window.parent.postMessage({
+              type: 'ga:win',
+              score,
+              maxScore: 100,
+              stars,
+              durationMs: Date.now() - startMs,
+              summary: 'Diagnosed Syntax, Runtime, and Logic errors via Debugger Locals stepping and patched all 5 scripts.',
+            }, '*');
+          }
+        } else {
+          beep(190, 0.16, 'sawtooth');
+          score = Math.max(0, score - 10);
+          elScore.textContent = `Score: ${score}`;
+          const issues = [];
+          if (!lineOk) issues.push(`line ${selectedLine} is not the root cause`);
+          if (!tierOk) issues.push(`"${selectedTier}" does not match how Python failed`);
+          if (!patchOk) issues.push('selected patch does not fix the root cause');
+          elStatus.textContent = `Check again: ${issues.join('; ')}. Try stepping through Locals!`;
+          elStatus.className = 'status show err';
+        }
+      }
+
+      function restartGame() {
+        score = 100;
+        loadCase(0);
+      }
+
+      elBtn.addEventListener('click', verify);
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && document.activeElement?.tagName !== 'BUTTON') verify();
+      });
+
+      loadCase(0);
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'ga:ready', buildId: '1.0.0', version: '1.0.0' }, '*');
+      }
+    })();
+  </script>
+</body>
+</html>

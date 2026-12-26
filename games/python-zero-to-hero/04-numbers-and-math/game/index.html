@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Numeric Precision Foundry</title>
+  <style>
+    :root {
+      --bg: #12100f;
+      --grid: rgba(255, 255, 255, 0.04);
+      --panel: #1b1816;
+      --panel-2: #241f1c;
+      --border: #3a312c;
+      --text: #f5f2ed;
+      --muted: #a89f97;
+      --accent: #e07a5f;
+      --accent-strong: #a7452a;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --err: #ef4444;
+    }
+    [data-theme="light"] {
+      --bg: #f6f3ee;
+      --grid: rgba(40, 30, 20, 0.06);
+      --panel: #ffffff;
+      --panel-2: #f1ece4;
+      --border: #d6cdc2;
+      --text: #1c1917;
+      --muted: #57534e;
+      --accent: #a7452a;
+      --accent-strong: #8c361f;
+      --ok: #047857;
+      --warn: #b45309;
+      --err: #b91c1c;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; min-height: 100%;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(to right, var(--grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: var(--text);
+    }
+    .app { max-width: 1020px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 12px 16px; border-radius: 12px; background: var(--panel); border: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .badge {
+      font-family: ui-monospace, monospace; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px;
+      background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent);
+      border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+    }
+    h1 { margin: 0; font-size: 17px; }
+    .hud { display: flex; gap: 8px; font-family: ui-monospace, monospace; font-size: 12px; }
+    .pill { padding: 4px 10px; border-radius: 8px; background: var(--panel-2); border: 1px solid var(--border); }
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .spec-bar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 12px 14px; border-radius: 10px; background: var(--panel-2); border: 1px solid var(--border);
+    }
+    .spec-title { font-family: ui-monospace, monospace; font-size: 12px; color: var(--accent); text-transform: uppercase; font-weight: 700; }
+    .target-box {
+      display: flex; gap: 10px; align-items: center; font-family: ui-monospace, monospace;
+    }
+    .target-pill {
+      padding: 6px 12px; border-radius: 8px; background: rgba(16, 185, 129, 0.14);
+      border: 1px solid var(--ok); color: var(--ok); font-weight: 800; font-size: 16px;
+    }
+    .alu-stage {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px;
+      padding: 18px; border-radius: 12px; background: #0c0b0a; border: 1px solid var(--border);
+      font-family: ui-monospace, monospace; color: #fff;
+    }
+    .alu-operand {
+      padding: 10px 16px; border-radius: 10px; background: #1c1917; border: 1px solid #443832;
+      font-size: 22px; font-weight: 800;
+    }
+    .alu-op {
+      padding: 10px 16px; border-radius: 10px; background: rgba(224, 122, 95, 0.22);
+      border: 1.5px solid var(--accent); color: #fde68a; font-size: 22px; font-weight: 800;
+    }
+    .alu-result {
+      padding: 10px 16px; border-radius: 10px; background: #141210; border: 1.5px solid #57534e;
+      font-size: 18px; font-weight: 800; text-align: center;
+    }
+    .alu-result .type-tag { display: block; font-size: 11px; color: #a8a29e; margin-top: 2px; }
+    .alu-result.match { border-color: var(--ok); color: #34d399; }
+    .seg { display: flex; flex-wrap: wrap; gap: 8px; }
+    .seg button {
+      font-family: ui-monospace, monospace; font-size: 13px; font-weight: 700;
+      padding: 9px 14px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--panel-2); color: var(--text); cursor: pointer;
+    }
+    .seg button:hover { border-color: var(--accent); }
+    .seg button.active { background: var(--accent-strong); border-color: var(--accent); color: #fff; }
+    .primary-btn {
+      padding: 12px 18px; font-size: 14px; font-weight: 700; border: none; border-radius: 10px;
+      background: var(--accent-strong); color: #fff; cursor: pointer;
+    }
+    .primary-btn:hover { filter: brightness(1.1); }
+    .status { padding: 10px 12px; border-radius: 9px; font-size: 13px; font-weight: 600; display: none; }
+    .status.show { display: block; }
+    .status.ok { background: rgba(16, 185, 129, 0.16); border: 1px solid var(--ok); color: var(--ok); }
+    .status.err { background: rgba(239, 68, 68, 0.14); border: 1px solid var(--err); color: var(--err); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">
+        <span class="badge">LAB 04</span>
+        <h1>Numeric Precision Foundry</h1>
+      </div>
+      <div class="hud">
+        <span class="pill" id="hud-spec">Spec 1 / 6</span>
+        <span class="pill" id="hud-score">Score: 100</span>
+      </div>
+    </div>
+
+    <section class="card">
+      <div class="spec-bar">
+        <div>
+          <div class="spec-title" id="spec-title">Spec</div>
+          <p id="spec-desc" style="margin:4px 0 0;font-size:13px;color:var(--muted);"></p>
+        </div>
+        <div class="target-box">
+          <span style="font-size:11px;color:var(--muted);">REQUIRED:</span>
+          <span class="target-pill" id="spec-target">3 (int)</span>
+        </div>
+      </div>
+
+      <div class="alu-stage" id="alu-stage"></div>
+
+      <div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:600;">
+          1. Choose Python Operator
+        </div>
+        <div class="seg" id="op-seg"></div>
+      </div>
+
+      <div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:600;">
+          2. Output Wrapper / Precision Guard
+        </div>
+        <div class="seg" id="wrap-seg"></div>
+      </div>
+
+      <div class="status" id="status" role="status" aria-live="polite"></div>
+      <button class="primary-btn" id="btn-stamp" type="button">Stamp Calibrated Value (Enter)</button>
+    </section>
+  </div>
+
+  <script>
+    (() => {
+      const params = new URLSearchParams(window.location.search);
+      const startMs = Date.now();
+      function applyTheme(t) {
+        document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
+      }
+      applyTheme(params.get('theme') || 'dark');
+      window.addEventListener('message', (e) => {
+        if (!e.data || typeof e.data !== 'object') return;
+        if (e.data.type === 'bl:theme') applyTheme(e.data.theme);
+        if (e.data.type === 'bl:restart') restartGame();
+      });
+
+      function beep(freq, dur, type = 'triangle') {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          const ctx = new AC();
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = type;
+          osc.frequency.value = freq;
+          g.gain.setValueAtTime(0.05, ctx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+          osc.connect(g); g.connect(ctx.destination);
+          osc.start(); osc.stop(ctx.currentTime + dur);
+        } catch {}
+      }
+
+      // Python-exact round-half-to-even for ties
+      function pyRound(val, ndigits = 0) {
+        const factor = Math.pow(10, ndigits);
+        const scaled = val * factor;
+        const floor = Math.floor(scaled);
+        const diff = scaled - floor;
+        if (Math.abs(diff - 0.5) < 1e-12) {
+          return (floor % 2 === 0 ? floor : floor + 1) / factor;
+        }
+        return Math.round(scaled) / factor;
+      }
+
+      function evalPyOp(a, op, b, aIsFloat, bIsFloat) {
+        const anyFloat = aIsFloat || bIsFloat;
+        switch (op) {
+          case '+': return { val: a + b, pyType: anyFloat ? 'float' : 'int' };
+          case '-': return { val: a - b, pyType: anyFloat ? 'float' : 'int' };
+          case '*': return { val: a * b, pyType: anyFloat ? 'float' : 'int' };
+          case '/': return { val: a / b, pyType: 'float' };
+          case '//': return { val: Math.floor(a / b), pyType: anyFloat ? 'float' : 'int' };
+          case '%': {
+            const r = ((a % b) + b) % b;
+            return { val: r, pyType: anyFloat ? 'float' : 'int' };
+          }
+          case '**': return { val: Math.pow(a, b), pyType: anyFloat ? 'float' : 'int' };
+        }
+      }
+
+      const WRAPPERS = [
+        {
+          id: 'raw',
+          label: 'x (raw)',
+          apply: (v, t) => ({ val: v, pyType: t }),
+          fmt: (expr) => expr,
+        },
+        {
+          id: 'round1',
+          label: 'round(x, 1)',
+          apply: (v) => ({ val: pyRound(v, 1), pyType: 'float' }),
+          fmt: (expr) => `round(${expr}, 1)`,
+        },
+        {
+          id: 'round0',
+          label: 'round(x)',
+          apply: (v) => ({ val: pyRound(v, 0), pyType: 'int' }),
+          fmt: (expr) => `round(${expr})`,
+        },
+        {
+          id: 'abs',
+          label: 'abs(x)',
+          apply: (v, t) => ({ val: Math.abs(v), pyType: t }),
+          fmt: (expr) => `abs(${expr})`,
+        },
+      ];
+
+      const OPS = ['+', '-', '*', '/', '//', '%', '**'];
+
+      const SPECS = [
+        {
+          title: 'Spec 1 — True Division Always Returns Float',
+          desc: 'Produce 3.0 as a Python <float> from operands 6 and 2.',
+          a: 6, b: 2, aIsFloat: false, bIsFloat: false,
+          targetVal: 3.0, targetType: 'float', targetLabel: '3.0 (float)',
+        },
+        {
+          title: 'Spec 2 — Exact Integer Quotient',
+          desc: 'Produce 3 as an exact Python <int> (not float!) from operands 6 and 2.',
+          a: 6, b: 2, aIsFloat: false, bIsFloat: false,
+          targetVal: 3, targetType: 'int', targetLabel: '3 (int)',
+        },
+        {
+          title: 'Spec 3 — Negative Floor Division (-∞)',
+          desc: 'Use floor division on -7 and 2. Notice Python rounds toward negative infinity (-4), not toward zero (-3)!',
+          a: -7, b: 2, aIsFloat: false, bIsFloat: false,
+          targetVal: -4, targetType: 'int', targetLabel: '-4 (int)',
+        },
+        {
+          title: 'Spec 4 — Modulo Remainder Extraction',
+          desc: 'Extract the integer remainder when 17 items are packed into bins of 5.',
+          a: 17, b: 5, aIsFloat: false, bIsFloat: false,
+          targetVal: 2, targetType: 'int', targetLabel: '2 (int)',
+        },
+        {
+          title: 'Spec 5 — Tame IEEE 754 Float Drift',
+          desc: '0.1 + 0.2 evaluates to 0.30000000000000004 in binary float! Add them and round to 1 decimal place.',
+          a: 0.1, b: 0.2, aIsFloat: true, bIsFloat: true,
+          targetVal: 0.3, targetType: 'float', targetLabel: '0.3 (float)',
+        },
+        {
+          title: 'Spec 6 — Banker’s Rounding (Round Half to Even)',
+          desc: 'Divide 5 by 2 to get 2.5, then apply Python round() — watch tie-to-even snap 2.5 to integer 2!',
+          a: 5, b: 2, aIsFloat: false, bIsFloat: false,
+          targetVal: 2, targetType: 'int', targetLabel: '2 (int)',
+        },
+      ];
+
+      let idx = 0;
+      let score = 100;
+      let op = '+';
+      let wrapId = 'raw';
+      let passed = false;
+
+      const elSpecHud = document.getElementById('hud-spec');
+      const elScore = document.getElementById('hud-score');
+      const elTitle = document.getElementById('spec-title');
+      const elDesc = document.getElementById('spec-desc');
+      const elTarget = document.getElementById('spec-target');
+      const elAlu = document.getElementById('alu-stage');
+      const elOps = document.getElementById('op-seg');
+      const elWraps = document.getElementById('wrap-seg');
+      const elStatus = document.getElementById('status');
+      const elBtn = document.getElementById('btn-stamp');
+
+      function formatPyVal(val, pyType) {
+        if (pyType === 'float' && Number.isInteger(val)) return `${val}.0`;
+        return String(val);
+      }
+
+      function computeCurrent() {
+        const s = SPECS[idx];
+        const base = evalPyOp(s.a, op, s.b, s.aIsFloat, s.bIsFloat);
+        const w = WRAPPERS.find((x) => x.id === wrapId) || WRAPPERS[0];
+        const out = w.apply(base.val, base.pyType);
+        const rawExpr = `${s.a} ${op} ${s.b}`;
+        const expr = w.fmt(rawExpr);
+        const matches = Object.is(out.val, s.targetVal) && out.pyType === s.targetType;
+        return { out, expr, matches };
+      }
+
+      function loadSpec(i) {
+        idx = i;
+        passed = false;
+        op = '+';
+        wrapId = 'raw';
+        elStatus.className = 'status';
+        elBtn.textContent = 'Stamp Calibrated Value (Enter)';
+        render();
+      }
+
+      function render() {
+        const s = SPECS[idx];
+        const { out, expr, matches } = computeCurrent();
+
+        elSpecHud.textContent = `Spec ${idx + 1} / ${SPECS.length}`;
+        elScore.textContent = `Score: ${score}`;
+        elTitle.textContent = s.title;
+        elDesc.textContent = s.desc;
+        elTarget.textContent = s.targetLabel;
+
+        elAlu.innerHTML = `
+          <div class="alu-operand">${s.a}</div>
+          <div class="alu-op">${op}</div>
+          <div class="alu-operand">${s.b}</div>
+          <div style="font-size:20px;color:#a8a29e;">⇒</div>
+          <div class="alu-result ${matches ? 'match' : ''}">
+            ${formatPyVal(out.val, out.pyType)}
+            <span class="type-tag">&lt;class '${out.pyType}'&gt; • ${expr}</span>
+          </div>
+        `;
+
+        elOps.innerHTML = '';
+        OPS.forEach((o) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = o;
+          if (op === o) b.classList.add('active');
+          b.onclick = () => { beep(540, 0.04); op = o; render(); };
+          elOps.appendChild(b);
+        });
+
+        elWraps.innerHTML = '';
+        WRAPPERS.forEach((w) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = w.label;
+          if (wrapId === w.id) b.classList.add('active');
+          b.onclick = () => { beep(640, 0.04); wrapId = w.id; render(); };
+          elWraps.appendChild(b);
+        });
+      }
+
+      function stamp() {
+        if (passed) {
+          if (idx < SPECS.length - 1) loadSpec(idx + 1);
+          else restartGame();
+          return;
+        }
+        const s = SPECS[idx];
+        const { out, matches } = computeCurrent();
+
+        if (matches) {
+          beep(880, 0.14);
+          passed = true;
+          const isFinal = idx === SPECS.length - 1;
+          elStatus.textContent = `Stamped ${formatPyVal(out.val, out.pyType)} (<class '${out.pyType}'>) — exact value & type match!`;
+          elStatus.className = 'status show ok';
+          elBtn.textContent = isFinal ? 'Play Again' : 'Next Precision Spec →';
+          if (isFinal && window.parent && window.parent !== window) {
+            const stars = score >= 85 ? 3 : score >= 55 ? 2 : 1;
+            window.parent.postMessage({
+              type: 'ga:win',
+              score,
+              maxScore: 100,
+              stars,
+              durationMs: Date.now() - startMs,
+              summary: `Calibrated Python / vs //, negative floor division, IEEE 754 float rounding, and banker's rounding across all 6 specs.`,
+            }, '*');
+          }
+        } else {
+          beep(190, 0.16, 'sawtooth');
+          score = Math.max(0, score - 12);
+          elScore.textContent = `Score: ${score}`;
+          const hint = out.val === s.targetVal && out.pyType !== s.targetType
+            ? `Value matched (${out.val}), but Python type is <${out.pyType}> instead of <${s.targetType}>!`
+            : `Got ${formatPyVal(out.val, out.pyType)} (<${out.pyType}>), required ${s.targetLabel}.`;
+          elStatus.textContent = hint;
+          elStatus.className = 'status show err';
+        }
+      }
+
+      function restartGame() {
+        score = 100;
+        loadSpec(0);
+      }
+
+      elBtn.addEventListener('click', stamp);
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && document.activeElement?.tagName !== 'BUTTON') stamp();
+      });
+
+      loadSpec(0);
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'ga:ready', buildId: '1.0.0', version: '1.0.0' }, '*');
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Container Memory Lab</title>
+  <style>
+    :root {
+      --bg: #12100f;
+      --grid: rgba(255, 255, 255, 0.04);
+      --panel: #1b1816;
+      --panel-2: #241f1c;
+      --border: #3a312c;
+      --text: #f5f2ed;
+      --muted: #a89f97;
+      --accent: #e07a5f;
+      --accent-strong: #a7452a;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --err: #ef4444;
+    }
+    [data-theme="light"] {
+      --bg: #f6f3ee;
+      --grid: rgba(40, 30, 20, 0.06);
+      --panel: #ffffff;
+      --panel-2: #f1ece4;
+      --border: #d6cdc2;
+      --text: #1c1917;
+      --muted: #57534e;
+      --accent: #a7452a;
+      --accent-strong: #8c361f;
+      --ok: #047857;
+      --warn: #b45309;
+      --err: #b91c1c;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; min-height: 100%;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(to right, var(--grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: var(--text);
+    }
+    .app { max-width: 1020px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 12px 16px; border-radius: 12px; background: var(--panel); border: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .badge {
+      font-family: ui-monospace, monospace; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px;
+      background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent);
+      border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+    }
+    h1 { margin: 0; font-size: 17px; }
+    .hud { display: flex; gap: 8px; font-family: ui-monospace, monospace; font-size: 12px; }
+    .pill { padding: 4px 10px; border-radius: 8px; background: var(--panel-2); border: 1px solid var(--border); }
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .spec-bar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 12px 14px; border-radius: 10px; background: var(--panel-2); border: 1px solid var(--border);
+    }
+    .spec-title { font-family: ui-monospace, monospace; font-size: 12px; color: var(--accent); text-transform: uppercase; font-weight: 700; }
+    .target-pill {
+      padding: 6px 12px; border-radius: 8px; background: rgba(16, 185, 129, 0.14);
+      border: 1px solid var(--ok); color: var(--ok); font-family: ui-monospace, monospace; font-weight: 800; font-size: 13px;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1.1fr 1fr; gap: 14px; }
+    @media (max-width: 780px) { .grid-2 { grid-template-columns: 1fr; } }
+    .code-box {
+      padding: 14px; border-radius: 12px; background: #0c0b0a; border: 1px solid var(--border);
+      font-family: ui-monospace, monospace; font-size: 13px; line-height: 1.65; color: #f5f2ed;
+      white-space: pre-wrap;
+    }
+    .code-box .hl { color: #fde68a; font-weight: 700; background: rgba(224, 122, 95, 0.24); padding: 1px 5px; border-radius: 4px; }
+    .heap {
+      display: flex; flex-direction: column; gap: 8px;
+      padding: 12px; border-radius: 12px; background: var(--panel-2); border: 1px solid var(--border);
+      font-family: ui-monospace, monospace; font-size: 12px;
+    }
+    .heap-node {
+      padding: 9px 11px; border-radius: 8px; background: var(--panel); border: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 3px;
+    }
+    .heap-node.ok { border-color: var(--ok); }
+    .heap-node.err { border-color: var(--err); }
+    .addr { font-size: 10px; color: var(--accent); font-weight: 700; }
+    .seg { display: flex; flex-wrap: wrap; gap: 8px; }
+    .seg button {
+      font-family: ui-monospace, monospace; font-size: 13px; font-weight: 700;
+      padding: 9px 13px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--panel-2); color: var(--text); cursor: pointer;
+    }
+    .seg button:hover { border-color: var(--accent); }
+    .seg button.active { background: var(--accent-strong); border-color: var(--accent); color: #fff; }
+    .primary-btn {
+      padding: 12px 18px; font-size: 14px; font-weight: 700; border: none; border-radius: 10px;
+      background: var(--accent-strong); color: #fff; cursor: pointer;
+    }
+    .primary-btn:hover { filter: brightness(1.1); }
+    .status { padding: 10px 12px; border-radius: 9px; font-size: 13px; font-weight: 600; display: none; }
+    .status.show { display: block; }
+    .status.ok { background: rgba(16, 185, 129, 0.16); border: 1px solid var(--ok); color: var(--ok); }
+    .status.err { background: rgba(239, 68, 68, 0.14); border: 1px solid var(--err); color: var(--err); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">
+        <span class="badge">LAB 08</span>
+        <h1>Container Memory Lab</h1>
+      </div>
+      <div class="hud">
+        <span class="pill" id="hud-stage">Lab 1 / 6</span>
+        <span class="pill" id="hud-score">Score: 100</span>
+      </div>
+    </div>
+
+    <section class="card">
+      <div class="spec-bar">
+        <div>
+          <div class="spec-title" id="lab-title">Lab</div>
+          <p id="lab-desc" style="margin:4px 0 0;font-size:13px;color:var(--muted);"></p>
+        </div>
+        <div class="target-pill" id="lab-target">Target</div>
+      </div>
+
+      <div class="grid-2">
+        <div class="code-box" id="code-box"></div>
+        <div class="heap" id="heap-box"></div>
+      </div>
+
+      <div>
+        <div id="ctrl-label" style="font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:600;">Choose Operation</div>
+        <div class="seg" id="ctrl-seg"></div>
+      </div>
+
+      <div class="status" id="status" role="status" aria-live="polite"></div>
+      <button class="primary-btn" id="btn-commit" type="button">Commit Memory State (Enter)</button>
+    </section>
+  </div>
+
+  <script>
+    (() => {
+      const params = new URLSearchParams(window.location.search);
+      const startMs = Date.now();
+      function applyTheme(t) {
+        document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
+      }
+      applyTheme(params.get('theme') || 'dark');
+      window.addEventListener('message', (e) => {
+        if (!e.data || typeof e.data !== 'object') return;
+        if (e.data.type === 'bl:theme') applyTheme(e.data.theme);
+        if (e.data.type === 'bl:restart') restartGame();
+      });
+
+      function beep(freq, dur, type = 'triangle') {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          const ctx = new AC();
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = type;
+          osc.frequency.value = freq;
+          g.gain.setValueAtTime(0.05, ctx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+          osc.connect(g); g.connect(ctx.destination);
+          osc.start(); osc.stop(ctx.currentTime + dur);
+        } catch {}
+      }
+
+      const LABS = [
+        {
+          title: 'Lab 1 — Single-Element Tuple Trap',
+          desc: 'Create an immutable 1-element tuple holding 42 so type(record) is <class \'tuple\'>.',
+          target: "type(record) == tuple",
+          defaultChoice: 'parens',
+          options: [
+            { id: 'parens', label: 'record = (42)' },
+            { id: 'comma', label: 'record = (42,)' },
+            { id: 'ctor', label: 'record = tuple(42)' },
+          ],
+          eval(ch) {
+            if (ch === 'comma') return {
+              code: `<span class="hl">record = (42,)</span>\nprint(type(record))`,
+              nodes: [
+                { addr: '0x1010 • tuple (immutable)', body: 'record ─▶ (42,)', state: 'ok' },
+                { addr: 'TYPE CHECK', body: "<class 'tuple'>, len == 1", state: 'ok' },
+              ],
+              ok: true,
+              msg: 'Trailing comma disambiguates a 1-tuple from grouped arithmetic parentheses!'
+            };
+            if (ch === 'parens') return {
+              code: `<span class="hl">record = (42)</span>\nprint(type(record))`,
+              nodes: [
+                { addr: '0x1010 • int', body: 'record ─▶ 42', state: 'err' },
+                { addr: 'TYPE CHECK', body: "<class 'int'> — NOT a tuple!", state: 'err' },
+              ],
+              ok: false,
+              msg: '(42) without a trailing comma evaluates to the plain integer 42.'
+            };
+            return {
+              code: `<span class="hl">record = tuple(42)</span>`,
+              nodes: [
+                { addr: 'RUNTIME ERROR', body: "TypeError: 'int' object is not iterable", state: 'err' },
+              ],
+              ok: false,
+              msg: 'tuple() expects an iterable (like a list or string), not a single int.'
+            };
+          },
+        },
+        {
+          title: 'Lab 2 — List Aliasing vs Copy (Flat List)',
+          desc: 'We mutate b.append(99). Keep original a == [1, 2, 3] untouched on the heap!',
+          target: 'a == [1, 2, 3], b == [1, 2, 3, 99]',
+          defaultChoice: 'alias',
+          options: [
+            { id: 'alias', label: 'b = a' },
+            { id: 'slice', label: 'b = a[:]' },
+            { id: 'ref', label: 'b = a; b.pop()' },
+          ],
+          eval(ch) {
+            if (ch === 'slice') return {
+              code: `a = [1, 2, 3]\n<span class="hl">b = a[:]</span>\nb.append(99)`,
+              nodes: [
+                { addr: '0x20A0 • list (a)', body: 'a ─▶ [1, 2, 3]  (preserved)', state: 'ok' },
+                { addr: '0x20F4 • list (b)', body: 'b ─▶ [1, 2, 3, 99]  (new list)', state: 'ok' },
+              ],
+              ok: true,
+              msg: 'Slicing a[:] allocates a new list object on the heap so mutating b does not alter a.'
+            };
+            return {
+              code: `a = [1, 2, 3]\n<span class="hl">${ch === 'alias' ? 'b = a' : 'b = a; b.pop()'}</span>\nb.append(99)`,
+              nodes: [
+                { addr: '0x20A0 • SHARED list (a & b)', body: ch === 'alias' ? 'a, b ─▶ [1, 2, 3, 99]  (a CORRUPTED!)' : 'a, b ─▶ [1, 2, 99]  (a CORRUPTED!)', state: 'err' },
+              ],
+              ok: false,
+              msg: 'b = a only copies the reference pointer — both variables point to the exact same list object!'
+            };
+          },
+        },
+        {
+          title: 'Lab 3 — Nested Matrix Shallow vs Deep Copy',
+          desc: 'matrix = [[1, 2], [3, 4]]. We set clone[0][0] = 99. Keep matrix[0][0] == 1!',
+          target: 'matrix[0][0] == 1 (fully isolated)',
+          defaultChoice: 'shallow',
+          options: [
+            { id: 'shallow', label: 'clone = matrix.copy()  # shallow' },
+            { id: 'deep', label: 'clone = copy.deepcopy(matrix)' },
+            { id: 'alias', label: 'clone = matrix' },
+          ],
+          eval(ch) {
+            if (ch === 'deep') return {
+              code: `import copy\nmatrix = [[1, 2], [3, 4]]\n<span class="hl">clone = copy.deepcopy(matrix)</span>\nclone[0][0] = 99`,
+              nodes: [
+                { addr: '0x30A0 • matrix[0]', body: '[1, 2]  (untouched!)', state: 'ok' },
+                { addr: '0x30D8 • clone[0]', body: '[99, 2]  (independent inner list)', state: 'ok' },
+              ],
+              ok: true,
+              msg: 'copy.deepcopy() recursively duplicates inner lists so nested mutations never leak back!'
+            };
+            return {
+              code: `matrix = [[1, 2], [3, 4]]\n<span class="hl">${ch === 'shallow' ? 'clone = matrix.copy()' : 'clone = matrix'}</span>\nclone[0][0] = 99`,
+              nodes: [
+                { addr: '0x30A0 • SHARED inner list [0]', body: 'matrix[0] & clone[0] ─▶ [99, 2]  (LEAKED!)', state: 'err' },
+              ],
+              ok: false,
+              msg: ch === 'shallow'
+                ? 'A shallow copy duplicates only the outer list — inner row lists are still shared!'
+                : 'Direct assignment shares both the outer and inner lists.'
+            };
+          },
+        },
+        {
+          title: 'Lab 4 — List Comprehension Pipeline',
+          desc: 'Build squares of positive numbers from nums = [-2, 3, -1, 4] in one idiomatic list comprehension.',
+          target: '[9, 16]',
+          defaultChoice: 'all',
+          options: [
+            { id: 'all', label: '[x * x for x in nums]' },
+            { id: 'filter', label: '[x * x for x in nums if x > 0]' },
+            { id: 'tuple', label: '(x * x for x in nums if x > 0)' },
+          ],
+          eval(ch) {
+            if (ch === 'filter') return {
+              code: `nums = [-2, 3, -1, 4]\n<span class="hl">out = [x * x for x in nums if x &gt; 0]</span>`,
+              nodes: [
+                { addr: '0x4010 • list', body: 'out ─▶ [9, 16]', state: 'ok' },
+              ],
+              ok: true,
+              msg: 'Square brackets with a trailing if clause filter and transform cleanly into a new list.'
+            };
+            if (ch === 'all') return {
+              code: `nums = [-2, 3, -1, 4]\n<span class="hl">out = [x * x for x in nums]</span>`,
+              nodes: [
+                { addr: '0x4010 • list', body: 'out ─▶ [4, 9, 1, 16]  (included negatives!)', state: 'err' },
+              ],
+              ok: false,
+              msg: 'Missing the if x > 0 filter caused negative numbers to be squared too.'
+            };
+            return {
+              code: `nums = [-2, 3, -1, 4]\n<span class="hl">out = (x * x for x in nums if x &gt; 0)</span>`,
+              nodes: [
+                { addr: '0x4010 • generator', body: '<generator object> — NOT a list!', state: 'err' },
+              ],
+              ok: false,
+              msg: 'Parentheses create a lazy generator object rather than a materialized list.'
+            };
+          },
+        },
+        {
+          title: 'Lab 5 — Safe Dictionary Lookup (.get)',
+          desc: 'Read score for "nova" from scores = {"ada": 98}. Return 0 if missing without raising KeyError.',
+          target: 'val == 0 (zero crash)',
+          defaultChoice: 'bracket',
+          options: [
+            { id: 'bracket', label: 'val = scores["nova"]' },
+            { id: 'get', label: 'val = scores.get("nova", 0)' },
+            { id: 'getnone', label: 'val = scores.get("nova")' },
+          ],
+          eval(ch) {
+            if (ch === 'get') return {
+              code: `scores = {"ada": 98}\n<span class="hl">val = scores.get("nova", 0)</span>`,
+              nodes: [
+                { addr: 'HASH LOOKUP ("nova")', body: 'Miss → returned default 0', state: 'ok' },
+              ],
+              ok: true,
+              msg: 'dict.get(key, default) avoids KeyError and returns your specified fallback value.'
+            };
+            if (ch === 'bracket') return {
+              code: `scores = {"ada": 98}\n<span class="hl">val = scores["nova"]</span>`,
+              nodes: [
+                { addr: 'RUNTIME ERROR', body: "KeyError: 'nova'", state: 'err' },
+              ],
+              ok: false,
+              msg: 'Direct bracket indexing raises KeyError when a key is absent.'
+            };
+            return {
+              code: `scores = {"ada": 98}\n<span class="hl">val = scores.get("nova")</span>`,
+              nodes: [
+                { addr: 'HASH LOOKUP ("nova")', body: 'Miss → returned None (wanted 0)', state: 'err' },
+              ],
+              ok: false,
+              msg: 'Without a second argument, .get() defaults to None instead of 0.'
+            };
+          },
+        },
+        {
+          title: 'Lab 6 — Hashable Dictionary Keys',
+          desc: 'Index a map cache by 2D grid coordinates (x=3, y=7). Choose a valid hashable key type.',
+          target: 'cache[(3, 7)] == "Lab"',
+          defaultChoice: 'listkey',
+          options: [
+            { id: 'listkey', label: 'cache[[3, 7]] = "Lab"  # list key' },
+            { id: 'tuplekey', label: 'cache[(3, 7)] = "Lab"  # tuple key' },
+            { id: 'dictkey', label: 'cache[{"x": 3}] = "Lab"  # dict key' },
+          ],
+          eval(ch) {
+            if (ch === 'tuplekey') return {
+              code: `cache = {}\n<span class="hl">cache[(3, 7)] = "Lab"</span>`,
+              nodes: [
+                { addr: 'HASH TABLE BUCKET', body: 'hash((3, 7)) → "Lab"  (O(1) lookup!)', state: 'ok' },
+              ],
+              ok: true,
+              msg: 'Immutable tuples of hashable items are hashable and make ideal composite dictionary keys!'
+            };
+            return {
+              code: `cache = {}\n<span class="hl">${ch === 'listkey' ? 'cache[[3, 7]] = "Lab"' : 'cache[{"x": 3}] = "Lab"'}</span>`,
+              nodes: [
+                { addr: 'RUNTIME ERROR', body: `TypeError: unhashable type: '${ch === 'listkey' ? 'list' : 'dict'}'`, state: 'err' },
+              ],
+              ok: false,
+              msg: 'Mutable containers (list, dict) cannot be hashed because their contents can change.'
+            };
+          },
+        },
+      ];
+
+      let idx = 0;
+      let score = 100;
+      let passed = false;
+      let choice = '';
+
+      const elStage = document.getElementById('hud-stage');
+      const elScore = document.getElementById('hud-score');
+      const elTitle = document.getElementById('lab-title');
+      const elDesc = document.getElementById('lab-desc');
+      const elTarget = document.getElementById('lab-target');
+      const elCode = document.getElementById('code-box');
+      const elHeap = document.getElementById('heap-box');
+      const elSeg = document.getElementById('ctrl-seg');
+      const elStatus = document.getElementById('status');
+      const elBtn = document.getElementById('btn-commit');
+
+      function loadLab(i) {
+        idx = i;
+        passed = false;
+        choice = LABS[idx].defaultChoice;
+        elStatus.className = 'status';
+        elStatus.textContent = '';
+        elBtn.textContent = 'Commit Memory State (Enter)';
+        render();
+      }
+
+      function render() {
+        const l = LABS[idx];
+        const res = l.eval(choice);
+        elStage.textContent = `Lab ${idx + 1} / ${LABS.length}`;
+        elScore.textContent = `Score: ${score}`;
+        elTitle.textContent = l.title;
+        elDesc.textContent = l.desc;
+        elTarget.textContent = l.target;
+        elCode.innerHTML = res.code;
+        elHeap.innerHTML = res.nodes.map((n) => `
+          <div class="heap-node ${n.state}">
+            <span class="addr">${n.addr}</span>
+            <strong>${n.body}</strong>
+          </div>
+        `).join('');
+
+        elSeg.innerHTML = '';
+        l.options.forEach((o) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = o.label;
+          if (choice === o.id) b.classList.add('active');
+          b.onclick = () => { beep(560, 0.04); choice = o.id; render(); };
+          elSeg.appendChild(b);
+        });
+      }
+
+      function commit() {
+        if (passed) {
+          if (idx < LABS.length - 1) loadLab(idx + 1);
+          else restartGame();
+          return;
+        }
+        const l = LABS[idx];
+        const res = l.eval(choice);
+        if (res.ok) {
+          beep(880, 0.14);
+          passed = true;
+          const isFinal = idx === LABS.length - 1;
+          elStatus.textContent = res.msg;
+          elStatus.className = 'status show ok';
+          elBtn.textContent = isFinal ? 'Play Again' : 'Next Memory Lab →';
+          if (isFinal && window.parent && window.parent !== window) {
+            const stars = score >= 85 ? 3 : score >= 55 ? 2 : 1;
+            window.parent.postMessage({
+              type: 'ga:win',
+              score,
+              maxScore: 100,
+              stars,
+              durationMs: Date.now() - startMs,
+              summary: 'Mastered tuple immutability & single-element commas, list aliasing vs shallow/deep copies, comprehensions, and hashable dict keys.',
+            }, '*');
+          }
+        } else {
+          beep(190, 0.16, 'sawtooth');
+          score = Math.max(0, score - 12);
+          elScore.textContent = `Score: ${score}`;
+          elStatus.textContent = res.msg;
+          elStatus.className = 'status show err';
+        }
+      }
+
+      function restartGame() {
+        score = 100;
+        loadLab(0);
+      }
+
+      elBtn.addEventListener('click', commit);
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && document.activeElement?.tagName !== 'BUTTON') commit();
+      });
+
+      loadLab(0);
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'ga:ready', buildId: '1.0.0', version: '1.0.0' }, '*');
+      }
+    })();
+  </script>
+</body>
+</html>

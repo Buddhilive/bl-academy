@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "topic": "Boolean Precedence (comparisons > not > and > or), if/elif/else Branch Ordering, break/continue/for-else, and try/except Guards",
+  "rules": [
+    {
+      "id": "boolean-operator-precedence",
+      "statement": "Python evaluates comparisons first, then not, then and, then or; lexicographical string comparisons order uppercase ASCII (65-90) before lowercase (97-122).",
+      "source": "Python Language Reference — Operator Precedence",
+      "accuracyBoundary": "Exact for all Python 3 boolean and relational expressions.",
+      "decides": "Truth evaluation of compound packet filter gates."
+    },
+    {
+      "id": "if-elif-else-first-match",
+      "statement": "An if/elif/else chain checks branches top-to-bottom and executes only the first matching branch, so stricter thresholds must precede broader ones.",
+      "source": "Python Language Reference — The if statement",
+      "accuracyBoundary": "Exact for all mutually exclusive branching trees.",
+      "decides": "Whether high-priority packets reach their intended tier instead of being shadowed."
+    },
+    {
+      "id": "break-continue-else-try-except",
+      "statement": "continue skips the remainder of the current iteration, break exits the loop immediately and skips any attached for...else block, and try/except catches runtime exceptions safely.",
+      "source": "Python Language Reference — Compound Statements",
+      "accuracyBoundary": "Exact across Python 3 loop and exception constructs.",
+      "decides": "Packet stream filtering, fallback triggers, and zero-crash fault recovery."
+    }
+  ]
+}

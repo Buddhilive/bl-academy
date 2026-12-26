@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "topic": "Python String Indexing, Slicing (start:stop:step), Immutability, and String Methods",
+  "rules": [
+    {
+      "id": "half-open-slice-interval",
+      "statement": "Python slicing s[start:stop:step] includes the character at start and excludes the character at stop.",
+      "source": "Python Standard Library — Sequence Types (str) Slicing",
+      "accuracyBoundary": "Exact for all positive and negative indices within Python str sequences.",
+      "decides": "Which boxcars are extracted into the new output string."
+    },
+    {
+      "id": "negative-indexing",
+      "statement": "Negative index -1 addresses the last character (len(s) - 1), down to -len(s) for index 0.",
+      "source": "Python Tutorial — An Informal Introduction to Python (Strings)",
+      "accuracyBoundary": "Exact for all non-empty strings.",
+      "decides": "Suffix extraction and negative-step string reversal."
+    },
+    {
+      "id": "string-immutability",
+      "statement": "Strings in Python are immutable; slicing and methods like .strip(), .upper(), and .lower() return a new str object without mutating the original.",
+      "source": "Python Data Model — Immutable Sequences",
+      "accuracyBoundary": "Universal invariant of Python str objects.",
+      "decides": "The original railcar train stays intact while the transformed train dispatches."
+    }
+  ]
+}

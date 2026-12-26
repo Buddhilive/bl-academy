@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "topic": "REPL vs Script Window, print() Side Effects, SyntaxError vs NameError, Variables & Comments",
+  "rules": [
+    {
+      "id": "syntax-before-runtime",
+      "statement": "Python parses syntax during the Read stage before executing any line; SyntaxError halts the entire script prior to runtime.",
+      "source": "Python Language Reference — Execution Model & Parsing",
+      "accuracyBoundary": "Applies to all statically parsed .py scripts.",
+      "decides": "Which pipeline stage fails when quotes, parentheses, or variable names violate Python grammar."
+    },
+    {
+      "id": "name-error-at-runtime",
+      "statement": "Referencing an undefined or misspelled identifier raises NameError during the Evaluate stage.",
+      "source": "Python Built-in Exceptions — NameError",
+      "accuracyBoundary": "Case-sensitive identifier lookup in local/global/builtin scopes.",
+      "decides": "Whether the Evaluate stage succeeds or emits a NameError traceback."
+    },
+    {
+      "id": "script-requires-print",
+      "statement": "Unlike the interactive REPL which auto-prints expression values, a .py script produces stdout only via explicit print() side effects.",
+      "source": "Python IDLE Documentation — Interactive vs Script Execution",
+      "accuracyBoundary": "Standard non-interactive Python script execution.",
+      "decides": "Whether stdout displays the expected output when running a saved script."
+    }
+  ]
+}

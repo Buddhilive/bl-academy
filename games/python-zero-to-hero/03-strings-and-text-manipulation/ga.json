@@ -1,0 +1,23 @@
+{
+  "id": "py-03-strings-and-text-manipulation",
+  "title": "Slice & String Loom",
+  "version": "1.0.0",
+  "entry": "game/index.html",
+  "platforms": ["desktop", "phone"],
+  "orientation": "any",
+  "i18n": {
+    "default": "en",
+    "locales": ["en"]
+  },
+  "claims": {
+    "knowledge": true,
+    "agents": false
+  },
+  "catalogue": {
+    "setting": "terminal-workbench-string-loom",
+    "era": "modern-developer-desk",
+    "coreVerb": "slice-and-transform-strings",
+    "layout": "boxcar-track-controls",
+    "paletteFamily": "terracotta-craft-grid"
+  }
+}

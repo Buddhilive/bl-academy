@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PATH Switchboard: Boot the Lab</title>
+  <style>
+    :root {
+      --bg: #12100f;
+      --grid: rgba(255, 255, 255, 0.04);
+      --panel: #1b1816;
+      --panel-2: #241f1c;
+      --border: #3a312c;
+      --text: #f5f2ed;
+      --muted: #a89f97;
+      --accent: #e07a5f;
+      --accent-strong: #a7452a;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --err: #ef4444;
+    }
+    [data-theme="light"] {
+      --bg: #f6f3ee;
+      --grid: rgba(40, 30, 20, 0.06);
+      --panel: #ffffff;
+      --panel-2: #f1ece4;
+      --border: #d6cdc2;
+      --text: #1c1917;
+      --muted: #57534e;
+      --accent: #a7452a;
+      --accent-strong: #8c361f;
+      --ok: #047857;
+      --warn: #b45309;
+      --err: #b91c1c;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(to right, var(--grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: var(--text);
+    }
+    .app {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--accent) 18%, transparent);
+      color: var(--accent);
+      border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+    }
+    h1 { margin: 0; font-size: 17px; }
+    .hud { display: flex; align-items: center; gap: 8px; font-family: ui-monospace, monospace; font-size: 12px; }
+    .pill {
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+    }
+    .board {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 14px;
+    }
+    @media (max-width: 780px) {
+      .board { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .card h2 {
+      margin: 0;
+      font-size: 13px;
+      font-family: ui-monospace, monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+    }
+    .brief {
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--text);
+      margin: 0;
+    }
+    .req-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .req-chip {
+      font-family: ui-monospace, monospace;
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .control-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .seg {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .seg button, .btn {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .seg button:hover, .btn:hover { border-color: var(--accent); }
+    .seg button.active {
+      background: var(--accent-strong);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .path-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .path-slot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: 9px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      font-family: ui-monospace, monospace;
+      font-size: 12px;
+    }
+    .path-slot.first { border-color: var(--accent); }
+    .path-slot.disabled { opacity: 0.45; text-decoration: line-through; }
+    .slot-actions { display: flex; gap: 4px; }
+    .icon-btn {
+      padding: 4px 8px;
+      font-size: 11px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      cursor: pointer;
+    }
+    .icon-btn:hover { border-color: var(--accent); }
+    .terminal {
+      background: #0b0a09;
+      color: #e7e5e4;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      line-height: 1.6;
+      min-height: 190px;
+      white-space: pre-wrap;
+    }
+    .t-ok { color: #34d399; }
+    .t-err { color: #f87171; }
+    .t-dim { color: #a8a29e; }
+    .t-cmd { color: #f59e0b; }
+    .primary-btn {
+      width: 100%;
+      padding: 12px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      border: none;
+      border-radius: 10px;
+      background: var(--accent-strong);
+      color: #fff;
+      cursor: pointer;
+    }
+    .primary-btn:hover { filter: brightness(1.1); }
+    .status-banner {
+      padding: 10px 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      display: none;
+    }
+    .status-banner.show { display: block; }
+    .status-banner.ok { background: rgba(16, 185, 129, 0.16); border: 1px solid var(--ok); color: var(--ok); }
+    .status-banner.err { background: rgba(239, 68, 68, 0.14); border: 1px solid var(--err); color: var(--err); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">
+        <span class="badge">LAB 01</span>
+        <h1>PATH Switchboard: Boot the Lab</h1>
+      </div>
+      <div class="hud">
+        <span class="pill" id="hud-stage">Workstation 1 / 4</span>
+        <span class="pill" id="hud-integrity">Integrity: 100%</span>
+      </div>
+    </div>
+
+    <div class="board">
+      <section class="card" aria-label="Workstation Switchboard">
+        <h2 id="ws-os">Workstation Configuration</h2>
+        <p class="brief" id="ws-brief"></p>
+        <div class="req-list" id="ws-reqs"></div>
+
+        <div class="control-group">
+          <div class="control-label">1. Installer Source &amp; Architecture</div>
+          <div class="seg" id="arch-controls"></div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">2. System PATH Resolution Order (Shell picks first match)</div>
+          <div class="path-list" id="path-list"></div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">3. Target Launch Mode</div>
+          <div class="seg" id="mode-controls"></div>
+        </div>
+      </section>
+
+      <section class="card" aria-label="Live Shell Probe">
+        <h2>Shell Probe &amp; Diagnostics</h2>
+        <div class="terminal" id="terminal"></div>
+        <div class="status-banner" id="status-banner" role="status" aria-live="polite"></div>
+        <button class="primary-btn" id="btn-probe" type="button">Run Shell Probe (Enter)</button>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const params = new URLSearchParams(window.location.search);
+      const startMs = Date.now();
+      function applyTheme(t) {
+        document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
+      }
+      applyTheme(params.get('theme') || 'dark');
+      window.addEventListener('message', (e) => {
+        if (!e.data || typeof e.data !== 'object') return;
+        if (e.data.type === 'bl:theme') applyTheme(e.data.theme);
+        if (e.data.type === 'bl:restart') restartGame();
+      });
+
+      function beep(freq, dur, type = 'triangle') {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          const ctx = new AC();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.06, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + dur);
+        } catch {}
+      }
+
+      const WORKSTATIONS = [
+        {
+          os: 'Workstation 1: Windows 11 (x86-64)',
+          brief: 'Fresh Windows laptop needs official Python 3.12 with >4 GB dataset support and terminal discovery.',
+          reqs: ['Official python.org', '64-bit (>4 GB RAM)', 'Add Python 3.12 to PATH', 'Launch IDLE Shell'],
+          archOptions: [
+            { id: 'win32', label: 'Windows 32-bit (.exe)' },
+            { id: 'win64', label: 'Windows x86-64 (.exe)' },
+            { id: 'conda', label: 'Third-Party Bundle' },
+          ],
+          correctArch: 'win64',
+          initialPaths: [
+            { id: 'sys32', label: 'C:\\Windows\\System32', enabled: true, kind: 'os' },
+            { id: 'py312', label: 'C:\\Python312\\ (Add to PATH)', enabled: false, kind: 'py3' },
+            { id: 'store', label: 'C:\\Users\\AppData\\WindowsApps', enabled: true, kind: 'stub' },
+          ],
+          modeOptions: [
+            { id: 'idle', label: 'IDLE Interactive Shell' },
+            { id: 'notepad', label: 'Plain Notepad' },
+          ],
+          correctMode: 'idle',
+          probeCmd: 'python --version && idle',
+          validate(state) {
+            const logs = ['$ ' + this.probeCmd];
+            if (state.arch === 'conda') {
+              logs.push('WARN: Third-party bundle altered stdlib paths & omitted canonical IDLE.');
+              return { ok: false, logs, msg: 'Use the official python.org installer for standard IDLE behavior.' };
+            }
+            if (state.arch === 'win32') {
+              logs.push('MemoryError: 32-bit address space capped at 2^32 bytes (4 GB).');
+              return { ok: false, logs, msg: '32-bit Python hits a 4 GB memory ceiling. Choose x86-64!' };
+            }
+            const active = state.paths.filter((p) => p.enabled);
+            const firstPy = active.find((p) => p.kind === 'py3' || p.kind === 'stub');
+            if (!active.some((p) => p.kind === 'py3')) {
+              logs.push("'python' is not recognized as an internal or external command.");
+              return { ok: false, logs, msg: 'Enable "Add Python 3.12 to PATH" so Windows can find python!' };
+            }
+            if (firstPy && firstPy.kind === 'stub') {
+              logs.push('Redirected to Microsoft Store stub before C:\\Python312\\ was reached.');
+              return { ok: false, logs, msg: 'Move C:\\Python312\\ ABOVE WindowsApps in PATH priority!' };
+            }
+            if (state.mode !== this.correctMode) {
+              logs.push('Python 3.12.4 OK, but no interactive >>> shell launched.');
+              return { ok: false, logs, msg: 'Select IDLE Interactive Shell to boot the Python REPL.' };
+            }
+            logs.push('Python 3.12.4 (64-bit, python.org)');
+            logs.push('IDLE Shell ready: >>>');
+            return { ok: true, logs, msg: 'Windows workstation booted cleanly!' };
+          },
+        },
+        {
+          os: 'Workstation 2: macOS (Apple Silicon / Intel)',
+          brief: 'macOS ships with an outdated System Python. Install the universal2 package and place Python 3 ahead of legacy /usr/bin.',
+          reqs: ['macOS universal2 (.pkg)', 'Python 3 ahead of /usr/bin', 'Launch IDLE'],
+          archOptions: [
+            { id: 'sys-py', label: 'Keep System Python' },
+            { id: 'uni2', label: 'macOS 64-bit universal2 (.pkg)' },
+            { id: 'brew', label: 'Third-Party Brew Override' },
+          ],
+          correctArch: 'uni2',
+          initialPaths: [
+            { id: 'usrbin', label: '/usr/bin (Legacy System Python)', enabled: true, kind: 'py2' },
+            { id: 'py3mac', label: '/Library/Frameworks/Python.framework/3.12/bin', enabled: true, kind: 'py3' },
+          ],
+          modeOptions: [
+            { id: 'idle', label: 'Applications -> IDLE' },
+            { id: 'sys2', label: 'Legacy /usr/bin/python' },
+          ],
+          correctMode: 'idle',
+          probeCmd: 'which python3 && python3 --version',
+          validate(state) {
+            const logs = ['$ ' + this.probeCmd];
+            if (state.arch !== this.correctArch) {
+              logs.push('ERROR: Outdated or non-canonical macOS Python distribution.');
+              return { ok: false, logs, msg: 'Choose the official macOS 64-bit universal2 (.pkg) installer.' };
+            }
+            const active = state.paths.filter((p) => p.enabled);
+            const firstMatch = active.find((p) => p.kind === 'py2' || p.kind === 'py3');
+            if (!firstMatch || firstMatch.kind !== 'py3') {
+              logs.push('/usr/bin/python -> Legacy System Python (missing modern features & IDLE)');
+              return { ok: false, logs, msg: 'Move Python.framework/3.12/bin ABOVE /usr/bin in PATH!' };
+            }
+            if (state.mode !== this.correctMode) {
+              logs.push('ERROR: Launched legacy system binary instead of IDLE.');
+              return { ok: false, logs, msg: 'Launch IDLE from Applications.' };
+            }
+            logs.push('/Library/Frameworks/Python.framework/3.12/bin/python3');
+            logs.push('Python 3.12.4 (universal2) — IDLE ready >>>');
+            return { ok: true, logs, msg: 'macOS universal2 environment verified!' };
+          },
+        },
+        {
+          os: 'Workstation 3: Ubuntu Linux Lab Server',
+          brief: 'Ubuntu includes system Python 3, but you must invoke python3 cleanly without breaking OS utilities and verify idle3.',
+          reqs: ['Keep OS System Python intact', 'Use dedicated python3 + idle3', 'PATH resolves /usr/local/bin first'],
+          archOptions: [
+            { id: 'rm-sys', label: 'Delete /usr/bin/python3' },
+            { id: 'apt-py3', label: 'Dedicated Python 3 + idle3' },
+            { id: 'py2', label: 'Legacy Python 2.7' },
+          ],
+          correctArch: 'apt-py3',
+          initialPaths: [
+            { id: 'old', label: '/opt/legacy-py2/bin', enabled: true, kind: 'py2' },
+            { id: 'local', label: '/usr/local/bin (Python 3.12 + idle3)', enabled: false, kind: 'py3' },
+            { id: 'usr', label: '/usr/bin (OS Utilities)', enabled: true, kind: 'os' },
+          ],
+          modeOptions: [
+            { id: 'idle3', label: 'idle3 (Python 3 IDLE)' },
+            { id: 'sh', label: 'Raw /bin/sh' },
+          ],
+          correctMode: 'idle3',
+          probeCmd: 'python3 --version && idle3 --check',
+          validate(state) {
+            const logs = ['$ ' + this.probeCmd];
+            if (state.arch === 'rm-sys') {
+              logs.push('CRITICAL: Removing OS system Python broke Ubuntu apt & desktop utilities!');
+              return { ok: false, logs, msg: 'Never delete OS system Python! Install dedicated Python 3 alongside it.' };
+            }
+            if (state.arch !== this.correctArch) {
+              logs.push('ERROR: Python 2.7 reached end-of-life.');
+              return { ok: false, logs, msg: 'Select Dedicated Python 3 + idle3.' };
+            }
+            const active = state.paths.filter((p) => p.enabled);
+            const firstPy = active.find((p) => p.kind === 'py2' || p.kind === 'py3');
+            if (!active.some((p) => p.kind === 'py3')) {
+              logs.push('idle3: command not found');
+              return { ok: false, logs, msg: 'Enable /usr/local/bin in PATH so python3 & idle3 are found.' };
+            }
+            if (firstPy.kind === 'py2') {
+              logs.push('WARNING: /opt/legacy-py2/bin shadowed modern Python 3!');
+              return { ok: false, logs, msg: 'Move /usr/local/bin above /opt/legacy-py2/bin (or disable legacy path).' };
+            }
+            if (state.mode !== this.correctMode) {
+              logs.push('ERROR: /bin/sh is not a Python REPL.');
+              return { ok: false, logs, msg: 'Select idle3 to verify the Python 3 environment.' };
+            }
+            logs.push('Python 3.12.4 (Ubuntu x86-64)');
+            logs.push('idle3 OK — OS utilities untouched.');
+            return { ok: true, logs, msg: 'Ubuntu Linux server configured safely!' };
+          },
+        },
+        {
+          os: 'Workstation 4: Multi-User AI Classroom Audit',
+          brief: 'Final check: A student workstation has 3 conflicting PATH entries and a 32-bit binary. Route it to 64-bit Python 3.12 and launch IDLE.',
+          reqs: ['64-bit Python 3.12', 'No shadowed legacy paths', 'Launch IDLE Interactive Shell'],
+          archOptions: [
+            { id: 'x32', label: '32-bit Python 3.12' },
+            { id: 'x64', label: '64-bit Python 3.12 (python.org)' },
+          ],
+          correctArch: 'x64',
+          initialPaths: [
+            { id: 'stub', label: 'C:\\WindowsApps (Store Stub)', enabled: true, kind: 'stub' },
+            { id: 'old2', label: 'C:\\Python27\\', enabled: true, kind: 'py2' },
+            { id: 'py312', label: 'C:\\Python312\\ (64-bit)', enabled: false, kind: 'py3' },
+          ],
+          modeOptions: [
+            { id: 'idle', label: 'IDLE Shell (>>>)' },
+            { id: 'cmd-only', label: 'Unconfigured Shell' },
+          ],
+          correctMode: 'idle',
+          probeCmd: 'python -c "import sys, struct; print(sys.version[:6], struct.calcsize(\'P\')*8)"',
+          validate(state) {
+            const logs = ['$ ' + this.probeCmd];
+            if (state.arch !== 'x64') {
+              logs.push('3.12.4 32-bit -> FAILS >4 GB tensor requirement!');
+              return { ok: false, logs, msg: 'Switch to 64-bit Python 3.12 to unlock 2^64 address space.' };
+            }
+            const active = state.paths.filter((p) => p.enabled);
+            const firstMatch = active.find((p) => ['py3', 'py2', 'stub'].includes(p.kind));
+            if (!firstMatch || firstMatch.kind !== 'py3') {
+              logs.push('PATH resolved to ' + (firstMatch ? firstMatch.label : 'nothing') + ' instead of Python 3.12!');
+              return { ok: false, logs, msg: 'Enable C:\\Python312\\ and place it FIRST in PATH!' };
+            }
+            if (state.mode !== 'idle') {
+              logs.push('Shell ready, but IDLE was not launched.');
+              return { ok: false, logs, msg: 'Select IDLE Shell (>>>) to finish booting the classroom.' };
+            }
+            logs.push('3.12.4 64-bit');
+            logs.push('ALL 4 WORKSTATIONS CERTIFIED!');
+            return { ok: true, logs, msg: 'All 4 workstations configured with clean 64-bit Python 3 PATH routing!' };
+          },
+        },
+      ];
+
+      let stageIdx = 0;
+      let integrity = 100;
+      let state = null;
+      let stagePassed = false;
+
+      const elOs = document.getElementById('ws-os');
+      const elBrief = document.getElementById('ws-brief');
+      const elReqs = document.getElementById('ws-reqs');
+      const elArch = document.getElementById('arch-controls');
+      const elPaths = document.getElementById('path-list');
+      const elModes = document.getElementById('mode-controls');
+      const elTerm = document.getElementById('terminal');
+      const elBanner = document.getElementById('status-banner');
+      const elBtn = document.getElementById('btn-probe');
+      const elStage = document.getElementById('hud-stage');
+      const elIntegrity = document.getElementById('hud-integrity');
+
+      function loadStage(idx) {
+        stageIdx = idx;
+        stagePassed = false;
+        const ws = WORKSTATIONS[stageIdx];
+        state = {
+          arch: ws.archOptions[0].id,
+          mode: ws.modeOptions[ws.modeOptions.length - 1].id,
+          paths: ws.initialPaths.map((p) => ({ ...p })),
+        };
+        elBanner.className = 'status-banner';
+        elBtn.textContent = 'Run Shell Probe (Enter)';
+        elTerm.innerHTML = `<span class="t-dim"># Ready to probe ${ws.os}</span>\n<span class="t-cmd">$ ${ws.probeCmd}</span>\n<span class="t-dim">Configure the switchboard on the left, then click Run Shell Probe.</span>`;
+        render();
+      }
+
+      function render() {
+        const ws = WORKSTATIONS[stageIdx];
+        elStage.textContent = `Workstation ${stageIdx + 1} / ${WORKSTATIONS.length}`;
+        elIntegrity.textContent = `Integrity: ${integrity}%`;
+        elOs.textContent = ws.os;
+        elBrief.textContent = ws.brief;
+        elReqs.innerHTML = ws.reqs.map((r) => `<span class="req-chip">• ${r}</span>`).join('');
+
+        elArch.innerHTML = '';
+        ws.archOptions.forEach((opt) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = opt.label;
+          if (state.arch === opt.id) b.classList.add('active');
+          b.onclick = () => { beep(520, 0.05); state.arch = opt.id; render(); };
+          elArch.appendChild(b);
+        });
+
+        elPaths.innerHTML = '';
+        state.paths.forEach((slot, i) => {
+          const row = document.createElement('div');
+          row.className = `path-slot ${i === 0 && slot.enabled ? 'first' : ''} ${slot.enabled ? '' : 'disabled'}`;
+          row.innerHTML = `<span>${i + 1}. ${slot.label}</span>`;
+          const acts = document.createElement('div');
+          acts.className = 'slot-actions';
+
+          const up = document.createElement('button');
+          up.type = 'button';
+          up.className = 'icon-btn';
+          up.textContent = '↑';
+          up.title = 'Move higher in PATH';
+          up.disabled = i === 0;
+          up.onclick = () => {
+            beep(640, 0.04);
+            [state.paths[i - 1], state.paths[i]] = [state.paths[i], state.paths[i - 1]];
+            render();
+          };
+
+          const toggle = document.createElement('button');
+          toggle.type = 'button';
+          toggle.className = 'icon-btn';
+          toggle.textContent = slot.enabled ? 'ON' : 'OFF';
+          toggle.onclick = () => {
+            beep(slot.enabled ? 360 : 720, 0.05);
+            slot.enabled = !slot.enabled;
+            render();
+          };
+
+          acts.append(up, toggle);
+          row.appendChild(acts);
+          elPaths.appendChild(row);
+        });
+
+        elModes.innerHTML = '';
+        ws.modeOptions.forEach((opt) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = opt.label;
+          if (state.mode === opt.id) b.classList.add('active');
+          b.onclick = () => { beep(560, 0.05); state.mode = opt.id; render(); };
+          elModes.appendChild(b);
+        });
+      }
+
+      function runProbe() {
+        if (stagePassed) {
+          if (stageIdx < WORKSTATIONS.length - 1) {
+            loadStage(stageIdx + 1);
+          } else {
+            restartGame();
+          }
+          return;
+        }
+        const ws = WORKSTATIONS[stageIdx];
+        const res = ws.validate(state);
+        elTerm.innerHTML = res.logs
+          .map((line, i) => `<span class="${i === 0 ? 't-cmd' : res.ok ? 't-ok' : 't-err'}">${line}</span>`)
+          .join('\n');
+
+        elBanner.textContent = res.msg;
+        elBanner.className = `status-banner show ${res.ok ? 'ok' : 'err'}`;
+
+        if (res.ok) {
+          beep(880, 0.14);
+          stagePassed = true;
+          const isFinal = stageIdx === WORKSTATIONS.length - 1;
+          elBtn.textContent = isFinal ? 'Play Again' : 'Next Workstation →';
+          if (isFinal && window.parent && window.parent !== window) {
+            const stars = integrity >= 85 ? 3 : integrity >= 55 ? 2 : 1;
+            window.parent.postMessage({
+              type: 'ga:win',
+              score: integrity,
+              maxScore: 100,
+              stars,
+              durationMs: Date.now() - startMs,
+              summary: `Configured 64-bit Python 3 and PATH priority across all 4 OS workstations (${integrity}% integrity).`,
+            }, '*');
+          }
+        } else {
+          beep(190, 0.18, 'sawtooth');
+          integrity = Math.max(0, integrity - 15);
+          elIntegrity.textContent = `Integrity: ${integrity}%`;
+          if (integrity <= 0) {
+            elBanner.textContent = 'Lab integrity depleted! Click Reset to try again.';
+            elBtn.textContent = 'Retry Lab';
+            stagePassed = true;
+            stageIdx = WORKSTATIONS.length - 1;
+            if (window.parent && window.parent !== window) {
+              window.parent.postMessage({
+                type: 'ga:loss',
+                score: 0,
+                durationMs: Date.now() - startMs,
+                reason: 'Repeated PATH misconfigurations depleted lab integrity.',
+              }, '*');
+            }
+          }
+        }
+      }
+
+      function restartGame() {
+        integrity = 100;
+        loadStage(0);
+      }
+
+      elBtn.addEventListener('click', runProbe);
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && document.activeElement?.tagName !== 'BUTTON') {
+          runProbe();
+        }
+      });
+
+      loadStage(0);
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'ga:ready', buildId: '1.0.0', version: '1.0.0' }, '*');
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+{
+  "id": "py-08-tuples-lists-and-dictionaries",
+  "title": "Container Memory Lab",
+  "version": "1.0.0",
+  "entry": "game/index.html",
+  "platforms": ["desktop", "phone"],
+  "orientation": "any",
+  "i18n": {
+    "default": "en",
+    "locales": ["en"]
+  },
+  "claims": {
+    "knowledge": true,
+    "agents": false
+  },
+  "catalogue": {
+    "setting": "terminal-workbench-heap-lab",
+    "era": "modern-developer-desk",
+    "coreVerb": "manage-tuples-lists-dicts-and-copies",
+    "layout": "heap-pointers-and-containers",
+    "paletteFamily": "terracotta-craft-grid"
+  }
+}

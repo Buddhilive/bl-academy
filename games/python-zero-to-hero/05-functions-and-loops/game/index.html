@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Call Stack &amp; Loop Sequencer</title>
+  <style>
+    :root {
+      --bg: #12100f;
+      --grid: rgba(255, 255, 255, 0.04);
+      --panel: #1b1816;
+      --panel-2: #241f1c;
+      --border: #3a312c;
+      --text: #f5f2ed;
+      --muted: #a89f97;
+      --accent: #e07a5f;
+      --accent-strong: #a7452a;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --err: #ef4444;
+    }
+    [data-theme="light"] {
+      --bg: #f6f3ee;
+      --grid: rgba(40, 30, 20, 0.06);
+      --panel: #ffffff;
+      --panel-2: #f1ece4;
+      --border: #d6cdc2;
+      --text: #1c1917;
+      --muted: #57534e;
+      --accent: #a7452a;
+      --accent-strong: #8c361f;
+      --ok: #047857;
+      --warn: #b45309;
+      --err: #b91c1c;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; min-height: 100%;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(to right, var(--grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: var(--text);
+    }
+    .app { max-width: 1020px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 12px 16px; border-radius: 12px; background: var(--panel); border: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .badge {
+      font-family: ui-monospace, monospace; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px;
+      background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent);
+      border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+    }
+    h1 { margin: 0; font-size: 17px; }
+    .hud { display: flex; gap: 8px; font-family: ui-monospace, monospace; font-size: 12px; }
+    .pill { padding: 4px 10px; border-radius: 8px; background: var(--panel-2); border: 1px solid var(--border); }
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .spec-bar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 12px 14px; border-radius: 10px; background: var(--panel-2); border: 1px solid var(--border);
+    }
+    .spec-title { font-family: ui-monospace, monospace; font-size: 12px; color: var(--accent); text-transform: uppercase; font-weight: 700; }
+    .target-pill {
+      padding: 6px 12px; border-radius: 8px; background: rgba(16, 185, 129, 0.14);
+      border: 1px solid var(--ok); color: var(--ok); font-family: ui-monospace, monospace; font-weight: 800; font-size: 14px;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1.15fr 1fr; gap: 14px; }
+    @media (max-width: 760px) { .grid-2 { grid-template-columns: 1fr; } }
+    .code-box {
+      padding: 14px; border-radius: 12px; background: #0c0b0a; border: 1px solid var(--border);
+      font-family: ui-monospace, monospace; font-size: 13px; line-height: 1.65; color: #f5f2ed;
+      white-space: pre-wrap; overflow-x: auto;
+    }
+    .code-box .hl { color: #fde68a; font-weight: 700; background: rgba(224, 122, 95, 0.22); padding: 1px 5px; border-radius: 4px; }
+    .code-box .kw { color: #e07a5f; font-weight: 700; }
+    .code-box .cm { color: #78716c; }
+    .telemetry {
+      display: flex; flex-direction: column; gap: 10px;
+      padding: 14px; border-radius: 12px; background: var(--panel-2); border: 1px solid var(--border);
+      font-family: ui-monospace, monospace; font-size: 13px;
+    }
+    .tel-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 8px 10px; border-radius: 8px; background: var(--panel); border: 1px solid var(--border);
+    }
+    .tel-row.match { border-color: var(--ok); }
+    .tel-label { font-size: 11px; color: var(--muted); text-transform: uppercase; }
+    .tel-val { font-weight: 800; color: var(--text); }
+    .tel-val.ok { color: var(--ok); }
+    .tape { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 0; }
+    .tape-cell {
+      min-width: 38px; text-align: center; padding: 6px 10px; border-radius: 8px;
+      background: #141210; border: 1px solid #443832; color: #fde68a; font-family: ui-monospace, monospace; font-weight: 800;
+    }
+    .tape-cell.match { border-color: var(--ok); color: #34d399; }
+    .controls { display: flex; flex-direction: column; gap: 10px; }
+    .ctrl-label { font-size: 12px; color: var(--muted); font-weight: 600; margin-bottom: 4px; }
+    .seg { display: flex; flex-wrap: wrap; gap: 8px; }
+    .seg button {
+      font-family: ui-monospace, monospace; font-size: 13px; font-weight: 700;
+      padding: 8px 13px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--panel-2); color: var(--text); cursor: pointer;
+    }
+    .seg button:hover { border-color: var(--accent); }
+    .seg button.active { background: var(--accent-strong); border-color: var(--accent); color: #fff; }
+    .dials { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    @media (max-width: 580px) { .dials { grid-template-columns: 1fr; } }
+    .dial {
+      padding: 10px; border-radius: 10px; background: var(--panel-2); border: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 6px; font-family: ui-monospace, monospace;
+    }
+    .dial-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .dial button {
+      width: 32px; height: 32px; border-radius: 7px; border: 1px solid var(--border);
+      background: var(--panel); color: var(--text); font-weight: 800; font-size: 16px; cursor: pointer;
+    }
+    .dial button:hover { border-color: var(--accent); }
+    .dial-num { font-size: 18px; font-weight: 800; color: var(--accent); }
+    .stack-frame {
+      padding: 8px 10px; border-radius: 8px; border: 1px dashed var(--border); background: var(--panel);
+      font-family: ui-monospace, monospace; font-size: 12px;
+    }
+    .stack-frame strong { color: var(--accent); }
+    .primary-btn {
+      padding: 12px 18px; font-size: 14px; font-weight: 700; border: none; border-radius: 10px;
+      background: var(--accent-strong); color: #fff; cursor: pointer;
+    }
+    .primary-btn:hover { filter: brightness(1.1); }
+    .status { padding: 10px 12px; border-radius: 9px; font-size: 13px; font-weight: 600; display: none; }
+    .status.show { display: block; }
+    .status.ok { background: rgba(16, 185, 129, 0.16); border: 1px solid var(--ok); color: var(--ok); }
+    .status.err { background: rgba(239, 68, 68, 0.14); border: 1px solid var(--err); color: var(--err); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">
+        <span class="badge">LAB 05</span>
+        <h1>Call Stack &amp; Loop Sequencer</h1>
+      </div>
+      <div class="hud">
+        <span class="pill" id="hud-stage">Mission 1 / 6</span>
+        <span class="pill" id="hud-score">Score: 100</span>
+      </div>
+    </div>
+
+    <section class="card">
+      <div class="spec-bar">
+        <div>
+          <div class="spec-title" id="spec-title">Mission</div>
+          <p id="spec-desc" style="margin:4px 0 0;font-size:13px;color:var(--muted);"></p>
+        </div>
+        <div class="target-pill" id="spec-target">Target</div>
+      </div>
+
+      <div class="grid-2">
+        <div class="code-box" id="code-box"></div>
+        <div class="telemetry" id="telemetry"></div>
+      </div>
+
+      <div class="controls" id="controls"></div>
+      <div class="status" id="status" role="status" aria-live="polite"></div>
+      <button class="primary-btn" id="btn-run" type="button">Execute &amp; Verify (Enter)</button>
+    </section>
+  </div>
+
+  <script>
+    (() => {
+      const params = new URLSearchParams(window.location.search);
+      const startMs = Date.now();
+      function applyTheme(t) {
+        document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
+      }
+      applyTheme(params.get('theme') || 'dark');
+      window.addEventListener('message', (e) => {
+        if (!e.data || typeof e.data !== 'object') return;
+        if (e.data.type === 'bl:theme') applyTheme(e.data.theme);
+        if (e.data.type === 'bl:restart') restartGame();
+      });
+
+      function beep(freq, dur, type = 'triangle') {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          const ctx = new AC();
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = type;
+          osc.frequency.value = freq;
+          g.gain.setValueAtTime(0.05, ctx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+          osc.connect(g); g.connect(ctx.destination);
+          osc.start(); osc.stop(ctx.currentTime + dur);
+        } catch {}
+      }
+
+      function pyRange(start, stop, step) {
+        if (step === 0) return [];
+        const out = [];
+        if (step > 0) {
+          for (let i = start; i < stop && out.length < 16; i += step) out.push(i);
+        } else {
+          for (let i = start; i > stop && out.length < 16; i += step) out.push(i);
+        }
+        return out;
+      }
+
+      const MISSIONS = [
+        {
+          kind: 'fn-return',
+          title: 'Mission 1 — Return Value vs Side Effect',
+          desc: 'Caller assigns total = double(7) + 1. Wire the function body so total becomes 15 without TypeError.',
+          targetLabel: 'return 14  ⇒  total == 15',
+          state: { stmt: 'print(x * 2)' },
+          options: [
+            { id: 'print(x * 2)', label: 'print(x * 2)' },
+            { id: 'return x * 2', label: 'return x * 2' },
+            { id: 'x * 2', label: 'x * 2 (bare expression)' },
+          ],
+          eval(st) {
+            if (st.stmt === 'return x * 2') {
+              return { ret: '14', stdout: '(empty)', total: '15', ok: true, msg: 'return hands 14 back to the caller so 14 + 1 == 15.' };
+            }
+            if (st.stmt === 'print(x * 2)') {
+              return { ret: 'None', stdout: '14', total: 'TypeError: NoneType + int', ok: false, msg: 'print() writes 14 to stdout as a side effect, but returns None!' };
+            }
+            return { ret: 'None', stdout: '(empty)', total: 'TypeError: NoneType + int', ok: false, msg: 'Without return, a Python function implicitly returns None.' };
+          },
+          renderCode(st) {
+            return `<span class="kw">def</span> double(x):\n    <span class="hl">${st.stmt}</span>\n\ntotal = double(7) + 1`;
+          },
+        },
+        {
+          kind: 'fn-return',
+          title: 'Mission 2 — First-Class Function Reference',
+          desc: 'We want measure to invoke len on "Python" and store 6. Choose how to bind and call it.',
+          targetLabel: 'result == 6 (<int>)',
+          state: { stmt: 'measure = len' },
+          options: [
+            { id: 'measure = len', label: 'measure = len; result = measure("Python")' },
+            { id: 'measure = len()', label: 'measure = len(); result = measure("Python")' },
+            { id: 'len = "Python"', label: 'len = "Python"; result = len("Python")' },
+          ],
+          eval(st) {
+            if (st.stmt === 'measure = len') {
+              return { ret: '6', stdout: '(empty)', total: '6 (<int>)', ok: true, msg: 'Functions are first-class objects: omitting () aliases the function object itself.' };
+            }
+            if (st.stmt === 'measure = len()') {
+              return { ret: 'Error', stdout: '(empty)', total: 'TypeError: len() takes 1 argument', ok: false, msg: 'Adding () calls len immediately with 0 arguments instead of referencing the function.' };
+            }
+            return { ret: 'Error', stdout: '(empty)', total: 'TypeError: str object not callable', ok: false, msg: 'Shadowing built-in len with a string breaks calling len(...)!' };
+          },
+          renderCode(st) {
+            if (st.stmt === 'measure = len') return `<span class="hl">measure = len</span>\nresult = measure("Python")`;
+            if (st.stmt === 'measure = len()') return `<span class="hl">measure = len()</span>\nresult = measure("Python")`;
+            return `<span class="hl">len = "Python"</span>\nresult = len("Python")`;
+          },
+        },
+        {
+          kind: 'range',
+          title: 'Mission 3 — Half-Open range() Bounds',
+          desc: 'Dial start, stop, and step so the loop tape emits every even number from 2 through 10 inclusive.',
+          targetSeq: [2, 4, 6, 8, 10],
+          targetLabel: '[2, 4, 6, 8, 10]',
+          state: { start: 2, stop: 10, step: 2 },
+        },
+        {
+          kind: 'range',
+          title: 'Mission 4 — Reverse Countdown Tape',
+          desc: 'Use a negative step so range(start, stop, step) counts down from 9 to 1 by 2s.',
+          targetSeq: [9, 7, 5, 3, 1],
+          targetLabel: '[9, 7, 5, 3, 1]',
+          state: { start: 9, stop: 1, step: -2 },
+        },
+        {
+          kind: 'scope',
+          title: 'Mission 5 — LEGB Local Shadowing',
+          desc: 'Global rate = 10. Choose the inner body so preview() returns 25 while global rate stays 10.',
+          targetLabel: 'preview() == 25 & global rate == 10',
+          state: { choice: 'local' },
+          options: [
+            { id: 'read-only', label: 'return rate + 5  # reads Global (10)' },
+            { id: 'local', label: 'rate = 20; return rate + 5  # binds Local' },
+            { id: 'mutate-global', label: 'global rate; rate = 25; return rate' },
+          ],
+          eval(st) {
+            if (st.choice === 'local') {
+              return {
+                frames: [
+                  { name: 'Local (preview)', vars: 'rate = 20' },
+                  { name: 'Global (__main__)', vars: 'rate = 10  (unchanged)' },
+                ],
+                ret: '25', globalRate: '10', ok: true,
+                msg: 'Assigning rate = 20 inside preview() creates a Local binding (L beats G) without mutating Global rate.'
+              };
+            }
+            if (st.choice === 'read-only') {
+              return {
+                frames: [
+                  { name: 'Local (preview)', vars: '(empty)' },
+                  { name: 'Global (__main__)', vars: 'rate = 10' },
+                ],
+                ret: '15', globalRate: '10', ok: false,
+                msg: 'Reading Global rate gives 10 + 5 == 15, not 25.'
+              };
+            }
+            return {
+              frames: [
+                { name: 'Local (preview)', vars: 'global rate' },
+                { name: 'Global (__main__)', vars: 'rate = 25  (MUTATED!)' },
+              ],
+              ret: '25', globalRate: '25 (clobbered!)', ok: false,
+              msg: 'Using global rate overwrote the module-level variable to 25!'
+            };
+          },
+          renderCode(st) {
+            const body = st.choice === 'local'
+              ? '    rate = 20\n    return rate + 5'
+              : st.choice === 'read-only'
+                ? '    return rate + 5'
+                : '    global rate\n    rate = 25\n    return rate';
+            return `rate = 10\n\n<span class="kw">def</span> preview():\n<span class="hl">${body}</span>\n\nout = preview()`;
+          },
+        },
+        {
+          kind: 'scope',
+          title: 'Mission 6 — Enclosing Frame Resolution (LEGB)',
+          desc: 'inner() has no local x, outer() sets x = "enclosing", and global sets x = "global". Predict & lock what outer() returns.',
+          targetLabel: 'Resolve exact LEGB winner',
+          state: { choice: 'enclosing' },
+          options: [
+            { id: 'local', label: '"local" (Local)' },
+            { id: 'enclosing', label: '"enclosing" (Enclosing)' },
+            { id: 'global', label: '"global" (Global)' },
+            { id: 'error', label: 'NameError' },
+          ],
+          eval(st) {
+            const ok = st.choice === 'enclosing';
+            return {
+              frames: [
+                { name: 'L — Local (inner)', vars: '(no x defined)' },
+                { name: 'E — Enclosing (outer)', vars: 'x = "enclosing"  ◀ FOUND HERE' },
+                { name: 'G — Global (__main__)', vars: 'x = "global"' },
+              ],
+              ret: st.choice === 'error' ? 'NameError' : `"${st.choice}"`,
+              globalRate: 'x = "global"',
+              ok,
+              msg: ok
+                ? 'Exact! LEGB checks Local (miss) → Enclosing (hit: "enclosing") before ever reaching Global.'
+                : 'Not quite — follow LEGB order: Local (none) → Enclosing (outer has x = "enclosing") → Global.'
+            };
+          },
+          renderCode() {
+            return `x = "global"\n\n<span class="kw">def</span> outer():\n    x = "enclosing"\n    <span class="kw">def</span> inner():\n        <span class="hl">return x</span>\n    <span class="kw">return</span> inner()`;
+          },
+        },
+      ];
+
+      let idx = 0;
+      let score = 100;
+      let passed = false;
+      let state = {};
+
+      const elStage = document.getElementById('hud-stage');
+      const elScore = document.getElementById('hud-score');
+      const elTitle = document.getElementById('spec-title');
+      const elDesc = document.getElementById('spec-desc');
+      const elTarget = document.getElementById('spec-target');
+      const elCode = document.getElementById('code-box');
+      const elTel = document.getElementById('telemetry');
+      const elCtrl = document.getElementById('controls');
+      const elStatus = document.getElementById('status');
+      const elBtn = document.getElementById('btn-run');
+
+      function loadMission(i) {
+        idx = i;
+        passed = false;
+        const m = MISSIONS[idx];
+        state = JSON.parse(JSON.stringify(m.state));
+        if (m.kind === 'scope' && idx === 5) state.choice = 'global';
+        if (m.kind === 'scope' && idx === 4) state.choice = 'read-only';
+        elStatus.className = 'status';
+        elStatus.textContent = '';
+        elBtn.textContent = 'Execute & Verify (Enter)';
+        render();
+      }
+
+      function render() {
+        const m = MISSIONS[idx];
+        elStage.textContent = `Mission ${idx + 1} / ${MISSIONS.length}`;
+        elScore.textContent = `Score: ${score}`;
+        elTitle.textContent = m.title;
+        elDesc.textContent = m.desc;
+        elTarget.textContent = m.targetLabel;
+
+        elCtrl.innerHTML = '';
+
+        if (m.kind === 'fn-return') {
+          elCode.innerHTML = m.renderCode(state);
+          const res = m.eval(state);
+          elTel.innerHTML = `
+            <div class="tel-row"><span class="tel-label">stdout (side effect)</span><span class="tel-val">${res.stdout}</span></div>
+            <div class="tel-row"><span class="tel-label">return value</span><span class="tel-val">${res.ret}</span></div>
+            <div class="tel-row ${res.ok ? 'match' : ''}"><span class="tel-label">caller result</span><span class="tel-val ${res.ok ? 'ok' : ''}">${res.total}</span></div>
+          `;
+          const lbl = document.createElement('div');
+          lbl.className = 'ctrl-label';
+          lbl.textContent = 'Select function wiring:';
+          const seg = document.createElement('div');
+          seg.className = 'seg';
+          m.options.forEach((o) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.textContent = o.label;
+            if (state.stmt === o.id) b.classList.add('active');
+            b.onclick = () => { beep(540, 0.04); state.stmt = o.id; render(); };
+            seg.appendChild(b);
+          });
+          elCtrl.append(lbl, seg);
+        } else if (m.kind === 'range') {
+          const seq = pyRange(state.start, state.stop, state.step);
+          const isMatch = JSON.stringify(seq) === JSON.stringify(m.targetSeq);
+          elCode.innerHTML = `<span class="kw">out</span> = []\n<span class="kw">for</span> n <span class="kw">in</span> <span class="hl">range(${state.start}, ${state.stop}, ${state.step})</span>:\n    out.append(n)\n\n<span class="cm"># stop (${state.stop}) is always EXCLUSIVE</span>`;
+          const cells = seq.length
+            ? seq.map((n) => `<span class="tape-cell ${isMatch ? 'match' : ''}">${n}</span>`).join('')
+            : '<span style="color:var(--err);font-size:12px;">(empty sequence — check direction of stop & step)</span>';
+          elTel.innerHTML = `
+            <div class="tel-label">LIVE LOOP TAPE (${seq.length} iterations)</div>
+            <div class="tape">${cells}</div>
+            <div class="tel-row ${isMatch ? 'match' : ''}"><span class="tel-label">Target</span><span class="tel-val ${isMatch ? 'ok' : ''}">[${m.targetSeq.join(', ')}]</span></div>
+          `;
+          const dials = document.createElement('div');
+          dials.className = 'dials';
+          [
+            { key: 'start', label: 'start', min: -5, max: 15 },
+            { key: 'stop', label: 'stop (exclusive)', min: -5, max: 15 },
+            { key: 'step', label: 'step (non-zero)', min: -4, max: 4 },
+          ].forEach((d) => {
+            const box = document.createElement('div');
+            box.className = 'dial';
+            box.innerHTML = `<span class="tel-label">${d.label}</span>`;
+            const row = document.createElement('div');
+            row.className = 'dial-row';
+            const dec = document.createElement('button');
+            dec.type = 'button'; dec.textContent = '−';
+            const num = document.createElement('span');
+            num.className = 'dial-num'; num.textContent = String(state[d.key]);
+            const inc = document.createElement('button');
+            inc.type = 'button'; inc.textContent = '+';
+            dec.onclick = () => {
+              let v = state[d.key] - 1;
+              if (d.key === 'step' && v === 0) v = -1;
+              state[d.key] = Math.max(d.min, v);
+              beep(480, 0.04); render();
+            };
+            inc.onclick = () => {
+              let v = state[d.key] + 1;
+              if (d.key === 'step' && v === 0) v = 1;
+              state[d.key] = Math.min(d.max, v);
+              beep(620, 0.04); render();
+            };
+            row.append(dec, num, inc);
+            box.appendChild(row);
+            dials.appendChild(box);
+          });
+          elCtrl.appendChild(dials);
+        } else if (m.kind === 'scope') {
+          elCode.innerHTML = m.renderCode(state);
+          const res = m.eval(state);
+          elTel.innerHTML = res.frames.map((f) => `<div class="stack-frame"><strong>${f.name}</strong>: ${f.vars}</div>`).join('') +
+            `<div class="tel-row"><span class="tel-label">Return Value</span><span class="tel-val">${res.ret}</span></div>` +
+            `<div class="tel-row"><span class="tel-label">Global State</span><span class="tel-val">${res.globalRate}</span></div>`;
+          const lbl = document.createElement('div');
+          lbl.className = 'ctrl-label';
+          lbl.textContent = idx === 5 ? 'Select resolved LEGB value:' : 'Configure function scope behavior:';
+          const seg = document.createElement('div');
+          seg.className = 'seg';
+          m.options.forEach((o) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.textContent = o.label;
+            if (state.choice === o.id) b.classList.add('active');
+            b.onclick = () => { beep(560, 0.04); state.choice = o.id; render(); };
+            seg.appendChild(b);
+          });
+          elCtrl.append(lbl, seg);
+        }
+      }
+
+      function verify() {
+        if (passed) {
+          if (idx < MISSIONS.length - 1) loadMission(idx + 1);
+          else restartGame();
+          return;
+        }
+        const m = MISSIONS[idx];
+        let ok = false;
+        let msg = '';
+        if (m.kind === 'range') {
+          const seq = pyRange(state.start, state.stop, state.step);
+          ok = JSON.stringify(seq) === JSON.stringify(m.targetSeq);
+          msg = ok
+            ? `Exact loop tape [${seq.join(', ')}] emitted with range(${state.start}, ${state.stop}, ${state.step})!`
+            : `Tape emitted [${seq.join(', ')}]. Remember stop=${state.stop} is excluded!`;
+        } else {
+          const res = m.eval(state);
+          ok = res.ok;
+          msg = res.msg;
+        }
+
+        if (ok) {
+          beep(880, 0.14);
+          passed = true;
+          const isFinal = idx === MISSIONS.length - 1;
+          elStatus.textContent = msg;
+          elStatus.className = 'status show ok';
+          elBtn.textContent = isFinal ? 'Play Again' : 'Next Mission →';
+          if (isFinal && window.parent && window.parent !== window) {
+            const stars = score >= 85 ? 3 : score >= 55 ? 2 : 1;
+            window.parent.postMessage({
+              type: 'ga:win',
+              score,
+              maxScore: 100,
+              stars,
+              durationMs: Date.now() - startMs,
+              summary: 'Mastered return vs print() side effects, half-open range() bounds, negative steps, and LEGB scope frames.',
+            }, '*');
+          }
+        } else {
+          beep(190, 0.16, 'sawtooth');
+          score = Math.max(0, score - 12);
+          elScore.textContent = `Score: ${score}`;
+          elStatus.textContent = msg;
+          elStatus.className = 'status show err';
+        }
+      }
+
+      function restartGame() {
+        score = 100;
+        loadMission(0);
+      }
+
+      elBtn.addEventListener('click', verify);
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && document.activeElement?.tagName !== 'BUTTON') verify();
+      });
+
+      loadMission(0);
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'ga:ready', buildId: '1.0.0', version: '1.0.0' }, '*');
+      }
+    })();
+  </script>
+</body>
+</html>

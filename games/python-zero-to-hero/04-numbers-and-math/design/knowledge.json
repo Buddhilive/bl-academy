@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "topic": "Python Numeric Types (int/float), Division (/ vs //), Negative Floor Division, IEEE 754 Drift, and Banker's Rounding",
+  "rules": [
+    {
+      "id": "true-vs-floor-division",
+      "statement": "In Python 3, / always returns a float (e.g. 6 / 2 == 3.0), while // returns floor division (int when both operands are int).",
+      "source": "PEP 238 — Changing the Division Operator",
+      "accuracyBoundary": "Exact across all Python 3 int and float operands.",
+      "decides": "Whether the ALU output satisfies both the target value and target Python type."
+    },
+    {
+      "id": "negative-floor-division",
+      "statement": "Floor division // rounds toward negative infinity, so -7 // 2 evaluates to -4 (not -3).",
+      "source": "Python Language Reference — Binary Arithmetic Operations",
+      "accuracyBoundary": "Exact for all real numbers; differs from C truncation toward zero.",
+      "decides": "Negative division calibration spec."
+    },
+    {
+      "id": "ieee754-and-bankers-rounding",
+      "statement": "Binary floats cannot represent 0.1 and 0.2 exactly (0.1 + 0.2 == 0.30000000000000004), and Python round() uses round-half-to-even (round(2.5) == 2).",
+      "source": "IEEE 754 Binary64 Standard & Python Built-in round()",
+      "accuracyBoundary": "Exact for standard IEEE 754 double-precision Python floats.",
+      "decides": "Float tolerance calibration and tie-breaking specs."
+    }
+  ]
+}

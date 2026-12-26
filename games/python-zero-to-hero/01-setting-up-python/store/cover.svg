@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#191614"/>
+      <stop offset="100%" stop-color="#0E0D0C"/>
+    </linearGradient>
+    <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse">
+      <path d="M 28 0 L 0 0 0 28" fill="none" stroke="#292421" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="640" height="360" fill="url(#bg)"/>
+  <rect width="640" height="360" fill="url(#grid)" opacity="0.7"/>
+  <rect x="36" y="34" width="320" height="292" rx="14" fill="#141210" stroke="#3B312B" stroke-width="2"/>
+  <text x="58" y="68" fill="#E07A5F" font-family="monospace" font-size="13" font-weight="bold">ENV :: PATH PRIORITY</text>
+  <rect x="58" y="88" width="276" height="44" rx="8" fill="#1B2A22" stroke="#10B981" stroke-width="2"/>
+  <text x="74" y="115" fill="#6EE7B7" font-family="monospace" font-size="13">1. /python3.12/bin  [OK]</text>
+  <rect x="58" y="146" width="276" height="44" rx="8" fill="#231D1A" stroke="#443832" stroke-width="1.5"/>
+  <text x="74" y="173" fill="#A8A29E" font-family="monospace" font-size="13">2. /usr/bin/sys-py2</text>
+  <rect x="58" y="204" width="276" height="44" rx="8" fill="#231D1A" stroke="#443832" stroke-width="1.5"/>
+  <text x="74" y="231" fill="#A8A29E" font-family="monospace" font-size="13">3. /local/tools</text>
+  <rect x="58" y="266" width="276" height="38" rx="8" fill="#0F0E0D" stroke="#E07A5F" stroke-width="1.5"/>
+  <text x="74" y="290" fill="#F5F5F4" font-family="monospace" font-size="13">&gt;&gt;&gt; python3 --version</text>
+  <rect x="384" y="34" width="220" height="292" rx="14" fill="#171412" stroke="#3B312B" stroke-width="2"/>
+  <text x="406" y="72" fill="#E07A5F" font-family="monospace" font-size="12" font-weight="bold">COURSE 00 • LAB 01</text>
+  <text x="406" y="106" fill="#FFFFFF" font-family="sans-serif" font-size="24" font-weight="bold">PATH</text>
+  <text x="406" y="134" fill="#FFFFFF" font-family="sans-serif" font-size="24" font-weight="bold">Switchboard</text>
+  <text x="406" y="166" fill="#A8A29E" font-family="sans-serif" font-size="13">Wire 64-bit Python 3</text>
+  <text x="406" y="186" fill="#A8A29E" font-family="sans-serif" font-size="13">&amp; boot IDLE across</text>
+  <text x="406" y="206" fill="#A8A29E" font-family="sans-serif" font-size="13">every OS workstation.</text>
+  <rect x="406" y="268" width="176" height="36" rx="8" fill="#A7452A"/>
+  <text x="442" y="291" fill="#FFFFFF" font-family="sans-serif" font-size="13" font-weight="bold">BOOT LAB ▶</text>
+</svg>

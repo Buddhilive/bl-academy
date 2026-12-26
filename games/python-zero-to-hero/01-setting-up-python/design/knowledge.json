@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "topic": "Setting Up Python 3, System PATH Resolution, 64-bit Architecture, and IDLE",
+  "rules": [
+    {
+      "id": "path-resolution-order",
+      "statement": "The OS shell searches PATH directories strictly from first to last and executes the first matching python binary.",
+      "source": "Python Documentation — Using Python on Windows / Unix; POSIX PATH resolution",
+      "accuracyBoundary": "Exact for standard shell lookup when no explicit absolute path is invoked.",
+      "decides": "Whether invoking python/python3 resolves to the dedicated Python 3.12 runtime or gets shadowed by legacy System Python."
+    },
+    {
+      "id": "windows-add-to-path",
+      "statement": "On Windows, Python is not discoverable from the terminal unless the Python binary directory is added to PATH.",
+      "source": "Python 3 Windows Installer Specification",
+      "accuracyBoundary": "Applies to standard cmd/PowerShell without the py launcher.",
+      "decides": "Whether the Windows workstation succeeds or throws CommandNotFound."
+    },
+    {
+      "id": "64bit-memory-ceiling",
+      "statement": "A 32-bit Python runtime is limited to a 4 GB (2^32 bytes) address space, whereas 64-bit (x86-64 / universal2) supports 2^64 bytes.",
+      "source": "Computer Architecture & Python 64-bit Binary Distribution",
+      "accuracyBoundary": "Applies to virtual address space ceiling for memory-intensive workloads.",
+      "decides": "Whether large-dataset lab allocation passes or fails with MemoryError."
+    }
+  ]
+}
