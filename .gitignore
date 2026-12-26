@@ -39,3 +39,4 @@ references/
 .buddhi/pieces/**/renders/share*.mp4
 .buddhi/pieces/**/voice/*.scratch.wav
 .buddhi/pieces/**/voice/voice.wav
+.ga-tmp/
