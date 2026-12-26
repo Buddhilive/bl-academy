@@ -4,46 +4,13 @@ track: "ai-for-beginners"
 category: "Module 3: Computer Vision"
 order: 9
 difficulty: "intermediate"
-xp: 80
 description: "Reuse ImageNet CNN backbones with transfer learning, stabilize deep training with BatchNorm and Xavier initialization, and inspect adversarial attacks."
 topic: "Transfer Learning and Training Tricks"
 prerequisites: ["ai-for-beginners/07-convolutional-neural-networks"]
 ---
-import QuizCard from '../../../components/islands/QuizCard';
 import ColabButton from '../../../components/static/ColabButton.astro';
 
 Training a deep CNN from scratch requires millions of labeled images and days of GPU time. Fortunately, the low- and mid-level convolutional filters learned on **ImageNet** (14 million images across 1,000 categories) are universal, edges, curves, fur, and geometric textures transfer directly to medical X-rays, pet breeds, or defect inspection.
-
-**Transfer Learning** lets you take a pre-trained backbone (`ResNet-18`, `VGG-16`, `MobileNetV3`), freeze its convolutional feature extractor, and train only a lightweight new classification head on your custom dataset in minutes.
-
-After transfer learning, the biggest change in your workflow is which layers you train. The feature extractor may already recognize useful shapes and textures. Only the final head needs to learn which combination represents the classes in your dataset.
-
-This approach is also easier to debug. Start by training only the head and measure validation accuracy. Then, if the model improves, try fine-tuning a small number of later layers with a lower learning rate. Unfreezing everything immediately can overwrite useful pre-trained features and cause overfitting on a small dataset.
-
----
-
-## Transfer Learning Strategies
-
-1. **Feature Extraction (Frozen Backbone)**: Set `param.requires_grad = False` on the pre-trained convolutional layers and train only the final `nn.Linear` head. Best when your dataset is small (`< 5,000` images) and visually similar to ImageNet.
-2. **Fine-Tuning**: Unfreeze the top convolutional blocks and train end-to-end with a small learning rate (`1e-4` or `1e-5`) so high-level features adapt to your specific domain.
-
----
-
-## Deep Learning Training Tricks
-
-As networks grow deeper, activations can explode or vanish. Five core engineering tricks keep training stable:
-
-| Technique | Formula / Rule | Why It Works (Plain English) |
-| :--- | :--- | :--- |
-| **Xavier / Glorot Init** | $W \sim \mathcal{N}\left(0, \frac{2}{n_{\text{in}} + n_{\text{out}}}\right)$ | Picks initial random weights scaled to layer size ($n_{\text{in}}, n_{\text{out}}$) so signals don't shrink or explode across layers. |
-| **Batch Normalization** | $\hat{x}_i = \frac{x_i - \mu_{\mathcal{B}}}{\sqrt{\sigma_{\mathcal{B}}^2 + \epsilon}}$ | Subtracts the batch mean ($\mu_{\mathcal{B}}$) and divides by the batch spread ($\sigma_{\mathcal{B}}$) so every layer receives steady, well-scaled inputs. |
-| **Inverted Dropout** | Zero neurons with prob $p$, scale by $\frac{1}{1-p}$ | Randomly mutes a fraction $p$ of neurons during training and boosts the rest so the average signal stays unchanged. |
-| **Adam Optimizer** | Combines Momentum + RMSProp adaptive per-weight rates | Automatically tunes a custom step size for each weight while smoothing noisy gradients. |
-| **Gradient Clipping** | Rescale $\nabla \mathcal{L}$ if $\|\nabla \mathcal{L}\| > \theta$ | Caps oversized gradient steps at threshold $\theta$ so weights don't blow up. |
-
-### Adversarial Examples
-
-Because neural networks optimize smooth surfaces in high-dimensional pixel space, adding tiny, human-imperceptible nudges in the direction that increases error ($\mathbf{x}_{\text{adv}} = \mathbf{x} + \epsilon \cdot \text{sign}(\nabla_{\mathbf{x}} \mathcal{L})$), where $\epsilon$ is a tiny pixel change and $\text{sign}(\nabla_{\mathbf{x}} \mathcal{L})$ picks $+1$ or $-1$ based on the loss gradient, can flip a confident "dog" prediction into "cat". Adding a **Total Variation Loss** term also lets you visualize what a pre-trained network considers an "ideal cat" by smoothing out high-frequency static during input optimization. Recognizing both techniques is essential for understanding model robustness.
 
 <ColabButton
   course="ai-for-beginners"
@@ -51,62 +18,13 @@ Because neural networks optimize smooth surfaces in high-dimensional pixel space
   runtime="Free Tier T4 GPU"
 />
 
----
+## What You'll Build & Learn
 
-## Hands-On: Batch Normalization & Inverted Dropout Simulator
+- Transfer Learning Strategies
+- Deep Learning Training Tricks
+- Hands-On: Batch Normalization & Inverted Dropout Simulator
 
-Let's verify how Batch Normalization enforces zero mean ($\mu \approx 0$) and unit variance ($\sigma^2 \approx 1$) on skewed layer activations, and how Inverted Dropout preserves expected activation magnitude.
+## Running This Lesson in Google Colab
 
-**BatchNorm & Inverted Dropout**
-
-```python
-import math, random
-
-random.seed(7)
-raw = [10.0, 20.0, 30.0, 40.0]
-
-# 1. Batch Normalization (gamma=1, beta=0)
-mean = sum(raw) / len(raw)
-var = sum((x - mean) ** 2 for x in raw) / len(raw)
-std = math.sqrt(var + 1e-8)
-bn = [round((x - mean) / std, 2) for x in raw]
-
-bn_mean = sum(bn) / len(bn)
-bn_std = math.sqrt(sum((x - bn_mean) ** 2 for x in bn) / len(bn))
-
-print(f"Raw Activations: {raw} (mean={mean:.2f}, std={std:.2f})")
-print(f"BatchNorm Output: {bn} (mean={bn_mean:.2f}, std={bn_std:.2f})")
-
-# 2. Inverted Dropout (p=0.5)
-p = 0.5
-mask = [0, 1, 0, 1]
-dropped = [round((x * m) / (1.0 - p), 1) for x, m in zip(raw, mask)]
-print(f"Dropout (p=0.5) Scaled Output: {dropped}")
-```
-
-**Expected Output:**
-
-```text
-Raw Activations: [10.0, 20.0, 30.0, 40.0] (mean=25.00, std=11.18)
-BatchNorm Output: [-1.34, -0.45, 0.45, 1.34] (mean=0.00, std=1.00)
-Dropout (p=0.5) Scaled Output: [0.0, 40.0, 0.0, 80.0]
-```
-
----
-
-## Check Your Understanding
-
-<QuizCard
-  client:visible
-  question="When applying Transfer Learning to a small dataset of 1,000 pet photos using a pre-trained ResNet-18, what is the recommended first step?"
-  options={[
-    "Randomly re-initialize all ResNet-18 weights and train from scratch for 500 epochs.",
-    "Freeze the pre-trained convolutional backbone and train only a newly replaced final classification head.",
-    "Remove all ReLU and BatchNorm layers from ResNet-18.",
-    "Set the learning rate to 10.0."
-  ]}
-  correctAnswer={1}
-  explanation="Freezing the pre-trained convolutional feature extractor prevents overfitting on small datasets while letting the new linear head adapt quickly to your custom classes."
-/>
-
-Next, let's explore self-supervised representation learning and generative latent spaces in **Lesson 09: Autoencoders & Variational Autoencoders (VAEs)**.
+- **Recommended Runtime**: Google Colab `Free Tier T4 GPU` (free tier)
+- **Everything in One Place**: All step-by-step explanations, formulas, reference tables, and runnable Python code live inside the interactive Colab notebook above. Click **Open with Google Colab** and run the cells from top to bottom.

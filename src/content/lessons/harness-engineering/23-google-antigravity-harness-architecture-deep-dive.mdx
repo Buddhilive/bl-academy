@@ -4,12 +4,10 @@ track: "harness-engineering"
 category: "Module 5: Loop, Graph & Frontier Harness Engineering"
 order: 23
 difficulty: "advanced"
-xp: 70
 description: "Examine Google Antigravity's complete 5-subsystem harness architecture: multi-surface runtimes, 5-level rules precedence, progressive skills, plugins, MCP, sandbox, and hooks."
 topic: "Google Antigravity"
 prerequisites: ["harness-engineering/22-project-08-multi-agent-graph-workflows-parallelism-and-hitl"]
 ---
-import QuizCard from '../../../components/islands/QuizCard';
 import ColabButton from '../../../components/static/ColabButton.astro';
 
 Throughout this course, we have mapped harness theory directly onto **Google Antigravity**. Think of this lesson as the full workshop blueprint: let's inspect the entire **Google Antigravity** platform through our formal **5-Subsystem Harness Framework** ($\mathcal{H} = \langle I, T, E, S, F \rangle$) so you know exactly how every surface, budget, hook, and sandbox fits together.
@@ -81,20 +79,3 @@ print(f"Hooks Validated: {valid} -> {len(valid)}/{len(hooks_cfg)} valid")
 Winning skill 'code-review' from: Level 1 (Workspace Project)
 Hooks Validated: ['SessionStart', 'PreToolUse', 'PostToolUse', 'Stop'] -> 4/4 valid
 ```
-
----
-
-## Check Your Understanding
-
-<QuizCard
-  client:visible
-  question="In Google Antigravity, what happens if the same skill name exists in both `<project>/.agents/skills/` and `~/.gemini/config/skills/`?"
-  options={[
-    "Both fail to load due to a fatal collision.",
-    "The Workspace Project skill (Level 1) overrides the Global Discovery skill (Level 3) because workspace-scoped customizations have highest priority.",
-    "The Built-in skill always wins over workspace skills.",
-    "Antigravity randomly picks one per turn."
-  ]}
-  correctAnswer={1}
-  explanation="Antigravity's 5-level loading priority places Workspace Project customizations at Level 1 (highest), overriding Global Discovery (Level 3) and Built-in defaults (Level 4)."
-/>

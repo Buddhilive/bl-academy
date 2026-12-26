@@ -4,12 +4,10 @@ track: "ai-for-beginners"
 category: "Module 5: Alternative Paradigms & Ethics"
 order: 25
 difficulty: "beginner"
-xp: 75
 description: "Audit model bias, measure Demographic Parity and Disparate Impact, and apply open-source Responsible AI tools including Fairlearn and InterpretML."
 topic: "AI Ethics and Responsible AI"
 prerequisites: ["ai-for-beginners/23-multi-agent-systems"]
 ---
-import QuizCard from '../../../components/islands/QuizCard';
 import ColabButton from '../../../components/static/ColabButton.astro';
 
 After building perceptrons, CNNs, Transformers, and RL agents, one truth becomes clear: AI is not a sentient sci-fi character plotting rebellion. Under the hood, it is large-scale matrix arithmetic trained to extract statistical patterns from historical data. Precisely *because* it mirrors historical data at massive scale, an unexamined model can quietly amplify human biases, fail on underrepresented groups, or make high-stakes mistakes with high confidence.
@@ -86,22 +84,5 @@ Demographic Parity Diff: 0.500
 Disparate Impact Ratio:  0.333
 Passes 80% Rule (>=0.80): False
 ```
-
----
-
-## Check Your Understanding
-
-<QuizCard
-  client:visible
-  question="A resume-screening model trained on 10 years of historical hiring data gives significantly higher scores to male applicants even when 'gender' is removed from the input table. Why can this happen?"
-  options={[
-    "Proxy variables (such as specific clubs, colleges, or phrasing) correlate with gender in biased historical data.",
-    "Removing one column automatically doubles the learning rate.",
-    "Matrix multiplication always prefers even-numbered rows.",
-    "The model is using Reinforcement Learning."
-  ]}
-  correctAnswer={0}
-  explanation="'Fairness through unawareness' (just dropping the sensitive column) rarely eliminates bias because other correlated proxy features leak demographic information."
-/>
 
 Next, let's finish Course 01 on the frontier of vision and language combined in **Lesson 25: Multi-Modal Networks , CLIP & VQGAN**.

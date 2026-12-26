@@ -4,14 +4,11 @@ track: "edge-ai-for-beginners"
 category: "Module 3: Local & Containerized SLM Deployment, Quantization & Runtimes"
 order: 9
 difficulty: "intermediate"
-xp: 65
 description: "Compare local model size ranges, configure an Ollama Modelfile, and connect an application to an OpenAI-compatible local API."
 topic: "Local SLM Deployment"
 prerequisites: ["edge-ai-for-beginners/08-bitnet-1-58-bit-ternary-llms-and-ultra-low-power-npus"]
 ---
-import QuizCard from '../../../components/islands/QuizCard';
 import ColabButton from '../../../components/static/ColabButton.astro';
-import PythonRunner from '../../../components/islands/PythonRunner';
 
 Choosing a local model means balancing its capabilities with the memory and speed of the target device. A smaller model may suit a narrow task, while a larger one may need more memory or run more slowly. Model size alone cannot tell you whether it will follow your instructions reliably, so test candidate models on representative examples.
 
@@ -75,10 +72,10 @@ Run this Python example to apply the lesson's illustrative size tiers and check 
 
 **SLM Tier Classifier & Modelfile Validator**
 
-<PythonRunner
-  client:visible
-  title="Classify Sample Model Sizes and Check a Memory Budget"
-  initialCode={`def classify_slm(params_b):
+**Classify Sample Model Sizes and Check a Memory Budget**
+
+```python
+def classify_slm(params_b):
     if params_b <= 1.4:
         return "Micro SLM"
     if params_b <= 13.9:
@@ -111,8 +108,8 @@ for line in modelfile_lines:
         parsed[parts[1]] = parts[2]
 
 is_valid = "FROM" in parsed and float(parsed.get("temperature", 1.0)) <= 1.0
-print(f"Modelfile Valid: {is_valid} (FROM={parsed['FROM']}, temp={parsed['temperature']}, num_ctx={parsed['num_ctx']})")`}
-/>
+print(f"Modelfile Valid: {is_valid} (FROM={parsed['FROM']}, temp={parsed['temperature']}, num_ctx={parsed['num_ctx']})")
+```
 
 **Expected Output:**
 
@@ -122,20 +119,3 @@ Model: Phi-4-mini-3.8B  | Tier=Small SLM  | INT4=2.10 GB | Device 4GB=OK
 Model: Phi-4-14B        | Tier=Medium SLM | INT4=7.80 GB | Device 4GB=TOO_LARGE
 Modelfile Valid: True (FROM=qwen2.5:3b, temp=0.2, num_ctx=4096)
 ```
-
----
-
-## Check Your Understanding
-
-<QuizCard
-  client:visible
-  question="Why does exposing an OpenAI-compatible /v1/chat/completions endpoint from Ollama simplify Edge AI engineering?"
-  options={[
-    "It forces all local requests to be billed per token.",
-    "It lets applications swap between local edge SLMs and cloud models by changing only base_url and model name, without rewriting client code.",
-    "It eliminates the need for a tokenizer.",
-    "It automatically converts PyTorch weights to 1-bit BitNet format."
-  ]}
-  correctAnswer={1}
-  explanation="A compatible API lets an application use a familiar request format while pointing at a local server. The model and runtime can still have different capabilities."
-/>

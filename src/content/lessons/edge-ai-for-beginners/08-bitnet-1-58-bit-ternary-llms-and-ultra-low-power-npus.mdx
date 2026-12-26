@@ -4,14 +4,13 @@ track: "edge-ai-for-beginners"
 category: "Module 2: Small Language Model (SLM) Families & Architectures"
 order: 8
 difficulty: "advanced"
-xp: 70
 description: "Understand 1.58-bit ternary BitNet LLMs ({-1, 0, +1}), BitLinear absmean/absmax quantization, bitnet.cpp speedups, and NPU co-designed Mu and Phi-Silica models."
 topic: "1-Bit & NPU Micro-Models"
 prerequisites: ["edge-ai-for-beginners/07-gemma-model-family-matformer-ple-and-multimodal-edge"]
 ---
-import QuizCard from '../../../components/islands/QuizCard';
-import PythonRunner from '../../../components/islands/PythonRunner';
 import ColabButton from '../../../components/static/ColabButton.astro';
+
+Many quantization methods compress a model after training. **BitNet b1.58** instead trains with weights constrained to the three values $\{-1, 0, +1\}$. Three equally likely values require about $\log_2 3 \approx 1.585$ bits to encode in theory, but a real model file needs a storage format and may use extra metadata. With a suitable low-bit inference kernel, multiplying by these weights can use additions, subtractions, and skips rather than general floating-point multiplications.
 
 <ColabButton
   course="edge-ai-for-beginners"
@@ -19,124 +18,12 @@ import ColabButton from '../../../components/static/ColabButton.astro';
   runtime="Colab Free CPU"
 />
 
-Many quantization methods compress a model after training. **BitNet b1.58** instead trains with weights constrained to the three values $\{-1, 0, +1\}$. Three equally likely values require about $\log_2 3 \approx 1.585$ bits to encode in theory, but a real model file needs a storage format and may use extra metadata. With a suitable low-bit inference kernel, multiplying by these weights can use additions, subtractions, and skips rather than general floating-point multiplications.
+## What You'll Build & Learn
 
-This lesson explains a simplified `BitLinear` quantization step and the trade-offs involved in ternary weights. Performance depends on the trained model, implementation, and hardware; the reported speedups and energy use in benchmarks do not apply to every device.
+- Inside BitNet b1.58 & `BitLinear`
+- Try It Yourself: `BitLinear` Ternary Forward Pass in Pure Python
 
----
+## Running This Lesson in Google Colab
 
-## Inside BitNet b1.58 & `BitLinear`
-
-Unlike standard post-training quantization, **BitNet b1.58** (`BitNet-b1.58-2B4T`, trained on 4 trillion tokens) replaces `nn.Linear` with `BitLinear` and uses `RMSNorm`, squared ReLU ($\text{ReLU}^2$), Rotary Position Embeddings (RoPE), and zero bias terms.
-
-During the forward pass, weights $W \in \mathbb{R}^{n \times m}$ are quantized using **absmean scaling**:
-
-$$
-\gamma = \frac{1}{nm} \sum_{i,j} |W_{ij}|, \qquad \tilde{W} = \text{RoundClip}\!\left(\frac{W}{\gamma + \epsilon},\; -1,\; 1\right)
-$$
-
-In plain English: first compute $\gamma$, the average magnitude of all weights in the matrix (and add a tiny $\epsilon$ to avoid dividing by zero). Then divide each weight by $\gamma$, round to the nearest integer, and clamp it to $\{-1, 0, +1\}$.
-
-Activations $x$ are simultaneously quantized per-token to 8-bit integers ($Q_b = 127$) using **absmax scaling**:
-
-$$
-\tilde{x} = \text{Clip}\!\left(x \cdot \frac{Q_b}{\|x\|_\infty + \epsilon},\; -Q_b,\; Q_b\right)
-$$
-
-Here $\|x\|_\infty$ is simply the largest absolute value in the activation vector $x$. Multiplying by $Q_b / \|x\|_\infty$ stretches $x$ to fit cleanly inside $[-127, 127]$ so it can be stored as an 8-bit integer $\tilde{x}$.
-
-Because $\tilde{W}_{ij} \in \{-1, 0, +1\}$, a specialized kernel can implement the weight operation with sign changes, additions, and skips. The theoretical storage for 2 billion weights at 1.58 bits each is about 0.4 GB in decimal units, before metadata and runtime memory. Actual model files and energy use depend on the implementation.
-
-| Architecture | Precision | Approximate 2B Weight Storage | Example CPU results reported for `bitnet.cpp` | Core weight operation |
-| :--- | :--- | :--- | :--- | :--- |
-| **FP16 baseline** | 16-bit float | ~4.0 GB | Reference point | Multiply and accumulate |
-| **INT4 post-training quantization** | 4-bit integer | ~1.0 GB before overhead | Varies by model and kernel | Low-bit arithmetic or dequantized operations |
-| **BitNet b1.58** | Ternary weights | ~0.4 GB theoretical weight storage | Results vary by CPU and test | Sign changes, additions, and skips with a suitable kernel |
-
-The CPU speedup and energy figures reported for `bitnet.cpp` come from particular hardware tests. They are useful for understanding that specialized kernels can matter, not as a promise of the same result on a different computer.
-
-The table's 0.4 GB figure is a lower-bound estimate for storing ternary weights, not the size of every downloadable model. Real formats need metadata and may store additional values at higher precision. A runtime also uses memory for activations and intermediate results. Compare a model's actual file size and memory use with your device rather than relying on the theoretical bit count alone.
-
----
-
-## Try It Yourself: `BitLinear` Ternary Forward Pass in Pure Python
-
-Run this pure-Python `BitLinear` implementation to quantize an FP32 weight matrix to $\{-1, 0, +1\}$, quantize activations to INT8, and verify that ternary addition-only accumulation closely tracks the full-precision dot product.
-
-**BitLinear Absmean/Absmax Ternary Forward Pass**
-
-<PythonRunner
-  client:visible
-  title="Try a Small Ternary Weight Calculation"
-  initialCode={`def round_clip(val, low, high):
-    return max(low, min(high, round(val)))
-
-def bitlinear_forward(x, W):
-    eps = 1e-6
-    # 1. Absmean ternary weight quantization {-1, 0, +1}
-    flat = [abs(v) for row in W for v in row]
-    gamma = sum(flat) / len(flat)
-    W_tilde = [[round_clip(v / (gamma + eps), -1, 1) for v in row] for row in W]
-
-    # 2. Absmax 8-bit activation quantization
-    x_max = max(abs(v) for v in x)
-    qb = 127.0
-    x_tilde = [round_clip(v * qb / (x_max + eps), -127, 127) for v in x]
-
-    # 3. Addition-only ternary matmul + dequantization scale
-    scale = (gamma * x_max) / qb
-    out = []
-    for row in W_tilde:
-        acc = 0
-        for w_q, a_q in zip(row, x_tilde):
-            if w_q == 1:
-                acc += a_q
-            elif w_q == -1:
-                acc -= a_q
-        out.append(acc * scale)
-    return W_tilde, out
-
-x = [1.2, -0.4, 0.8, 1.5]
-W = [
-    [0.85,  0.10, -0.72,  0.91],
-    [-0.80, 0.65,  0.05, -0.78],
-]
-
-fp32_out = [sum(a * b for a, b in zip(x, row)) for row in W]
-W_tilde, bit_out = bitlinear_forward(x, W)
-
-print("Quantized Ternary Weights (W_tilde):")
-for row in W_tilde:
-    print(f"  {row}")
-print(f"FP32 Output:    [{fp32_out[0]:.4f}, {fp32_out[1]:.4f}]")
-print(f"BitLinear Out:  [{bit_out[0]:.4f}, {bit_out[1]:.4f}]")
-print("Theoretical 2B weight storage: 0.40 GB at 1.58 bits per weight")`}
-/>
-
-**Expected Output:**
-
-```text
-Quantized Ternary Weights (W_tilde):
-  [1, 0, -1, 1]
-  [-1, 1, 0, -1]
-FP32 Output:    [1.7690, -2.3500]
-BitLinear Out:  [1.1552, -1.8871]
-Theoretical 2B weight storage: 0.40 GB at 1.58 bits per weight
-```
-
----
-
-## Check Your Understanding
-
-<QuizCard
-  client:visible
-  question="Why can ternary weights reduce the amount of arithmetic used by a BitNet inference kernel?"
-  options={[
-    "Because ternary weights {-1, 0, +1} eliminate floating-point multiplications and replace them with simple integer additions, subtractions, and zero-skips.",
-    "Because BitNet models never use activation functions.",
-    "Because BitNet runs exclusively in the cloud.",
-    "Because BitNet doubles the bit-width of every bias term."
-  ]}
-  correctAnswer={0}
-  explanation="A kernel designed for ternary values can implement multiplication by -1, 0, or +1 as a sign change, skip, or addition. The actual speed and energy savings depend on the model, kernel, and hardware."
-/>
+- **Recommended Runtime**: Google Colab `Colab Free CPU` (free tier)
+- **Everything in One Place**: All step-by-step explanations, formulas, reference tables, and runnable Python code live inside the interactive Colab notebook above. Click **Open with Google Colab** and run the cells from top to bottom.

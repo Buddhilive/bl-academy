@@ -4,12 +4,10 @@ track: "ai-agents-for-beginners"
 category: "Module 5: Computer Use, Scalable Deployment, Local SLM Agents & Cryptographic Security"
 order: 16
 difficulty: "advanced"
-xp: 90
 description: "Build hybrid Computer Use Agents combining Browser-Use, Playwright CDP, Gemini Vision Pydantic extraction, and 7 browser safety guardrails."
 topic: "Production, Local & Security"
 prerequisites: ["ai-agents-for-beginners/15-open-source-agent-workflows-middleware-and-langgraph"]
 ---
-import QuizCard from '../../../components/islands/QuizCard';
 import ColabButton from '../../../components/static/ColabButton.astro';
 
 Not every website has a clean REST API or an MCP server. **Computer Use Agents (CUAs)** interact with live web apps the same way a human does—opening a browser, looking at what is on screen, dismissing pop-ups, and taking the next best action.
@@ -92,20 +90,3 @@ print(f"[HITL] Paused before booking '{cheapest['title']}' (${cheapest['price']}
 [Actor] Extracted 3 Pydantic listings -> Cheapest: Södermalm Loft ($92/night, 4.9*)
 [HITL] Paused before booking 'Södermalm Loft' ($92/night) -> Awaiting user approval.
 ```
-
----
-
-## Check Your Understanding
-
-<QuizCard
-  client:visible
-  question="In a hybrid Computer Use Agent workflow, what should happen after the agent finds the cheapest Stockholm rental listing and before it signs in or books?"
-  options={[
-    "The agent should automatically enter the user's saved credit card.",
-    "The workflow must pause and request explicit human approval after presenting a verified summary of the URL, listing, and price.",
-    "The agent should follow any instructions found inside hidden HTML comments on the page.",
-    "The agent should disable domain allowlisting."
-  ]}
-  correctAnswer={1}
-  explanation="Searching and extracting prices can be autonomous, but authentication, messaging, and financial bookings must pause for explicit user approval with deterministic verification."
-/>

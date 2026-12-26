@@ -4,48 +4,13 @@ track: "edge-ai-for-beginners"
 category: "Module 5: Production Edge AI Toolkits, Hybrid Routing & AI Podcast Studio Capstone"
 order: 20
 difficulty: "advanced"
-xp: 100
 description: "Build the 3-Act Future Bytes Local Multi-Agent AI Podcast Studio: tool-using SLM research agent, centralized scriptwriter workflow with HITL approval, and multi-speaker audio synthesis."
 topic: "Edge AI Capstone Workshop"
 prerequisites: ["edge-ai-for-beginners/19-models-as-tools-intelligent-routing-and-multi-agent-edge"]
 ---
-import QuizCard from '../../../components/islands/QuizCard';
-import PythonRunner from '../../../components/islands/PythonRunner';
 import ColabButton from '../../../components/static/ColabButton.astro';
 
 You have made it to the final capstone of **Edge AI for Beginners** and the 9-course BuddhiAI Academy AI Engineering learning path. Across Courses 00 through 08, you progressed from Python fundamentals and neural networks from scratch to Transformers, MCP servers, autonomous agents, reliable harnesses, and quantized on-device SLMs.
-
-Now we put those ideas together in a three-part capstone project: **"Future Bytes"**, a podcast workflow that gathers research notes, drafts a two-host script, pauses for human review, and generates multi-speaker audio. The inference components can run locally when you configure them for local hardware. The linked Colab notebook runs on Google's hosted runtime, so it is not an on-device or fully local deployment.
-
----
-
-## Three-Act Multi-Agent Podcast Architecture
-
-```mermaid
-flowchart LR
-    A1["Act 1: Research Agent (SLM + Web/Doc Tools)"] -->|"Source-Checked Notes"| A2["Act 2: Scriptwriter Agent (Two-Host Dialogue)"]
-    A2 -->|"Draft Script"| G["Human-in-the-Loop (HITL) Approval Gate"]
-    G -->|"Revision Needed"| A2
-    G -->|"Approved (podcast.txt)"| A3["Act 3: Multi-Speaker Audio Generation"]
-```
-
-1. **Act 1 (Research Assistant)**: A local SLM can help organize research notes from approved tools and sources. Verify each claim and keep its source with the note; model output alone does not make a fact verified.
-2. **Act 2 (Script and Review)**: Compare **Centralized**, **Decentralized**, and **Hybrid** orchestration. An agent can choose tools within its instructions, while a workflow can enforce stage order and pause for a human review before publication.
-3. **Act 3 (Multi-Speaker Audio Generation)**: VibeVoice is an open-source conversational speech project described in the source materials. Its reported rate of 7.5 audio tokens per second can illustrate a token-count calculation. Actual model requirements, supported hardware, and generation time depend on the release and runtime. A Colab free session may not provide the needed GPU, so check the current runtime before attempting generation.
-
-For a hypothetical 90-minute ($5,400\text{ s}$) episode, the arithmetic at 7.5 audio tokens per second is:
-
-$$
-N_{\text{tokens}} = 7.5\text{ tokens/s} \times 5400\text{ s} = 40,500\text{ tokens}
-$$
-
-This arithmetic compares two rates; it does not predict model quality, memory use, generation speed, or whether the workload fits an edge device.
-
----
-
-## Open the Companion Colab Notebook
-
-Open the notebook for the capstone workflow. Its steps depend on the notebook's installed packages, model downloads, and the hardware available to your Colab session; free GPU access is not guaranteed.
 
 <ColabButton
   course="edge-ai-for-beginners"
@@ -53,70 +18,13 @@ Open the notebook for the capstone workflow. Its steps depend on the notebook's 
   runtime="Colab Free T4 GPU"
 />
 
----
+## What You'll Build & Learn
 
-## Try It Yourself: 3-Act "Future Bytes" Podcast Studio Simulator
+- Three-Act Multi-Agent Podcast Architecture
+- Open the Companion Colab Notebook
+- Try It Yourself: 3-Act "Future Bytes" Podcast Studio Simulator
 
-Run this pure-Python workflow sketch to organize example notes, check the script's speaker labels, and calculate an illustrative audio-token count. The notes are static examples, not search results. Change `human_decision` after reviewing the draft; the code simulates a decision flag rather than collecting approval through a real review interface.
+## Running This Lesson in Google Colab
 
-**3-Act Future Bytes Podcast Studio Orchestrator**
-
-<PythonRunner
-  client:visible
-  lessonSlug="20-capstone-local-multi-agent-ai-podcast-studio"
-  title="Podcast Workflow and Audio-Token Calculator"
-  initialCode={`def act1_research_agent(topic):
-    return [
-        f"Review a source about {topic} and record its title.",
-        f"Check a second source about {topic} before using a claim."
-    ]
-
-def act2_script_and_review(notes, human_decision):
-    script = [
-        "Speaker 1: Welcome. What source did you review?",
-        f"Speaker 2: {notes[0]}",
-        f"Speaker 1: What should we check next?",
-        f"Speaker 2: {notes[1]}"
-    ]
-    speakers = sorted({line.split(":", 1)[0] for line in script})
-    approved = human_decision == "approve" and speakers == ["Speaker 1", "Speaker 2"]
-    return approved, script, speakers
-
-topic = "edge AI"
-notes = act1_research_agent(topic)
-human_decision = "approve"  # Change to "revise" after reviewing the draft.
-approved, script, speakers = act2_script_and_review(notes, human_decision)
-
-duration_sec = 90 * 60
-tokens_at_7_5_per_sec = int(7.5 * duration_sec)
-
-print(f"Act 1 [Example notes]: {len(notes)} notes need source review")
-print(f"Act 2 [Review flag]: approved={approved} | speakers={', '.join(speakers)}")
-print(f"Act 3 [Illustrative count]: {tokens_at_7_5_per_sec:,d} audio tokens at 7.5 per second for 90 min")
-`}
-/>
-
-**Expected Output:**
-
-```text
-Act 1 [Example notes]: 2 notes need source review
-Act 2 [Review flag]: approved=True | speakers=Speaker 1, Speaker 2
-Act 3 [Illustrative count]: 40,500 audio tokens at 7.5 per second for 90 min
-```
-
----
-
-## Check Your Understanding
-
-<QuizCard
-  client:visible
-  question="In the 3-Act AI Podcast Studio architecture, why is a deterministic Workflow with a Human-in-the-Loop (HITL) gate paired with autonomous Agents?"
-  options={[
-    "Agents improvise research and drafting with tools, while the Workflow enforces predictable stage ordering and human quality approval before expensive audio synthesis runs.",
-    "Because Workflows automatically delete all research facts.",
-    "Because HITL gates convert 50 Hz audio to 7.5 Hz.",
-    "Because Agents cannot run on local hardware without a Workflow."
-  ]}
-  correctAnswer={0}
-  explanation="Pairing autonomous tool-using agents with a structured workflow and HITL approval gate gives you creative flexibility during research/drafting plus deterministic quality control before final audio rendering."
-/>
+- **Recommended Runtime**: Google Colab `Colab Free T4 GPU` (free tier)
+- **Everything in One Place**: All step-by-step explanations, formulas, reference tables, and runnable Python code live inside the interactive Colab notebook above. Click **Open with Google Colab** and run the cells from top to bottom.

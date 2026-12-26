@@ -4,12 +4,10 @@ track: "mcp-for-beginners"
 category: "Module 2: Building MCP Servers, Clients, Gemini Hosts & Transports"
 order: 9
 difficulty: "intermediate"
-xp: 80
 description: "Add Bearer JWT and RBAC middleware to remote MCP servers, configure VS Code, Claude Desktop, Cursor, and Cline hosts, and package servers in Docker."
 topic: "Auth, Hosts & Deployment"
 prerequisites: ["mcp-for-beginners/08-testing-and-debugging-with-mcp-inspector"]
 ---
-import QuizCard from '../../../components/islands/QuizCard';
 import ColabButton from '../../../components/static/ColabButton.astro';
 
 Once your MCP server passes local tests, you need to wire it into real developer hosts (like VS Code, Claude Desktop, Cursor, or Cline) and protect remote HTTP endpoints with **Authentication** and **Role-Based Access Control (RBAC)** before deploying to containers.
@@ -126,20 +124,3 @@ viewer calling 'delete_record' -> 403 Forbidden (requires admin)
 admin calling 'delete_record' -> 200 ALLOWED
 Host config valid: secret_hygiene=True, servers=['calc-mcp']
 ```
-
----
-
-## Check Your Understanding
-
-<QuizCard
-  client:visible
-  question="When configuring an MCP server in .vscode/mcp.json that needs an API key, how should you supply the secret safely?"
-  options={[
-    "Paste the literal API key string into the env object and commit it to Git.",
-    "Declare a password-masked entry in inputs and reference it with ${input:key-id}.",
-    "Disable authentication on the MCP server.",
-    "Pass the API key in the server's public URL path."
-  ]}
-  correctAnswer={1}
-  explanation="VS Code's mcp.json supports an inputs array with password: true, allowing ${input:...} placeholders so secrets are prompted securely at runtime and never committed to source control."
-/>

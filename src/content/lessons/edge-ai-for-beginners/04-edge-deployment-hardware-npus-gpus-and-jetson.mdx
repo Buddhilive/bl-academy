@@ -4,14 +4,11 @@ track: "edge-ai-for-beginners"
 category: "Module 1: Edge AI Foundations, Case Studies & Hardware Platforms"
 order: 4
 difficulty: "intermediate"
-xp: 60
 description: "Compare CPUs, GPUs, NPUs, and embedded computers, then use a simple Roofline model to understand compute and memory limits."
 topic: "Edge AI Hardware"
 prerequisites: ["edge-ai-for-beginners/03-edge-ai-development-stack-colab-and-gemini-setup"]
 ---
-import QuizCard from '../../../components/islands/QuizCard';
 import ColabButton from '../../../components/static/ColabButton.astro';
-import PythonRunner from '../../../components/islands/PythonRunner';
 
 <ColabButton
   course="edge-ai-for-beginners"
@@ -62,10 +59,10 @@ Run this Python example with illustrative compute and bandwidth values. The devi
 
 **Edge Roofline & Prefill vs. Decode Profiler**
 
-<PythonRunner
-  client:visible
-  title="Compare Compute and Memory Limits"
-  initialCode={`from dataclasses import dataclass
+**Compare Compute and Memory Limits**
+
+```python
+from dataclasses import dataclass
 
 @dataclass
 class EdgeDevice:
@@ -96,8 +93,8 @@ for d in devices:
         f"Device: {d.name:24s} | Ridge={ridge:.1f} FLOP/B | "
         f"Prefill={p_perf:.1f} GFLOP/s ({p_regime}) | "
         f"Decode={d_perf:.1f} GFLOP/s ({d_regime})"
-    )`}
-/>
+    )
+```
 
 **Expected Output:**
 
@@ -106,20 +103,3 @@ Device: Example GPU              | Ridge=985.3 FLOP/B | Prefill=67000.0 GFLOP/s 
 Device: Example mobile accelerator | Ridge=762.7 FLOP/B | Prefill=45000.0 GFLOP/s (Compute-Bound) | Decode=118.0 GFLOP/s (Memory-Bound)
 Device: Example Arm CPU          | Ridge=64.0 FLOP/B | Prefill=1600.0 GFLOP/s (Compute-Bound) | Decode=50.0 GFLOP/s (Memory-Bound)
 ```
-
----
-
-## Check Your Understanding
-
-<QuizCard
-  client:visible
-  question="When token decoding is limited by memory bandwidth, why can INT4 weights help?"
-  options={[
-    "With a runtime that supports INT4 kernels, smaller weight representations can reduce the bytes read from memory for each token.",
-    "Because INT4 weights skip the attention mechanism completely.",
-    "Because CPUs cannot execute floating-point addition.",
-    "Because INT4 weights automatically double DRAM bandwidth."
-  ]}
-  correctAnswer={0}
-  explanation="Single-token decode can be limited by reading model weights from memory. Lower-bit weights may reduce those bytes, although measured speed depends on the runtime and hardware."
-/>

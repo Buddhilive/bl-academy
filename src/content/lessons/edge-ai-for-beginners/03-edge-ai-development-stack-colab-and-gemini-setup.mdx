@@ -4,76 +4,13 @@ track: "edge-ai-for-beginners"
 category: "Module 1: Edge AI Foundations, Case Studies & Hardware Platforms"
 order: 3
 difficulty: "beginner"
-xp: 60
 description: "Set up an Edge AI learning environment with Google Colab, open-source runtimes, and a Google AI Studio API key. Check memory and hardware before choosing a model."
 topic: "Edge AI Environment Setup"
 prerequisites: ["edge-ai-for-beginners/02-real-world-edge-ai-case-studies-and-architectures"]
 ---
-import QuizCard from '../../../components/islands/QuizCard';
 import ColabButton from '../../../components/static/ColabButton.astro';
-import PythonRunner from '../../../components/islands/PythonRunner';
 
 You can learn the Edge AI workflow without buying a workstation GPU. Google Colab offers a free tier for notebook experiments, and Google AI Studio provides a free usage tier for Gemini API calls, subject to current quotas and availability. Colab may assign a CPU or a GPU; a T4 is not guaranteed. Local runtimes and open-source libraries help you test models without depending on a proprietary model-hosting service.
-
-Here is an overview of the complete open-source Edge AI stack we will use throughout this course, plus how to budget memory before downloading a single weight file.
-
----
-
-## The Open-Source Edge AI Stack
-
-Rather than locking your workflow into proprietary local services, we pair universal open-source runtimes with free-tier cloud tooling for teacher distillation and hybrid fallback:
-
-| Layer | Open-Source / Free Tool | Role in Edge AI Pipeline |
-| :--- | :--- | :--- |
-| **Model Hub** | Hugging Face (`transformers`, `huggingface_hub`) | Discover and pull open-weight SLMs (Phi-4, Qwen3, Gemma 3n, BitNet) |
-| **Local Inference** | `Ollama` & `llama.cpp` (GGUF) | Run quantized models on CPU/GPU/Metal with zero cloud dependency |
-| **Cross-Platform Runtime** | `ONNX Runtime` & `OpenVINO` | Hardware-abstracted execution across x86, ARM, and NPUs |
-| **Fine-Tuning** | `PEFT` (LoRA/QLoRA) & `bitsandbytes` | Experiment with parameter-efficient tuning when the assigned runtime has enough memory |
-| **Cloud Teacher & Fallback** | Google AI Studio (`google-genai`, `gemini-2.5-flash`) | Generate synthetic distillation datasets and handle complex hybrid routing |
-
----
-
-## Step-by-Step: Google AI Studio Free Tier (`GEMINI_API_KEY`)
-
-Later in the course, we use a cloud model such as `gemini-2.5-flash` as an optional teacher or fallback. Free-tier models and quotas can change. To create and configure an API key:
-
-1. **Create your free key**: Open [aistudio.google.com/apikey](https://aistudio.google.com/apikey), sign in with your Google account, and click **Create API Key**.
-2. **Store it in Google Colab Secrets**: In a Colab notebook, open **Secrets** in the left sidebar, add a secret named `GEMINI_API_KEY`, paste your key, and enable notebook access. If you run Python locally instead, store the key in an environment variable rather than writing it into a notebook.
-3. **Install the SDK**: In a Colab code cell, run `!pip install -q google-genai`.
-4. **Load it safely in Python**:
-   ```python
-   import os
-   from google import genai
-
-   try:
-       from google.colab import userdata
-       api_key = userdata.get("GEMINI_API_KEY")
-   except Exception:
-       api_key = os.environ.get("GEMINI_API_KEY")
-
-   if not api_key:
-       raise RuntimeError("Set GEMINI_API_KEY in Colab Secrets or your environment.")
-
-   client = genai.Client(api_key=api_key)
-   ```
-
----
-
-## Budgeting Edge Memory: Weights + KV Cache
-
-Before deploying an SLM to a phone, laptop, or Colab runtime, estimate total inference memory $M_{\text{total}}$:
-
-$$
-M_{\text{total}} = P \cdot \frac{b_w}{8} + 2 \cdot L \cdot n_{\text{kv}} \cdot d_{\text{head}} \cdot S \cdot \frac{b_{\text{kv}}}{8} + M_{\text{overhead}}
-$$
-
-Here $P$ is the parameter count, $b_w$ is weight bit-width, $L$ is the number of transformer layers, $n_{\text{kv}}$ is the number of key-value heads, $d_{\text{head}}$ is head dimension, $S$ is sequence length, and $b_{\text{kv}}$ is KV-cache precision. The weight term estimates the space for parameters; the cache term grows with context length. Real runtimes also need memory for temporary activations, metadata, and the operating system, so treat this as a lower-bound estimate rather than a device-fit guarantee.
-
----
-
-## Open the Companion Colab Notebook
-
-Launch the companion notebook to inspect the hardware assigned to your Colab session, check your `GEMINI_API_KEY` setup, and inspect available `onnxruntime` execution providers. Free-tier hardware and API quotas can change, so the notebook also explains how to continue with a CPU or without an API call.
 
 <ColabButton
   course="edge-ai-for-beginners"
@@ -81,60 +18,16 @@ Launch the companion notebook to inspect the hardware assigned to your Colab ses
   runtime="Colab free tier (GPU if available)"
 />
 
----
+## What You'll Build & Learn
 
-## Try It Yourself: Edge Memory & Device Fit Profiler
+- The Open-Source Edge AI Stack
+- Step-by-Step: Google AI Studio Free Tier (`GEMINI_API_KEY`)
+- Budgeting Edge Memory: Weights + KV Cache
+- Open the Companion Colab Notebook
+- Try It Yourself: Edge Memory & Device Fit Profiler
 
-Run this simplified memory estimator in Python or in the notebook above. The configurations are generic examples, not specifications for named models, and the estimates do not guarantee that a model will fit or run at a useful speed.
+## Running This Lesson in Google Colab
 
-**SLM Memory Budget & Device Fit Profiler**
-
-<PythonRunner
-  client:visible
-  title="Estimate Model Weights and KV Cache Memory"
-  initialCode={`def memory_gb(params_b, w_bits, layers, kv_heads, head_dim, seq_len=4096, kv_bits=16):
-    w_bytes = params_b * 1e9 * (w_bits / 8.0)
-    kv_bytes = 2 * layers * kv_heads * head_dim * seq_len * (kv_bits / 8.0)
-    overhead = 0.25 * (1024 ** 3)  # runtime and activation buffer
-    return (w_bytes + kv_bytes + overhead) / 1e9
-
-models = [
-    ("Example 0.5B (INT4)", 0.5, 4, 24, 2, 64),
-    ("Example 2B (INT4)",   2.0, 4, 30, 4, 256),
-    ("Example 3.8B (INT4)", 3.8, 4, 32, 8, 128),
-    ("Example 3.8B (FP16)", 3.8, 16, 32, 8, 128),
-]
-
-for name, p, wb, l, kvh, hd in models:
-    mem = memory_gb(p, wb, l, kvh, hd)
-    m4 = "FIT" if mem <= 3.2 else "OOM"
-    l8 = "FIT" if mem <= 7.6 else "OOM"
-    t15 = "FIT" if mem <= 14.5 else "OOM"
-    print(f"{name:22s} | Total={mem:.2f} GB | Mobile 4GB={m4} | Laptop 8GB={l8} | Example GPU budget={t15}")`}
-/>
-
-**Expected Output:**
-
-```text
-Example 0.5B (INT4)    | Total=0.57 GB | Mobile 4GB=FIT | Laptop 8GB=FIT | Example GPU budget=FIT
-Example 2B (INT4)      | Total=1.77 GB | Mobile 4GB=FIT | Laptop 8GB=FIT | Example GPU budget=FIT
-Example 3.8B (INT4)    | Total=2.71 GB | Mobile 4GB=FIT | Laptop 8GB=FIT | Example GPU budget=FIT
-Example 3.8B (FP16)    | Total=8.41 GB | Mobile 4GB=OOM | Laptop 8GB=OOM | Example GPU budget=FIT
-```
-
----
-
-## Check Your Understanding
-
-<QuizCard
-  client:visible
-  question="You want to run Phi-4-mini (3.8B parameters) on a laptop with 8 GB of shared RAM while keeping room for the OS and a 4,096-token context window. What is the most effective change?"
-  options={[
-    "Keep the model in FP32 precision and reduce the OS pagefile.",
-    "Quantize the weights to INT4 so the weight portion of memory is smaller, then measure cache and runtime use on the target laptop.",
-    "Increase the KV cache precision from FP16 to FP64.",
-    "Double the number of attention heads in the model configuration."
-  ]}
-  correctAnswer={1}
-  explanation="Quantizing from 16 bits to 4 bits reduces the theoretical weight storage to about one quarter. The runtime still needs additional memory for the KV cache, temporary buffers, and other applications."
-/>
+- **Recommended Runtime**: Google Colab `Colab free tier (GPU if available)` (free tier)
+- **API Key**: Uses the **Google AI Studio Free Tier** (`GEMINI_API_KEY` stored in Colab Secrets)
+- **Everything in One Place**: All step-by-step explanations, formulas, reference tables, and runnable Python code live inside the interactive Colab notebook above. Click **Open with Google Colab** and run the cells from top to bottom.

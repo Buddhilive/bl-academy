@@ -4,12 +4,10 @@ track: "data-science-for-beginners"
 category: "Module 4: Data Science Lifecycle & Cloud Alternatives"
 order: 16
 difficulty: "beginner"
-xp: 65
 description: "Learn one-way vs. two-way data communication, Jim Stikeleather's 5 audience types, avoiding cherry-picking, the 5 C's narrative arc, and the Emerson case study."
 topic: "Data Communication & Storytelling"
 prerequisites: ["data-science-for-beginners/15-data-science-lifecycle-analyzing"]
 ---
-import QuizCard from '../../../components/islands/QuizCard';
 import ColabButton from '../../../components/static/ColabButton.astro';
 
 A brilliant analysis sitting inside a notebook changes nothing until decision-makers understand it and act. When communicating data, your goal is never just to dump numbers, your audience remembers a **story** informed by data far longer than a raw spreadsheet.
@@ -88,22 +86,5 @@ Projected App Rating: 2.5 stars
 48h+ SLA Breaches: 8 of 142 tickets (5.6%)
 Projected App Rating: 4.0 stars (+25% ASO visibility, +10% revenue)
 ```
-
----
-
-## Check Your Understanding
-
-<QuizCard
-  client:visible
-  question="What is 'Cherry-Picking' in data communication, and how should a data scientist handle data that contradicts their main takeaway?"
-  options={[
-    "Selecting only the largest numbers for bar charts; delete contradicting rows.",
-    "Presenting only data that supports your preferred conclusion while hiding contradicting data; instead, communicate counter-evidence transparently and explain your reasoning.",
-    "Sorting pie chart slices alphabetically.",
-    "Using two-way communication instead of one-way communication."
-  ]}
-  correctAnswer={1}
-  explanation="Cherry-picking undermines trust. Effective data storytellers acknowledge data that cuts against their thesis and explain why the overall evidence still supports the recommendation."
-/>
 
 Next, we take our workflows to the cloud using **Google Colab Free Tier** and **Google AI Studio** in **Data Science in the Cloud**.

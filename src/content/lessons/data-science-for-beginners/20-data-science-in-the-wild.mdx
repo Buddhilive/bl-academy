@@ -4,12 +4,10 @@ track: "data-science-for-beginners"
 category: "Module 4: Data Science Lifecycle & Cloud Alternatives"
 order: 20
 difficulty: "intermediate"
-xp: 85
 description: "Explore real-world data science across industry, MIT Gender Shades fairness research, Emily Dickinson digital humanities with Gemini API, and STAC Earth data."
 topic: "Real-World Data Science"
 prerequisites: ["data-science-for-beginners/19-cloud-ml-sdk-and-pipelines"]
 ---
-import QuizCard from '../../../components/islands/QuizCard';
 import ColabButton from '../../../components/static/ColabButton.astro';
 
 We have reached the final lesson of **Data Science for Beginners**! Along the way, you've mastered ethics, probability, SQLite and JSON wrangling, Pandas cleaning, exploratory visualization, the 5-stage lifecycle, and open-source cloud AutoML pipelines. Now let's answer the big question: *How do these skills map to real-world impact across industry, research, the humanities, and climate sustainability?*
@@ -84,22 +82,3 @@ Poem 1 ('Hope is the thing with feathers'): Optimistic (score +2)
 === Open STAC Satellite Catalog Filter ===
 Found 1 low-cloud Sentinel-2 scene(s): ['S2A_20261110_T10SEG']
 ```
-
----
-
-## Check Your Understanding
-
-<QuizCard
-  client:visible
-  question="What core lesson did the MIT Gender Shades study teach the data science and AI engineering community?"
-  options={[
-    "High overall accuracy can mask severe error-rate disparities across underrepresented gender and skin-type subgroups unless benchmarks are balanced and intersectionally evaluated.",
-    "Facial recognition models never make errors on darker-skinned subjects.",
-    "Data visualization is unnecessary for research.",
-    "Only proprietary datasets should be used in academic research."
-  ]}
-  correctAnswer={0}
-  explanation="Aggregate accuracy hides subgroup failures. Balanced, representative evaluation datasets and intersectional auditing are essential to detect and mitigate algorithmic bias."
-/>
-
-Congratulations on completing **Course 02: Data Science for Beginners**! Click **Next** below to carry your clean-data and statistical skills straight into **Course 03: Machine Learning for Beginners**.

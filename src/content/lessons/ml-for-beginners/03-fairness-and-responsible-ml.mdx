@@ -4,12 +4,10 @@ track: "ml-for-beginners"
 category: "Module 1: ML Foundations, History, Fairness & Techniques"
 order: 3
 difficulty: "beginner"
-xp: 65
 description: "Understand the five fairness-related harms, six Responsible AI principles, pre-training impact assessments, and how to audit subgroup disparities with Fairlearn."
 topic: "ML Fairness"
 prerequisites: ["ml-for-beginners/02-history-of-machine-learning"]
 ---
-import QuizCard from '../../../components/islands/QuizCard';
 import ColabButton from '../../../components/static/ColabButton.astro';
 
 Machine learning models already make consequential decisions about our lives—screening job applications, scoring loan eligibility, flagging fraud, and assisting medical diagnoses. When training data under-represents a demographic group or encodes historical human bias, an accurate-looking model can quietly harm real people. In this lesson, we'll break down the five concrete fairness harms, the six Responsible AI pillars, and how to run open-source **Fairlearn** audits before a model ever reaches production.
@@ -117,20 +115,3 @@ Demographic Parity Difference: 0.35
 Equal Opportunity (TPR) Difference: 0.50
 AUDIT WARNING: Significant allocation/service disparity detected!
 ```
-
----
-
-## Check Your Understanding
-
-<QuizCard
-  client:visible
-  question="A translation tool converts gender-neutral Turkish sentences ('O bir hemşire. O bir doktor.') into 'She is a nurse. He is a doctor.' Which fairness-related harm does this illustrate?"
-  options={[
-    "Allocation harm",
-    "Stereotyping harm",
-    "Denigration harm",
-    "Security breach"
-  ]}
-  correctAnswer={1}
-  explanation="Associating neutral words or professions with pre-assigned gendered attributes from biased training corpora is a classic example of stereotyping harm."
-/>

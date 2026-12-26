@@ -8,12 +8,10 @@ import {
 } from '../../lib/storage';
 import { getCourseByTrack } from '../../lib/curriculum';
 import CoursesDropdown from './CoursesDropdown';
-import LessonVoiceReader from './LessonVoiceReader';
 
 interface LessonSummary {
   id: string;
   order: number;
-  xp: number;
 }
 
 interface Props {
@@ -25,12 +23,10 @@ interface Props {
 
 export default function LessonProgressPanel({
   currentTrack = 'python',
-  currentSlug,
   trackLessons,
   trackUrls,
 }: Props) {
   const [completedCount, setCompletedCount] = useState<number>(0);
-  const [totalXp, setTotalXp] = useState<number>(0);
   const [backupOpen, setBackupOpen] = useState<boolean>(false);
   const [backupStatus, setBackupStatus] = useState<string>('');
   const [backupError, setBackupError] = useState<string>('');
@@ -49,7 +45,6 @@ export default function LessonProgressPanel({
       }
 
       let completed = 0;
-      let xpSum = 0;
 
       for (const lesson of trackLessons) {
         const item = recordMap.get(lesson.id);
@@ -58,14 +53,7 @@ export default function LessonProgressPanel({
         }
       }
 
-      for (const rec of records) {
-        if (rec.completed) {
-          xpSum += rec.xp_earned;
-        }
-      }
-
       setCompletedCount(completed);
-      setTotalXp(xpSum);
 
       const badges = document.querySelectorAll<HTMLElement>('[data-sidebar-lesson-slug]');
       badges.forEach((linkEl) => {
@@ -181,10 +169,8 @@ export default function LessonProgressPanel({
           <CoursesDropdown currentTrack={currentTrack} trackUrls={trackUrls} />
         </div>
 
-        {/* Pathfinder / My Learning Progress Indicator & Local Backup */}
+        {/* Course Progress Indicator & Local Backup */}
         <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
-          {currentSlug && <LessonVoiceReader variant="header" />}
-
           {totalLessons > 0 && (
             <div className="flex items-center gap-2">
               <span className="text-xs text-neutral-300 hidden md:inline-block font-mono">
@@ -205,15 +191,6 @@ export default function LessonProgressPanel({
               </div>
             </div>
           )}
-
-          {/* Pathfinder XP Pill */}
-          <div
-            className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-950/40 border border-amber-800/40 text-amber-300 font-mono text-xs font-semibold whitespace-nowrap"
-            title="Pathfinder XP Earned"
-          >
-            <span className="text-amber-400" aria-hidden="true">★</span>
-            <span>{totalXp} XP</span>
-          </div>
 
           {/* Local IndexedDB Backup Menu */}
           <div className="relative" ref={backupMenuRef}>

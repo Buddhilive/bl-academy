@@ -4,12 +4,10 @@ track: "generative-ai-for-beginners"
 category: "Module 4: Multimodal Apps, Low-Code UI, AI UX, Security & LLMOps"
 order: 13
 difficulty: "intermediate"
-xp: 80
 description: "Build low-code AI apps in Python using Gradio, SQLite, and Gemini 2.5 Flash structured outputs for a Student Assignment Tracker and Automated Invoice Pipeline."
 topic: "Low-Code AI Apps"
 prerequisites: ["generative-ai-for-beginners/12-building-image-generation-applications"]
 ---
-import QuizCard from '../../../components/islands/QuizCard';
 import ColabButton from '../../../components/static/ColabButton.astro';
 
 Not every AI application needs a custom React frontend and microservice backend. Often, the fastest way to ship internal tools, like a **Student Assignment Tracker** or an **Automated Invoice Processing Pipeline**, is a **low-code Python stack** combining declarative UIs (**Gradio**), lightweight relational tables (**SQLite**), and **Gemini 2.5 Flash** multimodal structured extraction. In this lesson, we'll build both workflows from scratch on Google Colab Free Tier.
@@ -98,20 +96,3 @@ Extracted Invoice: {'id': 'INV-204', 'amount': 420.5, 'date': '2026-11-18', 'ven
 SQLite InvoiceInfo rows: 1
 Automated Notification -> To: billing@cloudcompute.co | Subject: Invoice INV-204 Approved ($420.50)
 ```
-
----
-
-## Check Your Understanding
-
-<QuizCard
-  client:visible
-  question="In an automated invoice processing workflow, why do we enforce a structured JSON schema (ID, Amount, Date, Vendor, Status, Email) before inserting into SQLite?"
-  options={[
-    "Because SQLite cannot store strings longer than 5 characters.",
-    "Structured schemas guarantee consistent field names and numeric types so downstream database inserts and email triggers never crash on malformed prose.",
-    "To disable Gradio's web interface.",
-    "Because Gemini 2.5 Flash only outputs binary numbers."
-  ]}
-  correctAnswer={1}
-  explanation="Enforcing a strict output schema ensures every extracted invoice maps cleanly to typed SQLite columns and automated notification templates."
-/>

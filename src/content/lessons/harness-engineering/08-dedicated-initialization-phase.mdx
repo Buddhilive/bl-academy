@@ -4,12 +4,10 @@ track: "harness-engineering"
 category: "Module 3: Continuity, Scope & Feature Lists"
 order: 8
 difficulty: "intermediate"
-xp: 55
 description: "Separate initialization from feature implementation to eliminate unverified accumulation, cut rebuild time by 60%, and automate startup with Antigravity SessionStart hooks."
 topic: "Initialization Phase"
 prerequisites: ["harness-engineering/07-multi-session-continuity-and-context-anxiety"]
 ---
-import QuizCard from '../../../components/islands/QuizCard';
 import ColabButton from '../../../components/static/ColabButton.astro';
 
 When you open a new project and tell an agent *"add a search feature,"* it eagerly jumps straight into writing routes and UI components. Twenty minutes later it discovers the test runner is misconfigured, spends ten minutes fighting `pytest` imports, and leaves half-wired feature code behind.
@@ -107,20 +105,3 @@ print("SessionStart Hook Output:", hook_response)
 Initialization Acceptance: PASSED (5/5 checks)
 SessionStart Hook Output: {'injectSteps': [{'systemMessage': {'systemMessage': 'Init verified: 1/1 smoke test passing. Continue from F01.'}}]}
 ```
-
----
-
-## Check Your Understanding
-
-<QuizCard
-  client:visible
-  question="What should the output of a Dedicated Initialization Phase be?"
-  options={[
-    "At least 50% of the business feature endpoints.",
-    "Purely infrastructure: a runnable environment, one passing smoke test, a Startup Readiness Checklist, an ordered task breakdown, and a clean Git checkpoint.",
-    "A 400-line `AGENTS.md` containing every future feature's code.",
-    "Disabling Git commits until the entire app is finished."
-  ]}
-  correctAnswer={1}
-  explanation="Initialization and implementation have different goals. Dedicated initialization builds reliable, verifiable infrastructure so every subsequent session can ship features safely."
-/>

@@ -4,12 +4,10 @@ track: "ml-for-beginners"
 category: "Module 1: ML Foundations, History, Fairness & Techniques"
 order: 2
 difficulty: "beginner"
-xp: 55
 description: "Trace machine learning's evolution from Bayes' Theorem (1763), Least Squares (1805), and Turing's Test (1950) through AI Winters, Expert Systems, and modern big data."
 topic: "History of ML"
 prerequisites: ["ml-for-beginners/01-introduction-to-machine-learning"]
 ---
-import QuizCard from '../../../components/islands/QuizCard';
 import ColabButton from '../../../components/static/ColabButton.astro';
 
 It is easy to assume machine learning was invented ten years ago alongside cloud GPUs. In truth, the mathematical engines powering today's Scikit-Learn models—Bayes' Theorem, Ordinary Least Squares, and Markov Chains—were formulated in the 18th, 19th, and early 20th centuries, decades before electronic computers existed. Understanding this history explains *why* modern ML looks the way it does and keeps us honest about hype cycles.
@@ -112,20 +110,3 @@ print(f"1913 Markov Sunny->Rainy->Sunny (2 steps): {p_sunny_step2:.3f}")
 1805 Least Squares Fit: Y = 2.00 + 1.50*X
 1913 Markov Sunny->Rainy->Sunny (2 steps): 0.610
 ```
-
----
-
-## Check Your Understanding
-
-<QuizCard
-  client:visible
-  question="What were the primary technical causes of the first AI Winter (1974–1980)?"
-  options={[
-    "Too much labeled training data and overly fast GPUs.",
-    "Limited compute power, combinatorial parameter explosion, and a severe paucity of data.",
-    "The invention of Scikit-Learn and Python.",
-    "Expert systems replacing all neural networks in 1974."
-  ]}
-  correctAnswer={1}
-  explanation="In the 1970s, compute capacity was far too small, parameter spaces grew exponentially (combinatorial explosion), and large digital datasets did not yet exist to train or validate complex models."
-/>

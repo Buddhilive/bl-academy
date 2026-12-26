@@ -4,12 +4,10 @@ track: "ai-agents-for-beginners"
 category: "Module 1: Agent Foundations, Frameworks & Core Design Patterns"
 order: 4
 difficulty: "beginner"
-xp: 65
 description: "Apply Space, Time, and Core Agentic Design Principles alongside Transparency, Control, and Consistency to build human-centric AI agents."
 topic: "Agent Foundations"
 prerequisites: ["ai-agents-for-beginners/03-exploring-ai-agentic-frameworks"]
 ---
-import QuizCard from '../../../components/islands/QuizCard';
 import ColabButton from '../../../components/static/ColabButton.astro';
 
 In generative AI, ambiguity is a feature, not a bug. That makes it surprisingly easy for engineering teams to ship technically impressive agents that users still distrust or abandon. Good agent design is not just about model accuracy—it is about how the agent behaves across **space**, **time**, and **human control**.
@@ -95,20 +93,3 @@ agent.forget_all()
 [Nudge:Now] Gate B12 boarding in 35m; terminal shuttle is 4m away.
 [Control:Forget] Cleared 1 prompt(s) and 1 preference(s) from memory.
 ```
-
----
-
-## Check Your Understanding
-
-<QuizCard
-  client:visible
-  question="Under the 'Control' guideline of Agentic Design Principles, what capability must users have regarding their stored data and conversations?"
-  options={[
-    "Only administrators should be allowed to view past prompts.",
-    "Users must be able to customize agent behavior (like verbosity) and view or delete ('forget') their stored prompts, files, and memory.",
-    "Agents should permanently lock user preferences after the first session.",
-    "Agents should hide their AI identity to feel more natural."
-  ]}
-  correctAnswer={1}
-  explanation="The Control guideline requires letting users customize persona/verbosity settings and inspect or delete ('forget') their associated files, prompts, and conversation history."
-/>

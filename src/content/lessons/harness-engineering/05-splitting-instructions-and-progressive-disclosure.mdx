@@ -4,12 +4,10 @@ track: "harness-engineering"
 category: "Module 2: System of Record & Modular Instructions"
 order: 5
 difficulty: "intermediate"
-xp: 50
 description: "Avoid the giant AGENTS.md trap, beat the Lost in the Middle curve, maximize Instruction SNR, and use Google Antigravity's 24 KB cap and Progressive Disclosure skills."
 topic: "Modular Instructions"
 prerequisites: ["harness-engineering/04-repository-as-system-of-record"]
 ---
-import QuizCard from '../../../components/islands/QuizCard';
 import ColabButton from '../../../components/static/ColabButton.astro';
 
 Once teams embrace `AGENTS.md`, they often fall into the **"add a rule" vicious cycle**: every time the agent makes a mistake, someone appends another rule. Three months later, `AGENTS.md` is 600 lines long, consumes 15,000 tokens of context, and the agent actually performs *worse*.
@@ -97,20 +95,3 @@ Budget Check (24KB cap / 20k tokens):
   - root AGENTS.md (3200 bytes): INLINE
   - legacy-dump.md (26500 bytes): TRUNCATED (>24KB cap)
 ```
-
----
-
-## Check Your Understanding
-
-<QuizCard
-  client:visible
-  question="How does Google Antigravity prevent a repository's always-on rules from exhausting the model's context window?"
-  options={[
-    "It deletes all rules older than 7 days.",
-    "It enforces a 24 KB per-file cap and a 20,000-token aggregate `defaultRulesBudget` (demoting overflow rules to file-path pointers), while loading `.agents/skills/*/SKILL.md` via progressive disclosure.",
-    "It merges all rules into a single 1,000-line system prompt.",
-    "It ignores `AGENTS.md` files in subdirectories."
-  ]}
-  correctAnswer={1}
-  explanation="Antigravity caps individual rule files at 24 KB, enforces a 20,000-token aggregate budget with pointer demotion, and uses progressive disclosure for Skills so full instructions load only when relevant."
-/>

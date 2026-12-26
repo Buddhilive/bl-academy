@@ -4,12 +4,10 @@ track: "generative-ai-for-beginners"
 category: "Module 4: Multimodal Apps, Low-Code UI, AI UX, Security & LLMOps"
 order: 14
 difficulty: "intermediate"
-xp: 75
 description: "Design human-centered AI user experiences using the 4 AI UX pillars, Trust Calibration Matrix, persona-aware Socratic scaffolding, user controls, and feedback loops."
 topic: "AI UX Design"
 prerequisites: ["generative-ai-for-beginners/13-building-low-code-ai-applications"]
 ---
-import QuizCard from '../../../components/islands/QuizCard';
 import ColabButton from '../../../components/static/ColabButton.astro';
 
 Traditional software is deterministic: clicking "Save" saves a file 100% of the time. Generative AI is probabilistic. It can amaze a user with a brilliant explanation on one turn and confidently invent a citation on the next. Because of that unpredictability, **AI User Experience (UX)** is just as critical as model accuracy. In this lesson, we'll apply the **4 Pillars of AI UX**, calibrate user trust without causing blind over-reliance, and build persona-aware Socratic interfaces.
@@ -83,20 +81,3 @@ print(handle_ux_request("student", "Geography", "Capital of Peru?", data_opt_in=
 [Teacher | Math] Grading Rubric: 1 pt for isolating 2x, 1 pt for x=4. (Log saved: True)
 [Student | Geography] Out-of-Scope: I'm trained to help with History and Math, not Geography.
 ```
-
----
-
-## Check Your Understanding
-
-<QuizCard
-  client:visible
-  question="What is the primary goal of 'Calibrated Trust' in AI UX design?"
-  options={[
-    "Convincing users that the AI is 100% infallible so they never double-check its work.",
-    "Hiding the fact that the user is interacting with an AI model.",
-    "Helping users understand both the AI's strengths and limitations by using intentional friction and citations. This helps users neither abandon it nor blindly overtrust it.",
-    "Removing all feedback buttons from the interface."
-  ]}
-  correctAnswer={2}
-  explanation="Calibrated trust avoids both mistrust (abandonment) and overtrust (blind acceptance of hallucinations) by surfacing citations, clear boundaries, and human review controls."
-/>

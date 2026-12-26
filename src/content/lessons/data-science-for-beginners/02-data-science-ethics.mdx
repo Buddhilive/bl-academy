@@ -4,12 +4,10 @@ track: "data-science-for-beginners"
 category: "Module 1: Data Foundations & Statistics"
 order: 2
 difficulty: "beginner"
-xp: 60
 description: "Master core data ethics principles, 10 real-world ethical challenges, landmark case studies, Deon checklists, and privacy regulations like GDPR and HIPAA."
 topic: "Data Ethics & Governance"
 prerequisites: ["data-science-for-beginners/01-defining-data-science"]
 ---
-import QuizCard from '../../../components/islands/QuizCard';
 import ColabButton from '../../../components/static/ColabButton.astro';
 
 We are all data citizens living in a datafied world. Data scientists hold unprecedented power to profile behavior and nudge human decisions, sometimes creating an illusion of free choice. **Data Ethics** provides the essential guardrails that keep our models from causing real-world harm.
@@ -130,22 +128,3 @@ Group A False Negative Rate: 10.0%
 Group B False Negative Rate: 35.0%
 Disparity Gap: 25.0% (Action Required: > 10% threshold)
 ```
-
----
-
-## Check Your Understanding
-
-<QuizCard
-  client:visible
-  question="What ethical failure did the 2007 Netflix Prize dataset demonstrate when researchers cross-referenced anonymized movie ratings with public IMDb reviews?"
-  options={[
-    "Illusion of free choice via dark patterns",
-    "De-anonymization and data privacy re-identification risk",
-    "Non-chronological x-axis data misrepresentation",
-    "Lack of informed consent in clinical trials"
-  ]}
-  correctAnswer={1}
-  explanation="Removing names alone does not guarantee privacy. Cross-referencing sparse behavioral patterns (such as movie rating timestamps) with external public datasets can re-identify individuals."
-/>
-
-Next up, we'll learn how to classify raw data by its mathematical properties and structural format in **Defining Data**.

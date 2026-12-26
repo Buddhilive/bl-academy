@@ -4,13 +4,10 @@ track: "edge-ai-for-beginners"
 category: "Module 3: Local & Containerized SLM Deployment, Quantization & Runtimes"
 order: 12
 difficulty: "advanced"
-xp: 75
 description: "Synthesize cross-platform optimization across ONNX Runtime graph fusion, Intel OpenVINO NNCF, Apple MLX unified memory, and Qualcomm QNN heterogeneous execution."
 topic: "Hardware-Aware Optimization"
 prerequisites: ["edge-ai-for-beginners/11-quantization-foundations-and-llamacpp-gguf-pipelines"]
 ---
-import QuizCard from '../../../components/islands/QuizCard';
-import PythonRunner from '../../../components/islands/PythonRunner';
 import ColabButton from '../../../components/static/ColabButton.astro';
 
 You may know that quantizing weights is only half the optimization story. Even a 4-bit model wastes huge amounts of energy if every LayerNorm, GeLU, and Matrix Multiply writes intermediate activations back out to DRAM. **Hardware-aware optimization** combines **operator fusion**, **calibrated compression**, and **silicon-specific execution providers** to match the model graph to the chip underneath.
@@ -81,11 +78,10 @@ The measurements below are invented teaching inputs, not benchmark results for r
 
 **Edge Optimization Workflow Synthesizer**
 
-<PythonRunner
-  client:visible
-  lessonSlug="12-hardware-aware-optimization-onnx-openvino-mlx-and-qnn"
-  title="Example Hardware-Aware Framework Selector"
-  initialCode={`def select_framework(silicon):
+**Example Hardware-Aware Framework Selector**
+
+```python
+def select_framework(silicon):
     mapping = {
         "intel": "OpenVINO + NNCF INT4",
         "apple": "Apple MLX 4-bit",
@@ -104,8 +100,8 @@ for name, silicon, t_meas, t_tgt, m_bud, m_meas, dppl in targets:
     score = 0.5 * (t_tgt / t_meas) + 0.5 * (m_bud / m_meas) - 0.1 * dppl
     gate = "PASS" if (t_meas <= t_tgt and m_meas <= m_bud and dppl <= 0.5) else "FAIL"
     print(f"Target: {name:18s} -> Framework={fw:20s} | Gate={gate} (score={score:.2f})")
-    `}
-    />
+    
+```
 
 **Expected Output:**
 
@@ -114,20 +110,3 @@ Target: Intel Edge Kiosk   -> Framework=OpenVINO + NNCF INT4 | Gate=PASS (score=
 Target: Apple M3 Laptop    -> Framework=Apple MLX 4-bit      | Gate=PASS (score=1.83)
 Target: Snapdragon Phone   -> Framework=Qualcomm QNN INT8/4  | Gate=PASS (score=1.72)
 ```
-
----
-
-## Check Your Understanding
-
-<QuizCard
-  client:visible
-  question="Which optimization framework is specifically designed to exploit Apple Silicon's unified memory architecture without CPU-to-GPU memory copies?"
-  options={[
-    "Qualcomm QNN",
-    "Apple MLX (mlx-lm)",
-    "Intel Movidius VPU SDK",
-    "Windows DirectML"
-  ]}
-  correctAnswer={1}
-  explanation="Apple MLX is built natively for Apple Silicon's unified memory architecture, allowing CPU and Metal GPU kernels to share arrays with zero memory-copy overhead."
-/>
